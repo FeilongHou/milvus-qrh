@@ -68,6 +68,45 @@
     });
   }
 
+  const expiry = document.getElementById('expiry-steps');
+  if (expiry) {
+    const steps = [...expiry.children];
+    const heading = expiry.previousElementSibling;
+    const toolbar = document.createElement('div');
+    const trace = document.createElement('button');
+    toolbar.className = 'trace-toolbar';
+    trace.className = 'trace-button';
+    trace.type = 'button';
+    trace.textContent = 'Trace expiry';
+    trace.setAttribute('aria-controls', expiry.id);
+    heading.before(toolbar);
+    toolbar.append(heading, trace);
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let nextFrame;
+    let nextStep;
+    function markStep(index) {
+      steps[index].dataset.reached = '';
+      if (index + 1 < steps.length) {
+        nextStep = window.setTimeout(() => markStep(index + 1), 450);
+      }
+    }
+
+    trace.addEventListener('click', () => {
+      window.cancelAnimationFrame(nextFrame);
+      window.clearTimeout(nextStep);
+      if (reducedMotion.matches) {
+        steps.forEach(step => { step.dataset.reached = ''; });
+        return;
+      }
+      steps.forEach(step => { delete step.dataset.reached; });
+      // Paint the cleared path before replaying its first segment.
+      nextFrame = window.requestAnimationFrame(() => {
+        nextFrame = window.requestAnimationFrame(() => markStep(0));
+      });
+    });
+  }
+
   // The URL, history and restoration stay with the browser.
   window.addEventListener('pagereveal', event => {
     if (event.viewTransition && window.navigation?.activation?.navigationType === 'push') {

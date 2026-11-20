@@ -3,7 +3,7 @@ id: entity-ttl
 parent: retention
 kind: leaf
 title: Entity-level TTL
-summary: Entity-level TTL gives each row its own absolute expiration time.
+summary: Expires rows at individually stored deadlines.
 edition: "3.0.6"
 aliases: [row-level TTL, row TTL, per-row expiration, entity expiration, time to live]
 applicability: A managed collection with a TIMESTAMPTZ field designated by its ttl_field property.
@@ -13,8 +13,8 @@ relationships:
   - id: entity-ttl-requires-timestamptz
     predicate: requires
     target: timestamptz
-    explanation: Milvus uses the timestamp as that row’s absolute expiration time.
-    condition: The managed collection’s `ttl_field` property names this TIMESTAMPTZ field.
+    explanation: Its value is the row’s absolute deadline.
+    condition: Applies when the managed collection’s `ttl_field` names this field.
     scope: One designated field per managed collection.
     evidence: [ttl-validation, ttl-properties]
   - id: entity-ttl-affects-search
@@ -52,19 +52,27 @@ relationships:
 
 Released 3.0.6
 
-Entity-level TTL gives each row its own absolute expiration time.
+Expires rows at individually stored deadlines.
 <!-- qrh:intro:end -->
 
-## When it matters
+## Limits
 
-Name one TIMESTAMPTZ field in the managed collection’s `ttl_field` property. In a sessions collection, one row can expire at noon and another at midnight. A null deadline in a nullable field leaves the row without an expiration time under this policy.
+- **One expiry field.** Set the managed collection’s `ttl_field` property to one `TIMESTAMPTZ` field. [Released field validation](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L342-L358)
+- **Null deadlines.** A null in a nullable expiry field exempts that row from expiration under this policy. [Released null-expiry test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L677-L729)
+- **One retention policy.** `ttl_field` and `collection.ttl.seconds` cannot coexist on the same collection. [Released creation check](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L360-L374)
+
+## Expiry path
+
+1. **Deadline.** Two sessions can expire at noon and midnight in the same collection.
+2. **Read visibility.** Query and Search exclude expired rows. The released Search tests allow time for filtering to take effect.
+3. **Compaction.** A later segment rewrite drops expired rows from storage.
 
 <!-- qrh:connections:start -->
 ## Connections
 
-- **Requires →** [TIMESTAMPTZ](../../data-types/time/timestamptz.md)
+- **Requires →** [TIMESTAMPTZ](../../data-types/timestamptz.md)
 
-  Milvus uses the timestamp as that row’s absolute expiration time. The managed collection’s `ttl_field` property names this TIMESTAMPTZ field.
+  Its value is the row’s absolute deadline. Applies when the managed collection’s `ttl_field` names this field.
 
   [Released field validation](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L342-L358) · [Released property names](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/common/common.go#L379-L390)
 
@@ -92,14 +100,6 @@ Name one TIMESTAMPTZ field in the managed collection’s `ttl_field` property. I
 
   [Released segment rewrite](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datanode/compactor/mix_compactor.go#L337-L390) · [Released compaction test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L1341-L1386)
 <!-- qrh:connections:end -->
-
-## Behavior and limits
-
-1. **Deadline.** Each session stores the instant it should expire.
-2. **Read visibility.** Milvus filters expired rows from Query and Search. The released Search tests allow time for filtering to take effect.
-3. **Storage cleanup.** A later compaction can remove expired rows from the rewritten segments.
-
-Use `collection.ttl.seconds` when every row needs the same retention duration measured from insertion. A collection can have only one of the two TTL policies.
 
 <!-- qrh:sources:start -->
 ## Sources

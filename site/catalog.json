@@ -61,7 +61,7 @@
       "parent": "retention",
       "kind": "leaf",
       "title": "Entity-level TTL",
-      "definition": "Entity-level TTL gives each row its own absolute expiration time.",
+      "definition": "Expires rows at individually stored deadlines.",
       "edition": "3.0.6",
       "aliases": [
         "row-level TTL",
@@ -138,7 +138,7 @@
       "parent": "milvus",
       "kind": "branch",
       "title": "Data types",
-      "definition": "Choose what to store in a field.",
+      "definition": "Field types and their limits.",
       "edition": "3.0.6",
       "aliases": [],
       "trail": [
@@ -149,27 +149,11 @@
       "markdown": "raw/editions/3.0.6/data-types/README.md"
     },
     {
-      "id": "time",
-      "parent": "data-types",
-      "kind": "branch",
-      "title": "Time",
-      "definition": "Represent instants across time zones.",
-      "edition": "3.0.6",
-      "aliases": [],
-      "trail": [
-        "Milvus",
-        "Data types",
-        "Time"
-      ],
-      "html": "editions/3.0.6/data-types/time/index.html",
-      "markdown": "raw/editions/3.0.6/data-types/time/README.md"
-    },
-    {
       "id": "timestamptz",
-      "parent": "time",
+      "parent": "data-types",
       "kind": "leaf",
       "title": "TIMESTAMPTZ",
-      "definition": "TIMESTAMPTZ represents a point in time that Milvus stores in UTC.",
+      "definition": "An absolute timestamp stored as UTC at microsecond precision.",
       "edition": "3.0.6",
       "aliases": [
         "timestamp",
@@ -180,11 +164,10 @@
       "trail": [
         "Milvus",
         "Data types",
-        "Time",
         "TIMESTAMPTZ"
       ],
-      "html": "editions/3.0.6/data-types/time/timestamptz/index.html",
-      "markdown": "raw/editions/3.0.6/data-types/time/timestamptz.md",
+      "html": "editions/3.0.6/data-types/timestamptz/index.html",
+      "markdown": "raw/editions/3.0.6/data-types/timestamptz.md",
       "applicability": "A field defined in the collection schema.",
       "verification": {
         "status": "reviewed against sources",
@@ -199,14 +182,6 @@
           "url": "https://milvus.io/docs/timestamptz-field.md"
         },
         {
-          "id": "field-type",
-          "label": "Released field type",
-          "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/field.go#L198-L199",
-          "symbol": "FieldTypeTimestamptz",
-          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-        },
-        {
           "id": "timestamp-normalization",
           "label": "Released UTC conversion",
           "type": "server",
@@ -215,11 +190,27 @@
           "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
         },
         {
-          "id": "timestamp-offset-test",
-          "label": "Released offset test",
+          "id": "timestamp-input",
+          "label": "Released input parsing",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/timestamptz/timestamptz.go#L48-L98",
+          "symbol": "ParseTimeTz",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "timestamp-read-timezone",
+          "label": "Released timezone precedence test",
           "type": "test",
-          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/timestamptz/timestamptz_test.go#L112-L169",
-          "symbol": "TestValidateAndReturnUnixMicroTz",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dql/translate_output_fields_test.go#L949-L990",
+          "symbol": "TestResolveTimezone",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "timestamp-output",
+          "label": "Released output formatting",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dql/util_dql.go#L540-L576",
+          "symbol": "timestamptzUTC2IsoStr",
           "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
         }
       ],
@@ -234,8 +225,8 @@
       "id": "entity-ttl-requires-timestamptz",
       "predicate": "requires",
       "target": "timestamptz",
-      "explanation": "Milvus uses the timestamp as that row’s absolute expiration time.",
-      "condition": "The managed collection’s `ttl_field` property names this TIMESTAMPTZ field.",
+      "explanation": "Its value is the row’s absolute deadline.",
+      "condition": "Applies when the managed collection’s `ttl_field` names this field.",
       "scope": "One designated field per managed collection.",
       "evidence": [
         {

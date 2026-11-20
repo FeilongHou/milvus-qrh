@@ -42,7 +42,7 @@ export function treePage(topic, children, trail, question) {
   return `${breadcrumbs(topic.html, trail)}
   <div class="tree-hero">${isHome ? `
     <header class="tree-intro">
-      <h1 id="page-heading" tabindex="-1">Quick Reference<br class="wide-break"> Handbook</h1>
+      <h1 id="page-heading" tabindex="-1">Quick Reference Handbook</h1>
       <p>${escape(topic.summary)}</p>
     </header>` : ''}
     <div class="tree">
@@ -85,6 +85,23 @@ export function indexPage(page, root, topics) {
   <nav class="index-list" aria-label="Features by name">
     ${featureList(page, topics, true)}
   </nav>`;
+}
+
+export function movedPage(page, topic) {
+  const target = relative(page, topic.html);
+  const title = escape(topic.title);
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="refresh" content="0; url=${escape(target)}">
+  <link rel="canonical" href="${escape(target)}">
+  <title>${title} · Milvus QRH</title>
+</head>
+<body><p>Continue to <a href="${escape(target)}">${title}</a>.</p></body>
+</html>
+`;
 }
 
 export function documentPage({ page, title, summary, body, edition, home, index }) {

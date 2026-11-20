@@ -3,7 +3,7 @@ id: data-types
 parent: "milvus"
 kind: branch
 title: Data types
-summary: Choose what to store in a field.
+summary: Field types and their limits.
 edition: "3.0.6"
 ---
 
@@ -12,9 +12,9 @@ edition: "3.0.6"
 
 Released 3.0.6
 
-Choose what to store in a field.
+Field types and their limits.
 <!-- qrh:intro:end -->
 
 <!-- qrh:children:start -->
-- [Time](time/README.md) — Represent instants across time zones.
+- [TIMESTAMPTZ](timestamptz.md) — An absolute timestamp stored as UTC at microsecond precision.
 <!-- qrh:children:end -->

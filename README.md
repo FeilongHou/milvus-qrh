@@ -1,10 +1,10 @@
 # Milvus QRH — Quick Reference Handbook
 
-This review demo covers TIMESTAMPTZ and Entity-level TTL in Milvus 3.0.6. It follows a timestamp from its field type to row expiration, read visibility, collection retention and storage cleanup.
+The review demo covers TIMESTAMPTZ and Entity-level TTL in Milvus 3.0.6. Open Data types → TIMESTAMPTZ for field limits. On the TTL page, select **Trace expiry** to follow the deadline, read visibility and compaction.
 
 - [Open the site](site/index.html)
 - [Browse the released Markdown tree](handbook/editions/3.0.6/README.md)
-- [Read TIMESTAMPTZ](handbook/editions/3.0.6/data-types/time/timestamptz.md)
+- [Read TIMESTAMPTZ](handbook/editions/3.0.6/data-types/timestamptz.md)
 - [Read Entity-level TTL](handbook/editions/3.0.6/data-lifecycle/retention/entity-ttl.md)
 - [Read the machine catalog](site/catalog.json)
 - [Review the remaining pilot inventory](inventory/coverage.yaml)

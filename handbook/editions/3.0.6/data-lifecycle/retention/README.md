@@ -16,5 +16,5 @@ Set a deadline for each row or a duration for a collection.
 <!-- qrh:intro:end -->
 
 <!-- qrh:children:start -->
-- [Entity-level TTL](entity-ttl.md) — Entity-level TTL gives each row its own absolute expiration time.
+- [Entity-level TTL](entity-ttl.md) — Expires rows at individually stored deadlines.
 <!-- qrh:children:end -->

@@ -102,3 +102,21 @@ ttl-compaction-rewrite:
   path: internal/datanode/compactor/mix_compactor.go
   lines: L337-L390
   symbol: mixCompactionTask.writeSegment
+timestamp-input:
+  label: Released input parsing
+  type: server
+  path: pkg/util/timestamptz/timestamptz.go
+  lines: L48-L98
+  symbol: ParseTimeTz
+timestamp-read-timezone:
+  label: Released timezone precedence test
+  type: test
+  path: internal/proxy/dql/translate_output_fields_test.go
+  lines: L949-L990
+  symbol: TestResolveTimezone
+timestamp-output:
+  label: Released output formatting
+  type: server
+  path: internal/proxy/dql/util_dql.go
+  lines: L540-L576
+  symbol: timestamptzUTC2IsoStr

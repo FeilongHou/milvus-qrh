@@ -1,78 +1,11 @@
 <!doctype html>
-<html lang="en" data-type="software" data-radius="sharp">
+<html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="page-type" content="software">
-  <meta name="site-kind" content="software">
-  <meta name="theme-color" content="#dfdedb">
-  <meta name="description" content="TIMESTAMPTZ represents a point in time that Milvus stores in UTC.">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="TIMESTAMPTZ">
-  <meta property="og:description" content="TIMESTAMPTZ represents a point in time that Milvus stores in UTC.">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="refresh" content="0; url=../../timestamptz/index.html">
+  <link rel="canonical" href="../../timestamptz/index.html">
   <title>TIMESTAMPTZ · Milvus QRH</title>
-  <link rel="icon" type="image/png" href="../../../../../assets/favicon.png">
-  <link rel="stylesheet" href="../../../../../assets/qrh.css">
-  <script src="../../../../../assets/search-data.js" defer></script>
-  <script src="../../../../../assets/qrh.js" defer></script>
 </head>
-<body data-edition="3.0.6">
-<!-- Developer handbook. Stone-blueprint, Instrument Sans, DM Mono, sharp geometry. -->
-<header class="masthead">
-  <div class="wrap masthead-inner">
-    <a href="#main" class="skip-link">Skip to content</a>
-    <a class="wordmark" href="../../../../../index.html"><span class="mark" aria-hidden="true"></span>Milvus QRH</a>
-    <form class="feature-search" role="search" action="../../../a-z/index.html" hidden>
-      <label for="feature-search">Find a feature</label>
-      <input id="feature-search" type="search" placeholder="Name or alias…" autocomplete="off" aria-controls="search-results">
-      <div id="search-results" class="search-results" hidden>
-        <p id="search-status" role="status"></p>
-        <ul role="list"></ul>
-      </div>
-    </form>
-    <nav class="masthead-nav" aria-label="Handbook">
-      <a class="link" href="../../../a-z/index.html">A–Z</a>
-      <span class="edition-label">Released 3.0.6</span>
-    </nav>
-  </div>
-</header>
-<main class="wrap" id="main" tabindex="-1">
-<nav class="breadcrumbs" aria-label="Breadcrumb"><ol role="list"><li><a class="link" href="../../../../../index.html">Milvus</a></li><li><a class="link" href="../../index.html">Data types</a></li><li><a class="link" href="../index.html">Time</a></li><li aria-current="page">TIMESTAMPTZ</li></ol></nav>
-  <article class="reading">
-    <header class="leaf-header">
-      <p class="edition-label">Released 3.0.6</p>
-      <div class="leaf-title">
-        <h1 id="page-heading" tabindex="-1"><span class="node-label code-name" style="view-transition-name: feature-timestamptz">TIMESTAMPTZ</span></h1>
-        <a class="link raw-link" href="../../../../../raw/editions/3.0.6/data-types/time/timestamptz.md">Read Markdown <span aria-hidden="true">↗</span></a>
-      </div>
-      <p class="definition">TIMESTAMPTZ represents a point in time that Milvus stores in UTC.</p>
-    </header>
-    <h2 id="when-it-matters">When it matters</h2>
-<p>Use TIMESTAMPTZ to record when a session began or when it should expire. To make the stored time control when a row drops out of search, name that field in the collection property <code>ttl_field</code>.</p>
-<h2 id="connections">Connections</h2>
-<ul>
-<li>
-<p><strong>Used by →</strong> <a href="../../../data-lifecycle/retention/entity-ttl/index.html" class="link">Entity-level TTL</a></p>
-<p>Milvus uses the timestamp as that row’s absolute expiration time. The managed collection’s <code>ttl_field</code> property names this TIMESTAMPTZ field.</p>
-<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L342-L358" class="link">Released field validation</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/common/common.go#L379-L390" class="link">Released property names</a></p>
-</li>
-</ul>
-<h2 id="behavior-and-limits">Behavior and limits</h2>
-<p>Noon at UTC+08:00 and 04:00 UTC on the same day represent the same instant. Milvus normalizes both to the same UTC value. Within one collection, several TIMESTAMPTZ fields can record different events. The TTL policy takes its deadlines from the single field named in <code>ttl_field</code>.</p>
-<h2 id="sources">Sources</h2>
-<p>Reviewed against Milvus 3.0.6 sources on 2026-11-20.</p>
-<ul>
-<li><a href="https://milvus.io/docs/timestamptz-field.md" class="link">TIMESTAMPTZ guide</a></li>
-<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/field.go#L198-L199" class="link">Released field type</a></li>
-<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/timestamptz/timestamptz.go#L116-L124" class="link">Released UTC conversion</a></li>
-<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/timestamptz/timestamptz_test.go#L112-L169" class="link">Released offset test</a></li>
-</ul>
-
-  </article>
-</main>
-<footer class="wrap footer">
-  <a class="link" href="../../../../../catalog.json">Catalog</a>
-  <a class="link" href="https://github.com/milvus-io/milvus/releases/tag/v3.0.6">Milvus 3.0.6 release</a>
-</footer>
-</body>
+<body><p>Continue to <a href="../../timestamptz/index.html">TIMESTAMPTZ</a>.</p></body>
 </html>

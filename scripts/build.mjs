@@ -3,12 +3,12 @@ import { posix as path } from 'node:path';
 import Ajv from 'ajv';
 import MarkdownIt from 'markdown-it';
 import { parse as yaml } from 'yaml';
-import { documentPage, treePage, leafPage, indexPage, relative } from '../src/templates/pages.mjs';
+import { documentPage, treePage, leafPage, indexPage, movedPage, relative } from '../src/templates/pages.mjs';
 
 const check = process.argv.includes('--check');
 const read = filename => readFile(filename, 'utf8');
 const readYaml = async filename => yaml(await read(filename));
-const edition = (await readYaml('inventory/editions.yaml')).released;
+const { released: edition, previousAddresses = [] } = await readYaml('inventory/editions.yaml');
 const { pending } = await readYaml('inventory/coverage.yaml');
 const sourceConfigs = await readYaml('inventory/sources.yaml');
 const predicates = await readYaml('schema/relation-types.yaml');
@@ -100,6 +100,13 @@ const md = new MarkdownIt({ html: false });
 md.renderer.rules.heading_open = (tokens, index, options, env, renderer) => {
   const slug = tokens[index + 1].content.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-$/, '');
   tokens[index].attrSet('id', slug);
+  return renderer.renderToken(tokens, index, options);
+};
+md.renderer.rules.ordered_list_open = (tokens, index, options, env, renderer) => {
+  if (tokens[index - 2]?.content === 'Expiry path' && tokens[index - 1]?.type === 'heading_close') {
+    tokens[index].attrSet('id', 'expiry-steps');
+    tokens[index].attrSet('role', 'list');
+  }
   return renderer.renderToken(tokens, index, options);
 };
 const defaultLink = md.renderer.rules.link_open ?? ((tokens, index, options, env, renderer) =>
@@ -210,6 +217,17 @@ outputs.set(index, documentPage({
   body: indexPage(index, root, leaves.sort((a, b) => a.title.localeCompare(b.title, 'en'))),
   edition, home: root.html, index,
 }));
+for (const { file, id } of previousAddresses) {
+  demand(typeof file === 'string' && file.endsWith('.md') && !file.startsWith('.') &&
+    !path.isAbsolute(file) && path.normalize(file) === file, `Invalid previous file: ${file}`);
+  const topic = topics.get(id);
+  const directory = path.join('editions', edition.id);
+  const page = path.join(directory, file.endsWith('/README.md') ? path.dirname(file) : file.slice(0, -3), 'index.html');
+  const markdown = path.join('raw', directory, file);
+  demand(topic && !outputs.has(page) && !outputs.has(markdown), `Invalid previous address: ${file}`);
+  outputs.set(page, movedPage(page, topic));
+  outputs.set(markdown, `# ${topic.title}\n\nContinue to [${topic.title}](${relative(markdown, topic.markdown)}).\n`);
+}
 for (const filename of ['qrh.css', 'qrh.js', 'favicon.png']) {
   outputs.set(`assets/${filename}`, await readFile(`src/assets/${filename}`));
 }

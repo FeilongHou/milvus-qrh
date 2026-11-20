@@ -16,6 +16,6 @@ Feature reference for Milvus 3.0.6.
 <!-- qrh:intro:end -->
 
 <!-- qrh:children:start -->
-- [Data types](data-types/README.md) — Choose what to store in a field.
+- [Data types](data-types/README.md) — Field types and their limits.
 - [Data lifecycle](data-lifecycle/README.md) — Control how long entities stay visible.
 <!-- qrh:children:end -->

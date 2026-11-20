@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="sharp">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="theme-color" content="#dfdedb">
+  <meta name="description" content="An absolute timestamp stored as UTC at microsecond precision.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="TIMESTAMPTZ">
+  <meta property="og:description" content="An absolute timestamp stored as UTC at microsecond precision.">
+  <title>TIMESTAMPTZ · Milvus QRH</title>
+  <link rel="icon" type="image/png" href="../../../../assets/favicon.png">
+  <link rel="stylesheet" href="../../../../assets/qrh.css">
+  <script src="../../../../assets/search-data.js" defer></script>
+  <script src="../../../../assets/qrh.js" defer></script>
+</head>
+<body data-edition="3.0.6">
+<!-- Developer handbook. Stone-blueprint, Instrument Sans, DM Mono, sharp geometry. -->
+<header class="masthead">
+  <div class="wrap masthead-inner">
+    <a href="#main" class="skip-link">Skip to content</a>
+    <a class="wordmark" href="../../../../index.html"><span class="mark" aria-hidden="true"></span>Milvus QRH</a>
+    <form class="feature-search" role="search" action="../../a-z/index.html" hidden>
+      <label for="feature-search">Find a feature</label>
+      <input id="feature-search" type="search" placeholder="Name or alias…" autocomplete="off" aria-controls="search-results">
+      <div id="search-results" class="search-results" hidden>
+        <p id="search-status" role="status"></p>
+        <ul role="list"></ul>
+      </div>
+    </form>
+    <nav class="masthead-nav" aria-label="Handbook">
+      <a class="link" href="../../a-z/index.html">A–Z</a>
+      <span class="edition-label">Released 3.0.6</span>
+    </nav>
+  </div>
+</header>
+<main class="wrap" id="main" tabindex="-1">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><ol role="list"><li><a class="link" href="../../../../index.html">Milvus</a></li><li><a class="link" href="../index.html">Data types</a></li><li aria-current="page">TIMESTAMPTZ</li></ol></nav>
+  <article class="reading">
+    <header class="leaf-header">
+      <p class="edition-label">Released 3.0.6</p>
+      <div class="leaf-title">
+        <h1 id="page-heading" tabindex="-1"><span class="node-label code-name" style="view-transition-name: feature-timestamptz">TIMESTAMPTZ</span></h1>
+        <a class="link raw-link" href="../../../../raw/editions/3.0.6/data-types/timestamptz.md">Read Markdown <span aria-hidden="true">↗</span></a>
+      </div>
+      <p class="definition">An absolute timestamp stored as UTC at microsecond precision.</p>
+    </header>
+    <h2 id="limits">Limits</h2>
+<ul>
+<li><strong>Input offset.</strong> An explicit offset fixes the instant. When writing a value without an offset, Milvus uses the collection’s effective <code>timezone</code>. <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/timestamptz/timestamptz.go#L48-L98" class="link">Released input parsing</a></li>
+<li><strong>Returned offset.</strong> Query and Search format returned timestamps in the effective read time zone. A request’s <code>timezone</code> can override the collection’s time zone, so the same instant may come back with a different offset. <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dql/util_dql.go#L540-L576" class="link">Released output formatting</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dql/translate_output_fields_test.go#L949-L990" class="link">Released timezone precedence test</a></li>
+</ul>
+<h2 id="connections">Connections</h2>
+<ul>
+<li>
+<p><strong>Used by →</strong> <a href="../../data-lifecycle/retention/entity-ttl/index.html" class="link">Entity-level TTL</a></p>
+<p>Its value is the row’s absolute deadline. Applies when the managed collection’s <code>ttl_field</code> names this field.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L342-L358" class="link">Released field validation</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/common/common.go#L379-L390" class="link">Released property names</a></p>
+</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<p>Reviewed against Milvus 3.0.6 sources on 2026-11-20.</p>
+<ul>
+<li><a href="https://milvus.io/docs/timestamptz-field.md" class="link">TIMESTAMPTZ guide</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/timestamptz/timestamptz.go#L116-L124" class="link">Released UTC conversion</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/timestamptz/timestamptz.go#L48-L98" class="link">Released input parsing</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dql/translate_output_fields_test.go#L949-L990" class="link">Released timezone precedence test</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dql/util_dql.go#L540-L576" class="link">Released output formatting</a></li>
+</ul>
+
+  </article>
+</main>
+<footer class="wrap footer">
+  <a class="link" href="../../../../catalog.json">Catalog</a>
+  <a class="link" href="https://github.com/milvus-io/milvus/releases/tag/v3.0.6">Milvus 3.0.6 release</a>
+</footer>
+</body>
+</html>

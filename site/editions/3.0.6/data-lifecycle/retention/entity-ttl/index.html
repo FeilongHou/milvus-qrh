@@ -6,10 +6,10 @@
   <meta name="page-type" content="software">
   <meta name="site-kind" content="software">
   <meta name="theme-color" content="#dfdedb">
-  <meta name="description" content="Entity-level TTL gives each row its own absolute expiration time.">
+  <meta name="description" content="Expires rows at individually stored deadlines.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Entity-level TTL">
-  <meta property="og:description" content="Entity-level TTL gives each row its own absolute expiration time.">
+  <meta property="og:description" content="Expires rows at individually stored deadlines.">
   <title>Entity-level TTL · Milvus QRH</title>
   <link rel="icon" type="image/png" href="../../../../../assets/favicon.png">
   <link rel="stylesheet" href="../../../../../assets/qrh.css">
@@ -45,15 +45,25 @@
         <h1 id="page-heading" tabindex="-1"><span class="node-label" style="view-transition-name: feature-entity-ttl">Entity-level TTL</span></h1>
         <a class="link raw-link" href="../../../../../raw/editions/3.0.6/data-lifecycle/retention/entity-ttl.md">Read Markdown <span aria-hidden="true">↗</span></a>
       </div>
-      <p class="definition">Entity-level TTL gives each row its own absolute expiration time.</p>
+      <p class="definition">Expires rows at individually stored deadlines.</p>
     </header>
-    <h2 id="when-it-matters">When it matters</h2>
-<p>Name one TIMESTAMPTZ field in the managed collection’s <code>ttl_field</code> property. In a sessions collection, one row can expire at noon and another at midnight. A null deadline in a nullable field leaves the row without an expiration time under this policy.</p>
+    <h2 id="limits">Limits</h2>
+<ul>
+<li><strong>One expiry field.</strong> Set the managed collection’s <code>ttl_field</code> property to one <code>TIMESTAMPTZ</code> field. <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L342-L358" class="link">Released field validation</a></li>
+<li><strong>Null deadlines.</strong> A null in a nullable expiry field exempts that row from expiration under this policy. <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L677-L729" class="link">Released null-expiry test</a></li>
+<li><strong>One retention policy.</strong> <code>ttl_field</code> and <code>collection.ttl.seconds</code> cannot coexist on the same collection. <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L360-L374" class="link">Released creation check</a></li>
+</ul>
+<h2 id="expiry-path">Expiry path</h2>
+<ol id="expiry-steps" role="list">
+<li><strong>Deadline.</strong> Two sessions can expire at noon and midnight in the same collection.</li>
+<li><strong>Read visibility.</strong> Query and Search exclude expired rows. The released Search tests allow time for filtering to take effect.</li>
+<li><strong>Compaction.</strong> A later segment rewrite drops expired rows from storage.</li>
+</ol>
 <h2 id="connections">Connections</h2>
 <ul>
 <li>
-<p><strong>Requires →</strong> <a href="../../../data-types/time/timestamptz/index.html" class="link">TIMESTAMPTZ</a></p>
-<p>Milvus uses the timestamp as that row’s absolute expiration time. The managed collection’s <code>ttl_field</code> property names this TIMESTAMPTZ field.</p>
+<p><strong>Requires →</strong> <a href="../../../data-types/timestamptz/index.html" class="link">TIMESTAMPTZ</a></p>
+<p>Its value is the row’s absolute deadline. Applies when the managed collection’s <code>ttl_field</code> names this field.</p>
 <p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L342-L358" class="link">Released field validation</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/common/common.go#L379-L390" class="link">Released property names</a></p>
 </li>
 <li>
@@ -77,13 +87,6 @@
 <p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datanode/compactor/mix_compactor.go#L337-L390" class="link">Released segment rewrite</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L1341-L1386" class="link">Released compaction test</a></p>
 </li>
 </ul>
-<h2 id="behavior-and-limits">Behavior and limits</h2>
-<ol>
-<li><strong>Deadline.</strong> Each session stores the instant it should expire.</li>
-<li><strong>Read visibility.</strong> Milvus filters expired rows from Query and Search. The released Search tests allow time for filtering to take effect.</li>
-<li><strong>Storage cleanup.</strong> A later compaction can remove expired rows from the rewritten segments.</li>
-</ol>
-<p>Use <code>collection.ttl.seconds</code> when every row needs the same retention duration measured from insertion. A collection can have only one of the two TTL policies.</p>
 <h2 id="sources">Sources</h2>
 <p>Reviewed against Milvus 3.0.6 sources on 2026-11-20.</p>
 <ul>

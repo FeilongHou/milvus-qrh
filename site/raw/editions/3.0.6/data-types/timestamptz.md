@@ -1,0 +1,48 @@
+---
+id: timestamptz
+parent: data-types
+kind: leaf
+title: TIMESTAMPTZ
+summary: An absolute timestamp stored as UTC at microsecond precision.
+edition: "3.0.6"
+aliases: [timestamp, timestamp with time zone, time zone, expiry timestamp]
+applicability: A field defined in the collection schema.
+review: {status: reviewed against sources, date: "2026-11-20"}
+sources: [timestamp-guide, timestamp-normalization, timestamp-input, timestamp-read-timezone, timestamp-output]
+relationships: []
+---
+
+<!-- qrh:intro:start -->
+# TIMESTAMPTZ
+
+Released 3.0.6
+
+An absolute timestamp stored as UTC at microsecond precision.
+<!-- qrh:intro:end -->
+
+## Limits
+
+- **Input offset.** An explicit offset fixes the instant. When writing a value without an offset, Milvus uses the collection’s effective `timezone`. [Released input parsing](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/timestamptz/timestamptz.go#L48-L98)
+- **Returned offset.** Query and Search format returned timestamps in the effective read time zone. A request’s `timezone` can override the collection’s time zone, so the same instant may come back with a different offset. [Released output formatting](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dql/util_dql.go#L540-L576) · [Released timezone precedence test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dql/translate_output_fields_test.go#L949-L990)
+
+<!-- qrh:connections:start -->
+## Connections
+
+- **Used by →** [Entity-level TTL](../data-lifecycle/retention/entity-ttl.md)
+
+  Its value is the row’s absolute deadline. Applies when the managed collection’s `ttl_field` names this field.
+
+  [Released field validation](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L342-L358) · [Released property names](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/common/common.go#L379-L390)
+<!-- qrh:connections:end -->
+
+<!-- qrh:sources:start -->
+## Sources
+
+Reviewed against Milvus 3.0.6 sources on 2026-11-20.
+
+- [TIMESTAMPTZ guide](https://milvus.io/docs/timestamptz-field.md)
+- [Released UTC conversion](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/timestamptz/timestamptz.go#L116-L124)
+- [Released input parsing](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/timestamptz/timestamptz.go#L48-L98)
+- [Released timezone precedence test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dql/translate_output_fields_test.go#L949-L990)
+- [Released output formatting](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dql/util_dql.go#L540-L576)
+<!-- qrh:sources:end -->

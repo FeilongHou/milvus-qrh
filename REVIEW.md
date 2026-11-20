@@ -1,8 +1,22 @@
-# Timestamp and TTL demo review
+# Timestamp and TTL demo reviews
+
+## Second demo
+
+`GATE: OPEN 22 (rounds used up)`
+
+The revised home uses a shorter title and keeps the feature tree in the first screen. Its branches draw on arrival and highlight the selected row on pointer or keyboard focus. The TTL article has an optional three-step trace. The steps read in order before playback, with JavaScript disabled, and in print. Reduced-motion playback highlights the whole path immediately.
+
+TIMESTAMPTZ is a direct child of Data types in HTML, Markdown, search and the catalog. The previous HTML and raw addresses lead to the new destinations. Both articles put the relevant limits first. The timestamp notes cover offset-free writes and read formatting. The TTL notes cover field designation, null deadlines and the conflict with collection-level TTL.
+
+Chrome verified the direct route, the shared transition and heading focus, Back restoration, keyboard playback and replay, horizontal and vertical traces, reduced motion, print, disk search, legacy navigation and A–Z with scripts disabled. The home and both leaves had no horizontal overflow at 1440, 1024, 820, 768, 390 and 320 px. The raw articles matched canonical Markdown byte for byte, and 15 pinned source ranges resolved in the release checkout. Build, copy lint and home performance checks passed.
+
+The open landing-page findings cover screen heights and gaps, adjacent headings, CTA and animated-section expectations, and alignment rules for heading wrappers and rows. The handbook retains its short footer, compact tree and native links. No waivers were applied.
+
+## First demo
 
 Reviewed on November 20, 2026.
 
-## Coverage and evidence
+### Coverage and evidence
 
 Milvus 3.0.6 has two reviewed QRH leaves in this demo. The five relationships are stored once each. Both ends of the TIMESTAMPTZ relationship have a local article. Query, Search, Collection-level TTL and Compaction open the named upstream guides until their QRH leaves are published. The [pilot inventory](inventory/coverage.yaml) retains the other eleven released topics and the master preview candidate.
 
@@ -10,7 +24,7 @@ The timestamp field supplies row deadlines when a managed collection designates 
 
 The guide describes expiry as immediate. The pinned Search tests permit retries after the deadlines pass. The articles describe which rows are excluded and leave the exact wall-clock cutoff unquantified. The pinned compaction test verifies that fewer rows remain after compaction, and the rewrite code verifies where expired rows are dropped. The source review included reading these tests. [TTL guide](https://milvus.io/docs/set-collection-ttl.md) · [Released Search tests](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L1200-L1301) · [Released rewrite](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datanode/compactor/mix_compactor.go#L337-L390)
 
-## Checks
+### Checks
 
 - Rebuilt from a clean copy of the staged tree with the lockfile and compared every generated file byte for byte. The validator rejected duplicate topic IDs, missing parents, cycles, unknown predicates, missing evidence, broken Markdown links, broken fragments, executable snippets and a mismatched edition.
 - Looked up both search aliases in the catalog. Matched both Markdown relationship directions to HTML, compared the raw mirrors byte for byte and verified all 14 pinned source ranges in the released checkout.
@@ -18,11 +32,11 @@ The guide describes expiry as immediate. The pinned Search tests permit retries 
 - Tested search from disk, A–Z with JavaScript disabled, the skip link and reduced motion. Checked the home and TTL article for horizontal overflow at 1440, 1024, 820, 768, 390 and 320 px. Checked that the printed TTL article includes the connections and sources.
 - Design Taste copy lint reported zero failures and warnings for the home page and both leaves. The home performance check reported zero failures and warnings. Reviewed browser captures of the home page, desktop TTL article and mobile timestamp article.
 
-## Design
+### Design
 
 The demo uses the plan’s stone-blueprint palette, sharp geometry, Instrument Sans and DM Mono. The tree is the working interface. The blue connector follows the current branch, and the 220 ms shared-element transition moves the selected name into its new parent position when the browser supports it. The handbook uses natural document flow with a short footer and full-row branch links. The copy describes fields, conditions and read behavior in the voice of a Milvus engineer answering a teammate.
 
-## Design Taste finish gate
+### Design Taste finish gate
 
 `GATE: FAIL 22 (round 2 of 3)`
 
