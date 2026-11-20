@@ -1,0 +1,18 @@
+edition: "3.0.6"
+reviewed: [timestamptz, entity-ttl]
+pending:
+  float-vector: {title: FLOAT_VECTOR, parent: vectors}
+  primary-key: {title: Primary key, parent: identity}
+  collection-ttl: {title: Collection-level TTL, parent: retention, source: ttl-guide}
+  compaction: {title: Compaction, parent: data-lifecycle, source: compaction-guide}
+  load-collection: {title: Load collection, parent: data-lifecycle}
+  insert: {title: Insert, parent: operations}
+  upsert: {title: Upsert, parent: operations}
+  delete: {title: Delete, parent: operations}
+  get: {title: Get, parent: operations}
+  search: {title: Search, parent: operations, source: search-guide}
+  query: {title: Query, parent: operations, source: query-guide}
+previewCandidate:
+  id: write-auto-load
+  status: pending
+  upstream: https://github.com/milvus-io/milvus/pull/55392

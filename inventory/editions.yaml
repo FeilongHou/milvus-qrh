@@ -1,0 +1,7 @@
+released:
+  id: "3.0.6"
+  label: Released 3.0.6
+  serverRevision: 63100f8f5b4b675a12fe78fc9673b005ee318731
+  docsRevision: 5ebef9550ec61c95e347e6bd958199f2c61e3de5
+  upstream: https://github.com/milvus-io/milvus/releases/tag/v3.0.6
+  docsMenu: https://github.com/milvus-io/milvus-docs/blob/5ebef9550ec61c95e347e6bd958199f2c61e3de5/site/en/menuStructure/en.json

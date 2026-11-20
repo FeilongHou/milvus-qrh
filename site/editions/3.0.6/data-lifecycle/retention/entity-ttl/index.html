@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="sharp">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="theme-color" content="#dfdedb">
+  <meta name="description" content="Entity-level TTL gives each row its own absolute expiration time.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Entity-level TTL">
+  <meta property="og:description" content="Entity-level TTL gives each row its own absolute expiration time.">
+  <title>Entity-level TTL · Milvus QRH</title>
+  <link rel="icon" type="image/png" href="../../../../../assets/favicon.png">
+  <link rel="stylesheet" href="../../../../../assets/qrh.css">
+  <script src="../../../../../assets/search-data.js" defer></script>
+  <script src="../../../../../assets/qrh.js" defer></script>
+</head>
+<body data-edition="3.0.6">
+<!-- Developer handbook. Stone-blueprint, Instrument Sans, DM Mono, sharp geometry. -->
+<header class="masthead">
+  <div class="wrap masthead-inner">
+    <a href="#main" class="skip-link">Skip to content</a>
+    <a class="wordmark" href="../../../../../index.html"><span class="mark" aria-hidden="true"></span>Milvus QRH</a>
+    <form class="feature-search" role="search" action="../../../a-z/index.html" hidden>
+      <label for="feature-search">Find a feature</label>
+      <input id="feature-search" type="search" placeholder="Name or alias…" autocomplete="off" aria-controls="search-results">
+      <div id="search-results" class="search-results" hidden>
+        <p id="search-status" role="status"></p>
+        <ul role="list"></ul>
+      </div>
+    </form>
+    <nav class="masthead-nav" aria-label="Handbook">
+      <a class="link" href="../../../a-z/index.html">A–Z</a>
+      <span class="edition-label">Released 3.0.6</span>
+    </nav>
+  </div>
+</header>
+<main class="wrap" id="main" tabindex="-1">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><ol role="list"><li><a class="link" href="../../../../../index.html">Milvus</a></li><li><a class="link" href="../../index.html">Data lifecycle</a></li><li><a class="link" href="../index.html">Retention</a></li><li aria-current="page">Entity-level TTL</li></ol></nav>
+  <article class="reading">
+    <header class="leaf-header">
+      <p class="edition-label">Released 3.0.6</p>
+      <div class="leaf-title">
+        <h1 id="page-heading" tabindex="-1"><span class="node-label" style="view-transition-name: feature-entity-ttl">Entity-level TTL</span></h1>
+        <a class="link raw-link" href="../../../../../raw/editions/3.0.6/data-lifecycle/retention/entity-ttl.md">Read Markdown <span aria-hidden="true">↗</span></a>
+      </div>
+      <p class="definition">Entity-level TTL gives each row its own absolute expiration time.</p>
+    </header>
+    <h2 id="when-it-matters">When it matters</h2>
+<p>Name one TIMESTAMPTZ field in the managed collection’s <code>ttl_field</code> property. In a sessions collection, one row can expire at noon and another at midnight. A null deadline in a nullable field leaves the row without an expiration time under this policy.</p>
+<h2 id="connections">Connections</h2>
+<ul>
+<li>
+<p><strong>Requires →</strong> <a href="../../../data-types/time/timestamptz/index.html" class="link">TIMESTAMPTZ</a></p>
+<p>Milvus uses the timestamp as that row’s absolute expiration time. The managed collection’s <code>ttl_field</code> property names this TIMESTAMPTZ field.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L342-L358" class="link">Released field validation</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/common/common.go#L379-L390" class="link">Released property names</a></p>
+</li>
+<li>
+<p><strong>Changes results of →</strong> <a href="https://milvus.io/docs/single-vector-search.md" class="link">Search · upstream</a></p>
+<p>Vector Search excludes expired rows with or without a user-supplied filter. The row has a deadline and the read evaluates it after expiry.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L1200-L1301" class="link">Released Search tests</a></p>
+</li>
+<li>
+<p><strong>Changes results of →</strong> <a href="https://milvus.io/docs/get-and-scalar-query.md" class="link">Query · upstream</a></p>
+<p>Query skips expired rows even when they match its filter. The row has a deadline and the read evaluates it after expiry.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L1156-L1197" class="link">Released Query test</a></p>
+</li>
+<li>
+<p><strong>Mutually exclusive with →</strong> <a href="https://milvus.io/docs/set-collection-ttl.md" class="link">Collection-level TTL · upstream</a></p>
+<p>Collection-level TTL applies a common duration from each row’s insertion time. Milvus rejects <code>ttl_field</code> and <code>collection.ttl.seconds</code> together on the same collection.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L360-L374" class="link">Released creation check</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L1765-L1790" class="link">Released alteration test</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datanode/compactor/compactor_common.go#L568-L581" class="link">Released duration check</a></p>
+</li>
+<li>
+<p><strong>Reclaimed by →</strong> <a href="https://milvus.io/api-reference/pymilvus/v3.0.x/MilvusClient/Management/compact.md" class="link">Compaction · upstream</a></p>
+<p>Compaction omits expired rows from the rewritten segments. The rewrite must process the affected segments.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datanode/compactor/mix_compactor.go#L337-L390" class="link">Released segment rewrite</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L1341-L1386" class="link">Released compaction test</a></p>
+</li>
+</ul>
+<h2 id="behavior-and-limits">Behavior and limits</h2>
+<ol>
+<li><strong>Deadline.</strong> Each session stores the instant it should expire.</li>
+<li><strong>Read visibility.</strong> Milvus filters expired rows from Query and Search. The released Search tests allow time for filtering to take effect.</li>
+<li><strong>Storage cleanup.</strong> A later compaction can remove expired rows from the rewritten segments.</li>
+</ol>
+<p>Use <code>collection.ttl.seconds</code> when every row needs the same retention duration measured from insertion. A collection can have only one of the two TTL policies.</p>
+<h2 id="sources">Sources</h2>
+<p>Reviewed against Milvus 3.0.6 sources on 2026-11-20.</p>
+<ul>
+<li><a href="https://milvus.io/docs/set-collection-ttl.md" class="link">TTL guide</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/common/common.go#L379-L390" class="link">Released property names</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L342-L358" class="link">Released field validation</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L677-L729" class="link">Released null-expiry test</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L732-L780" class="link">Released mixed-deadline test</a></li>
+</ul>
+
+  </article>
+</main>
+<footer class="wrap footer">
+  <a class="link" href="../../../../../catalog.json">Catalog</a>
+  <a class="link" href="https://github.com/milvus-io/milvus/releases/tag/v3.0.6">Milvus 3.0.6 release</a>
+</footer>
+</body>
+</html>

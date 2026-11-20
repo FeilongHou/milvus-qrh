@@ -1,0 +1,434 @@
+{
+  "schemaVersion": 1,
+  "editions": [
+    {
+      "id": "3.0.6",
+      "label": "Released 3.0.6",
+      "serverRevision": "63100f8f5b4b675a12fe78fc9673b005ee318731",
+      "docsRevision": "5ebef9550ec61c95e347e6bd958199f2c61e3de5",
+      "upstream": "https://github.com/milvus-io/milvus/releases/tag/v3.0.6",
+      "docsMenu": "https://github.com/milvus-io/milvus-docs/blob/5ebef9550ec61c95e347e6bd958199f2c61e3de5/site/en/menuStructure/en.json"
+    }
+  ],
+  "topics": [
+    {
+      "id": "milvus",
+      "parent": null,
+      "kind": "branch",
+      "title": "Milvus",
+      "definition": "Feature reference for Milvus 3.0.6.",
+      "edition": "3.0.6",
+      "aliases": [],
+      "trail": [
+        "Milvus"
+      ],
+      "html": "index.html",
+      "markdown": "raw/editions/3.0.6/README.md"
+    },
+    {
+      "id": "data-lifecycle",
+      "parent": "milvus",
+      "kind": "branch",
+      "title": "Data lifecycle",
+      "definition": "Control how long entities stay visible.",
+      "edition": "3.0.6",
+      "aliases": [],
+      "trail": [
+        "Milvus",
+        "Data lifecycle"
+      ],
+      "html": "editions/3.0.6/data-lifecycle/index.html",
+      "markdown": "raw/editions/3.0.6/data-lifecycle/README.md"
+    },
+    {
+      "id": "retention",
+      "parent": "data-lifecycle",
+      "kind": "branch",
+      "title": "Retention",
+      "definition": "Set a deadline for each row or a duration for a collection.",
+      "edition": "3.0.6",
+      "aliases": [],
+      "trail": [
+        "Milvus",
+        "Data lifecycle",
+        "Retention"
+      ],
+      "html": "editions/3.0.6/data-lifecycle/retention/index.html",
+      "markdown": "raw/editions/3.0.6/data-lifecycle/retention/README.md"
+    },
+    {
+      "id": "entity-ttl",
+      "parent": "retention",
+      "kind": "leaf",
+      "title": "Entity-level TTL",
+      "definition": "Entity-level TTL gives each row its own absolute expiration time.",
+      "edition": "3.0.6",
+      "aliases": [
+        "row-level TTL",
+        "row TTL",
+        "per-row expiration",
+        "entity expiration",
+        "time to live"
+      ],
+      "trail": [
+        "Milvus",
+        "Data lifecycle",
+        "Retention",
+        "Entity-level TTL"
+      ],
+      "html": "editions/3.0.6/data-lifecycle/retention/entity-ttl/index.html",
+      "markdown": "raw/editions/3.0.6/data-lifecycle/retention/entity-ttl.md",
+      "applicability": "A managed collection with a TIMESTAMPTZ field designated by its ttl_field property.",
+      "verification": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "sources": [
+        {
+          "id": "ttl-guide",
+          "label": "TTL guide",
+          "type": "guide",
+          "url": "https://milvus.io/docs/set-collection-ttl.md"
+        },
+        {
+          "id": "ttl-properties",
+          "label": "Released property names",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/common/common.go#L379-L390",
+          "symbol": "CollectionTTLFieldKey and CollectionTTLConfigKey",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "ttl-validation",
+          "label": "Released field validation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L342-L358",
+          "symbol": "validateTTLField",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "ttl-null",
+          "label": "Released null-expiry test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L677-L729",
+          "symbol": "test_insert_with_null_entity_ttl",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "ttl-mixed",
+          "label": "Released mixed-deadline test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L732-L780",
+          "symbol": "test_insert_mixed_entity_ttl_values",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "outgoing": [
+        "entity-ttl-requires-timestamptz",
+        "entity-ttl-affects-search",
+        "entity-ttl-affects-query",
+        "entity-ttl-exclusive-collection-ttl",
+        "entity-ttl-reclaimed-by-compaction"
+      ],
+      "incoming": []
+    },
+    {
+      "id": "data-types",
+      "parent": "milvus",
+      "kind": "branch",
+      "title": "Data types",
+      "definition": "Choose what to store in a field.",
+      "edition": "3.0.6",
+      "aliases": [],
+      "trail": [
+        "Milvus",
+        "Data types"
+      ],
+      "html": "editions/3.0.6/data-types/index.html",
+      "markdown": "raw/editions/3.0.6/data-types/README.md"
+    },
+    {
+      "id": "time",
+      "parent": "data-types",
+      "kind": "branch",
+      "title": "Time",
+      "definition": "Represent instants across time zones.",
+      "edition": "3.0.6",
+      "aliases": [],
+      "trail": [
+        "Milvus",
+        "Data types",
+        "Time"
+      ],
+      "html": "editions/3.0.6/data-types/time/index.html",
+      "markdown": "raw/editions/3.0.6/data-types/time/README.md"
+    },
+    {
+      "id": "timestamptz",
+      "parent": "time",
+      "kind": "leaf",
+      "title": "TIMESTAMPTZ",
+      "definition": "TIMESTAMPTZ represents a point in time that Milvus stores in UTC.",
+      "edition": "3.0.6",
+      "aliases": [
+        "timestamp",
+        "timestamp with time zone",
+        "time zone",
+        "expiry timestamp"
+      ],
+      "trail": [
+        "Milvus",
+        "Data types",
+        "Time",
+        "TIMESTAMPTZ"
+      ],
+      "html": "editions/3.0.6/data-types/time/timestamptz/index.html",
+      "markdown": "raw/editions/3.0.6/data-types/time/timestamptz.md",
+      "applicability": "A field defined in the collection schema.",
+      "verification": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "sources": [
+        {
+          "id": "timestamp-guide",
+          "label": "TIMESTAMPTZ guide",
+          "type": "guide",
+          "url": "https://milvus.io/docs/timestamptz-field.md"
+        },
+        {
+          "id": "field-type",
+          "label": "Released field type",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/field.go#L198-L199",
+          "symbol": "FieldTypeTimestamptz",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "timestamp-normalization",
+          "label": "Released UTC conversion",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/timestamptz/timestamptz.go#L116-L124",
+          "symbol": "ValidateAndReturnUnixMicroTz",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "timestamp-offset-test",
+          "label": "Released offset test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/timestamptz/timestamptz_test.go#L112-L169",
+          "symbol": "TestValidateAndReturnUnixMicroTz",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "outgoing": [],
+      "incoming": [
+        "entity-ttl-requires-timestamptz"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "entity-ttl-requires-timestamptz",
+      "predicate": "requires",
+      "target": "timestamptz",
+      "explanation": "Milvus uses the timestamp as that row’s absolute expiration time.",
+      "condition": "The managed collection’s `ttl_field` property names this TIMESTAMPTZ field.",
+      "scope": "One designated field per managed collection.",
+      "evidence": [
+        {
+          "id": "ttl-validation",
+          "label": "Released field validation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L342-L358",
+          "symbol": "validateTTLField",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "ttl-properties",
+          "label": "Released property names",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/common/common.go#L379-L390",
+          "symbol": "CollectionTTLFieldKey and CollectionTTLConfigKey",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "edition": "3.0.6",
+      "from": "entity-ttl",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "labels": {
+        "forward": "Requires",
+        "inverse": "Used by"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "entity-ttl-affects-search",
+      "predicate": "affects_results_of",
+      "target": "search",
+      "explanation": "Vector Search excludes expired rows with or without a user-supplied filter.",
+      "condition": "The row has a deadline and the read evaluates it after expiry.",
+      "scope": "Vector Search in the collection with entity-level TTL.",
+      "evidence": [
+        {
+          "id": "ttl-search",
+          "label": "Released Search tests",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L1200-L1301",
+          "symbol": "test_search_filter_expired_entity_data and test_search_without_filter_expired_entity_data",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "edition": "3.0.6",
+      "from": "entity-ttl",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "labels": {
+        "forward": "Changes results of",
+        "inverse": "Results affected by"
+      },
+      "targetAvailability": {
+        "status": "pending",
+        "title": "Search",
+        "upstream": "https://milvus.io/docs/single-vector-search.md"
+      }
+    },
+    {
+      "id": "entity-ttl-affects-query",
+      "predicate": "affects_results_of",
+      "target": "query",
+      "explanation": "Query skips expired rows even when they match its filter.",
+      "condition": "The row has a deadline and the read evaluates it after expiry.",
+      "scope": "Query in the collection with entity-level TTL.",
+      "evidence": [
+        {
+          "id": "ttl-query",
+          "label": "Released Query test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L1156-L1197",
+          "symbol": "test_query_filter_expired_entity_data",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "edition": "3.0.6",
+      "from": "entity-ttl",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "labels": {
+        "forward": "Changes results of",
+        "inverse": "Results affected by"
+      },
+      "targetAvailability": {
+        "status": "pending",
+        "title": "Query",
+        "upstream": "https://milvus.io/docs/get-and-scalar-query.md"
+      }
+    },
+    {
+      "id": "entity-ttl-exclusive-collection-ttl",
+      "predicate": "exclusive_with",
+      "target": "collection-ttl",
+      "explanation": "Collection-level TTL applies a common duration from each row’s insertion time.",
+      "condition": "Milvus rejects `ttl_field` and `collection.ttl.seconds` together on the same collection.",
+      "scope": "The same collection.",
+      "evidence": [
+        {
+          "id": "ttl-exclusive-create",
+          "label": "Released creation check",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L360-L374",
+          "symbol": "CreateCollectionTask.validateTTL",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "ttl-exclusive-alter",
+          "label": "Released alteration test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L1765-L1790",
+          "symbol": "test_alter_add_entity_ttl_with_existing_collection_ttl",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "ttl-duration",
+          "label": "Released duration check",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datanode/compactor/compactor_common.go#L568-L581",
+          "symbol": "EntityFilter.isEntityExpired",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "edition": "3.0.6",
+      "from": "entity-ttl",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "labels": {
+        "forward": "Mutually exclusive with",
+        "inverse": "Mutually exclusive with"
+      },
+      "targetAvailability": {
+        "status": "pending",
+        "title": "Collection-level TTL",
+        "upstream": "https://milvus.io/docs/set-collection-ttl.md"
+      }
+    },
+    {
+      "id": "entity-ttl-reclaimed-by-compaction",
+      "predicate": "reclaimed_by",
+      "target": "compaction",
+      "explanation": "Compaction omits expired rows from the rewritten segments.",
+      "condition": "The rewrite must process the affected segments.",
+      "scope": "Affected segments of the collection.",
+      "evidence": [
+        {
+          "id": "ttl-compaction-rewrite",
+          "label": "Released segment rewrite",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datanode/compactor/mix_compactor.go#L337-L390",
+          "symbol": "mixCompactionTask.writeSegment",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "ttl-compaction",
+          "label": "Released compaction test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L1341-L1386",
+          "symbol": "test_entity_ttl_compaction_reclaims_space",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "edition": "3.0.6",
+      "from": "entity-ttl",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "labels": {
+        "forward": "Reclaimed by",
+        "inverse": "Reclaims data expired by"
+      },
+      "targetAvailability": {
+        "status": "pending",
+        "title": "Compaction",
+        "upstream": "https://milvus.io/api-reference/pymilvus/v3.0.x/MilvusClient/Management/compact.md"
+      }
+    }
+  ]
+}

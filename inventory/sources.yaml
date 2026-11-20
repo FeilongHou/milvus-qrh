@@ -1,0 +1,104 @@
+timestamp-guide:
+  label: TIMESTAMPTZ guide
+  type: guide
+  url: https://milvus.io/docs/timestamptz-field.md
+ttl-guide:
+  label: TTL guide
+  type: guide
+  url: https://milvus.io/docs/set-collection-ttl.md
+search-guide:
+  label: Basic vector search guide
+  type: guide
+  url: https://milvus.io/docs/single-vector-search.md
+query-guide:
+  label: Query guide
+  type: guide
+  url: https://milvus.io/docs/get-and-scalar-query.md
+compaction-guide:
+  label: Compaction reference
+  type: guide
+  url: https://milvus.io/api-reference/pymilvus/v3.0.x/MilvusClient/Management/compact.md
+field-type:
+  label: Released field type
+  type: server
+  path: client/entity/field.go
+  lines: L198-L199
+  symbol: FieldTypeTimestamptz
+timestamp-normalization:
+  label: Released UTC conversion
+  type: server
+  path: pkg/util/timestamptz/timestamptz.go
+  lines: L116-L124
+  symbol: ValidateAndReturnUnixMicroTz
+timestamp-offset-test:
+  label: Released offset test
+  type: test
+  path: pkg/util/timestamptz/timestamptz_test.go
+  lines: L112-L169
+  symbol: TestValidateAndReturnUnixMicroTz
+ttl-properties:
+  label: Released property names
+  type: server
+  path: pkg/common/common.go
+  lines: L379-L390
+  symbol: CollectionTTLFieldKey and CollectionTTLConfigKey
+ttl-validation:
+  label: Released field validation
+  type: server
+  path: internal/proxy/ddl/task.go
+  lines: L342-L358
+  symbol: validateTTLField
+ttl-exclusive-create:
+  label: Released creation check
+  type: server
+  path: internal/proxy/ddl/task.go
+  lines: L360-L374
+  symbol: CreateCollectionTask.validateTTL
+ttl-exclusive-alter:
+  label: Released alteration test
+  type: test
+  path: tests/python_client/milvus_client/test_milvus_client_ttl.py
+  lines: L1765-L1790
+  symbol: test_alter_add_entity_ttl_with_existing_collection_ttl
+ttl-null:
+  label: Released null-expiry test
+  type: test
+  path: tests/python_client/milvus_client/test_milvus_client_ttl.py
+  lines: L677-L729
+  symbol: test_insert_with_null_entity_ttl
+ttl-mixed:
+  label: Released mixed-deadline test
+  type: test
+  path: tests/python_client/milvus_client/test_milvus_client_ttl.py
+  lines: L732-L780
+  symbol: test_insert_mixed_entity_ttl_values
+ttl-query:
+  label: Released Query test
+  type: test
+  path: tests/python_client/milvus_client/test_milvus_client_ttl.py
+  lines: L1156-L1197
+  symbol: test_query_filter_expired_entity_data
+ttl-search:
+  label: Released Search tests
+  type: test
+  path: tests/python_client/milvus_client/test_milvus_client_ttl.py
+  lines: L1200-L1301
+  symbol: test_search_filter_expired_entity_data and test_search_without_filter_expired_entity_data
+ttl-compaction:
+  label: Released compaction test
+  type: test
+  path: tests/python_client/milvus_client/test_milvus_client_ttl.py
+  lines: L1341-L1386
+  symbol: test_entity_ttl_compaction_reclaims_space
+ttl-duration:
+  label: Released duration check
+  type: server
+  path: internal/datanode/compactor/compactor_common.go
+  lines: L568-L581
+  symbol: EntityFilter.isEntityExpired
+ttl-compaction-rewrite:
+  label: Released segment rewrite
+  type: server
+  path: internal/datanode/compactor/mix_compactor.go
+  lines: L337-L390
+  symbol: mixCompactionTask.writeSegment

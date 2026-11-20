@@ -1,0 +1,12 @@
+requires:
+  forward: Requires
+  inverse: Used by
+affects_results_of:
+  forward: Changes results of
+  inverse: Results affected by
+exclusive_with:
+  forward: Mutually exclusive with
+  inverse: Mutually exclusive with
+reclaimed_by:
+  forward: Reclaimed by
+  inverse: Reclaims data expired by

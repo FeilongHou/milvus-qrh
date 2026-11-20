@@ -1,0 +1,140 @@
+import { posix as path } from 'node:path';
+
+export function relative(from, to) {
+  return path.relative(path.dirname(from), to);
+}
+
+export function escape(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  }[char]));
+}
+
+function nodeName(topic) {
+  return topic.id === 'timestamptz' || topic.id === 'float-vector' ? ' code-name' : '';
+}
+
+function node(topic, text = topic.title) {
+  return `<span class="node-label${nodeName(topic)}" style="view-transition-name: feature-${topic.id}">${escape(text)}</span>`;
+}
+
+function featureList(page, topics, parents) {
+  return `<ul class="feature-list" role="list">${topics.map(topic => `
+    <li><a class="feature-row" href="${relative(page, topic.html)}">
+      ${node(topic)}
+      <span class="feature-description">${escape(parents ? topic.trail.slice(0, -1).join(' / ') : topic.summary)}</span>
+      <span class="row-arrow" aria-hidden="true">↗</span>
+    </a></li>`).join('')}
+  </ul>`;
+}
+
+function breadcrumbs(page, trail) {
+  return `<nav class="breadcrumbs" aria-label="Breadcrumb"><ol role="list">${trail.map((topic, index) => {
+    const current = index === trail.length - 1;
+    return current
+      ? `<li aria-current="page">${escape(topic.title)}</li>`
+      : `<li><a class="link" href="${relative(page, topic.html)}">${escape(topic.title)}</a></li>`;
+  }).join('')}</ol></nav>`;
+}
+
+export function treePage(topic, children, trail, question) {
+  const isHome = !topic.parent;
+  return `${breadcrumbs(topic.html, trail)}
+  <div class="tree-hero">${isHome ? `
+    <header class="tree-intro">
+      <h1 id="page-heading" tabindex="-1">Quick Reference<br class="wide-break"> Handbook</h1>
+      <p>${escape(topic.summary)}</p>
+    </header>` : ''}
+    <div class="tree">
+      <div class="tree-parent">
+        ${isHome
+          ? `<p class="tree-title">${node(topic)}</p>`
+          : `<h1 id="page-heading" tabindex="-1">${node(topic)}</h1>`}
+      </div>
+      <nav class="tree-children" aria-label="${escape(topic.title)} features">
+        ${featureList(topic.html, children)}
+      </nav>
+    </div>
+  </div>${isHome && question ? `
+  <section class="question" aria-labelledby="question-heading">
+    <h2 id="question-heading">${escape(question.title)}</h2>
+    <a class="link" href="${relative(topic.html, question.topic.html)}">Read about TIMESTAMPTZ <span aria-hidden="true">↗</span></a>
+  </section>` : ''}`;
+}
+
+export function leafPage(topic, trail, edition, article) {
+  return `${breadcrumbs(topic.html, trail)}
+  <article class="reading">
+    <header class="leaf-header">
+      <p class="edition-label">${escape(edition.label)}</p>
+      <div class="leaf-title">
+        <h1 id="page-heading" tabindex="-1">${node(topic)}</h1>
+        <a class="link raw-link" href="${relative(topic.html, topic.markdown)}">Read Markdown <span aria-hidden="true">↗</span></a>
+      </div>
+      <p class="definition">${escape(topic.summary)}</p>
+    </header>
+    ${article}
+  </article>`;
+}
+
+export function indexPage(page, root, topics) {
+  return `${breadcrumbs(page, [root, { title: 'A–Z' }])}
+  <div class="tree-intro">
+    <h1 id="page-heading" tabindex="-1">A–Z</h1>
+  </div>
+  <nav class="index-list" aria-label="Features by name">
+    ${featureList(page, topics, true)}
+  </nav>`;
+}
+
+export function documentPage({ page, title, summary, body, edition, home, index }) {
+  const href = target => relative(page, target);
+  return `<!doctype html>
+<html lang="en" data-type="software" data-radius="sharp">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="theme-color" content="#dfdedb">
+  <meta name="description" content="${escape(summary)}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="${escape(title)}">
+  <meta property="og:description" content="${escape(summary)}">
+  <title>${escape(title)} · Milvus QRH</title>
+  <link rel="icon" type="image/png" href="${href('assets/favicon.png')}">
+  <link rel="stylesheet" href="${href('assets/qrh.css')}">
+  <script src="${href('assets/search-data.js')}" defer></script>
+  <script src="${href('assets/qrh.js')}" defer></script>
+</head>
+<body data-edition="${escape(edition.id)}">
+<!-- Developer handbook. Stone-blueprint, Instrument Sans, DM Mono, sharp geometry. -->
+<header class="masthead">
+  <div class="wrap masthead-inner">
+    <a href="#main" class="skip-link">Skip to content</a>
+    <a class="wordmark" href="${href(home)}"><span class="mark" aria-hidden="true"></span>Milvus QRH</a>
+    <form class="feature-search" role="search" action="${href(index)}" hidden>
+      <label for="feature-search">Find a feature</label>
+      <input id="feature-search" type="search" placeholder="Name or alias…" autocomplete="off" aria-controls="search-results">
+      <div id="search-results" class="search-results" hidden>
+        <p id="search-status" role="status"></p>
+        <ul role="list"></ul>
+      </div>
+    </form>
+    <nav class="masthead-nav" aria-label="Handbook">
+      <a class="link" href="${href(index)}">A–Z</a>
+      <span class="edition-label">${escape(edition.label)}</span>
+    </nav>
+  </div>
+</header>
+<main class="wrap" id="main" tabindex="-1">
+${body}
+</main>
+<footer class="wrap footer">
+  <a class="link" href="${href('catalog.json')}">Catalog</a>
+  <a class="link" href="${escape(edition.upstream)}">Milvus 3.0.6 release</a>
+</footer>
+</body>
+</html>
+`;
+}
