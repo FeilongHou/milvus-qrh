@@ -1,5 +1,17 @@
 # Timestamp and TTL demo reviews
 
+## Third demo
+
+`GATE: FAIL 19 (round 2 of 3)`
+
+The two feature pages put the walkthrough first, with a limits column on desktop and a stacked layout on smaller screens. Their blueprint panels use clocks, converging paths and an expiry rail to show the state changes from the reference deck’s staged diagrams.
+
+The TIMESTAMPTZ example uses a fixed instant on 1 May 2025. The two input clocks converge on one UTC instant. Selecting UTC, Shanghai or New York changes the returned value. The TTL walkthrough starts at read filtering, where Session A is absent from Search and Query while its segment still contains it. The example runs compaction before Session B’s deadline and includes a row with a null deadline. The Markdown examples describe the same states.
+
+Chrome verified all time-zone choices, all expiry stages, keyboard focus, Back, legacy navigation, disk search, reduced motion, print and the static fallbacks. The home and both leaves fit viewports from 320 to 1440 px. The raw Markdown mirrors and catalog relationships were validated, and a clean rebuild reproduced the generated files. Copy lint passed for the home and both leaves. The measured timestamp performance check passed.
+
+The open gate findings concern the reference title and headings, the absence of a landing-page CTA and animation section, hero and section heights, and alignment rules for the diagram, limits column, navigation and footer. After the first run, the source links were aligned and given 44 px touch targets. No waivers were applied.
+
 ## Second demo
 
 `GATE: OPEN 22 (rounds used up)`

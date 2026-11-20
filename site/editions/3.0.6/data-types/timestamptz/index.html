@@ -15,6 +15,8 @@
   <link rel="stylesheet" href="../../../../assets/qrh.css">
   <script src="../../../../assets/search-data.js" defer></script>
   <script src="../../../../assets/qrh.js" defer></script>
+  <link rel="stylesheet" href="../../../../assets/feature-visuals.css">
+  <script src="../../../../assets/feature-visuals.js" defer></script>
 </head>
 <body data-edition="3.0.6">
 <!-- Developer handbook. Stone-blueprint, Instrument Sans, DM Mono, sharp geometry. -->
@@ -38,7 +40,7 @@
 </header>
 <main class="wrap" id="main" tabindex="-1">
 <nav class="breadcrumbs" aria-label="Breadcrumb"><ol role="list"><li><a class="link" href="../../../../index.html">Milvus</a></li><li><a class="link" href="../index.html">Data types</a></li><li aria-current="page">TIMESTAMPTZ</li></ol></nav>
-  <article class="reading">
+  <article class="reading feature-article">
     <header class="leaf-header">
       <p class="edition-label">Released 3.0.6</p>
       <div class="leaf-title">
@@ -47,13 +49,55 @@
       </div>
       <p class="definition">An absolute timestamp stored as UTC at microsecond precision.</p>
     </header>
-    <h2 id="limits">Limits</h2>
-<ul>
+    <div class="feature-overview">
+      <section class="feature-visual timestamp-visual" data-visual="timestamp" aria-labelledby="timestamp-diagram">
+    <header class="diagram-heading">
+      <h2 id="timestamp-diagram">One instant, two offsets</h2>
+      <span class="diagram-label">1 May 2025</span>
+    </header>
+    <ol class="clock-inputs" role="list" aria-label="Timestamp inputs">
+      <li class="clock-input">
+    <span class="clock-face" style="--hours: 4" aria-hidden="true"><i></i></span>
+    <span class="diagram-label">UTC · +00:00</span>
+    <time class="clock-time" datetime="2025-05-01T04:00:00Z">04:00</time>
+  </li>
+      <li class="clock-input">
+    <span class="clock-face" style="--hours: 12" aria-hidden="true"><i></i></span>
+    <span class="diagram-label">Shanghai · +08:00</span>
+    <time class="clock-time" datetime="2025-05-01T12:00:00+08:00">12:00</time>
+  </li>
+    </ol>
+    <div class="clock-path" aria-hidden="true"><i></i><i></i><span></span></div>
+    <div class="stored-instant">
+      <span class="diagram-label">Stored instant</span>
+      <time datetime="2025-05-01T04:00:00Z" data-stored>04:00 UTC</time>
+    </div>
+    <div class="zone-readout">
+      <div class="zone-controls" data-visual-controls hidden>
+        <span class="diagram-label" id="read-zone-label">Read time zone</span>
+        <div class="diagram-options" role="group" aria-labelledby="read-zone-label">
+          <button type="button" data-zone="UTC" aria-pressed="true">UTC</button>
+          <button type="button" data-zone="Asia/Shanghai" aria-pressed="false">Shanghai</button>
+          <button type="button" data-zone="America/New_York" aria-pressed="false">New York</button>
+        </div>
+      </div>
+      <div class="zone-value">
+        <span class="diagram-label">Returned value</span>
+        <output aria-live="polite" aria-atomic="true"><time datetime="2025-05-01T04:00:00Z">04:00</time> <span>UTC+00:00</span></output>
+      </div>
+    </div>
+    <div class="diagram-transcript"><p>On 1 May 2025, 04:00 UTC and 12:00 in Shanghai represent the same stored instant. Reading it in New York returns midnight at UTC−04:00.</p>
+</div>
+  </section>
+      <aside class="feature-limits" aria-labelledby="limits"><h2 id="limits">Limits</h2>
+<ul role="list">
 <li><strong>Input offset.</strong> An explicit offset fixes the instant. When writing a value without an offset, Milvus uses the collection’s effective <code>timezone</code>. <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/timestamptz/timestamptz.go#L48-L98" class="link">Released input parsing</a></li>
 <li><strong>Returned offset.</strong> Query and Search format returned timestamps in the effective read time zone. A request’s <code>timezone</code> can override the collection’s time zone, so the same instant may come back with a different offset. <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dql/util_dql.go#L540-L576" class="link">Released output formatting</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dql/translate_output_fields_test.go#L949-L990" class="link">Released timezone precedence test</a></li>
 </ul>
-<h2 id="connections">Connections</h2>
-<ul>
+</aside>
+    </div>
+    <div class="feature-details"><h2 id="connections">Connections</h2>
+<ul role="list">
 <li>
 <p><strong>Used by →</strong> <a href="../../data-lifecycle/retention/entity-ttl/index.html" class="link">Entity-level TTL</a></p>
 <p>Its value is the row’s absolute deadline. Applies when the managed collection’s <code>ttl_field</code> names this field.</p>
@@ -62,14 +106,14 @@
 </ul>
 <h2 id="sources">Sources</h2>
 <p>Reviewed against Milvus 3.0.6 sources on 2026-11-20.</p>
-<ul>
+<ul role="list">
 <li><a href="https://milvus.io/docs/timestamptz-field.md" class="link">TIMESTAMPTZ guide</a></li>
 <li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/timestamptz/timestamptz.go#L116-L124" class="link">Released UTC conversion</a></li>
 <li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/timestamptz/timestamptz.go#L48-L98" class="link">Released input parsing</a></li>
 <li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dql/translate_output_fields_test.go#L949-L990" class="link">Released timezone precedence test</a></li>
 <li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dql/util_dql.go#L540-L576" class="link">Released output formatting</a></li>
 </ul>
-
+</div>
   </article>
 </main>
 <footer class="wrap footer">

@@ -58,13 +58,14 @@ export function treePage(topic, children, trail, question) {
   </div>${isHome && question ? `
   <section class="question" aria-labelledby="question-heading">
     <h2 id="question-heading">${escape(question.title)}</h2>
-    <a class="link" href="${relative(topic.html, question.topic.html)}">Read about TIMESTAMPTZ <span aria-hidden="true">↗</span></a>
+    <div class="question-links">${question.links.map(({ topic: target, label }) =>
+      `<a class="link" href="${relative(topic.html, target.html)}">${escape(label)} <span aria-hidden="true">↗</span></a>`).join('')}</div>
   </section>` : ''}`;
 }
 
-export function leafPage(topic, trail, edition, article) {
+export function leafPage(topic, trail, edition, { article, visual, limits }) {
   return `${breadcrumbs(topic.html, trail)}
-  <article class="reading">
+  <article class="reading${visual ? ' feature-article' : ''}">
     <header class="leaf-header">
       <p class="edition-label">${escape(edition.label)}</p>
       <div class="leaf-title">
@@ -73,7 +74,11 @@ export function leafPage(topic, trail, edition, article) {
       </div>
       <p class="definition">${escape(topic.summary)}</p>
     </header>
-    ${article}
+    ${visual ? `<div class="feature-overview">
+      ${visual}
+      <aside class="feature-limits" aria-labelledby="limits">${limits}</aside>
+    </div>
+    <div class="feature-details">${article}</div>` : article}
   </article>`;
 }
 
@@ -104,7 +109,7 @@ export function movedPage(page, topic) {
 `;
 }
 
-export function documentPage({ page, title, summary, body, edition, home, index }) {
+export function documentPage({ page, title, summary, body, edition, home, index, hasVisual }) {
   const href = target => relative(page, target);
   return `<!doctype html>
 <html lang="en" data-type="software" data-radius="sharp">
@@ -122,7 +127,9 @@ export function documentPage({ page, title, summary, body, edition, home, index 
   <link rel="icon" type="image/png" href="${href('assets/favicon.png')}">
   <link rel="stylesheet" href="${href('assets/qrh.css')}">
   <script src="${href('assets/search-data.js')}" defer></script>
-  <script src="${href('assets/qrh.js')}" defer></script>
+  <script src="${href('assets/qrh.js')}" defer></script>${hasVisual ? `
+  <link rel="stylesheet" href="${href('assets/feature-visuals.css')}">
+  <script src="${href('assets/feature-visuals.js')}" defer></script>` : ''}
 </head>
 <body data-edition="${escape(edition.id)}">
 <!-- Developer handbook. Stone-blueprint, Instrument Sans, DM Mono, sharp geometry. -->

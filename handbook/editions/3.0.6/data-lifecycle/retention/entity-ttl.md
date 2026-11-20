@@ -63,9 +63,9 @@ Expires rows at individually stored deadlines.
 
 ## Expiry path
 
-1. **Deadline.** Two sessions can expire at noon and midnight in the same collection.
+1. **Deadline.** Session A expires at noon UTC. Session B expires at 23:00 UTC. Session C has a null deadline.
 2. **Read visibility.** Query and Search exclude expired rows. The released Search tests allow time for filtering to take effect.
-3. **Compaction.** A later segment rewrite drops expired rows from storage.
+3. **Compaction.** A later segment rewrite drops Session A. In this walkthrough, the rewrite runs before Session B’s deadline. Session C remains eligible for reads throughout.
 
 <!-- qrh:connections:start -->
 ## Connections

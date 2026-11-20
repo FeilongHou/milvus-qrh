@@ -1,6 +1,6 @@
 # Milvus QRH — Quick Reference Handbook
 
-The review demo covers TIMESTAMPTZ and Entity-level TTL in Milvus 3.0.6. Open Data types → TIMESTAMPTZ for field limits. On the TTL page, select **Trace expiry** to follow the deadline, read visibility and compaction.
+The review demo covers TIMESTAMPTZ and Entity-level TTL in Milvus 3.0.6. Open Data types → TIMESTAMPTZ and change the read time zone to compare the displayed value with the stored instant. On the TTL page, use the three stages to compare Search and Query visibility with segment storage.
 
 - [Open the site](site/index.html)
 - [Browse the released Markdown tree](handbook/editions/3.0.6/README.md)

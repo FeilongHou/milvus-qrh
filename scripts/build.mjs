@@ -4,6 +4,7 @@ import Ajv from 'ajv';
 import MarkdownIt from 'markdown-it';
 import { parse as yaml } from 'yaml';
 import { documentPage, treePage, leafPage, indexPage, movedPage, relative } from '../src/templates/pages.mjs';
+import { featureVisual, visualExamples } from '../src/templates/feature-visuals.mjs';
 
 const check = process.argv.includes('--check');
 const read = filename => readFile(filename, 'utf8');
@@ -102,11 +103,8 @@ md.renderer.rules.heading_open = (tokens, index, options, env, renderer) => {
   tokens[index].attrSet('id', slug);
   return renderer.renderToken(tokens, index, options);
 };
-md.renderer.rules.ordered_list_open = (tokens, index, options, env, renderer) => {
-  if (tokens[index - 2]?.content === 'Expiry path' && tokens[index - 1]?.type === 'heading_close') {
-    tokens[index].attrSet('id', 'expiry-steps');
-    tokens[index].attrSet('role', 'list');
-  }
+md.renderer.rules.bullet_list_open = (tokens, index, options, env, renderer) => {
+  tokens[index].attrSet('role', 'list');
   return renderer.renderToken(tokens, index, options);
 };
 const defaultLink = md.renderer.rules.link_open ?? ((tokens, index, options, env, renderer) =>
@@ -148,6 +146,21 @@ function relationMarkdown(topic, edge, direction) {
     `  ${edge.explanation} ${edge.condition}\n\n  ${edge.evidence.map(sourceLink).join(' · ')}`;
 }
 
+function renderLeaf(topic, tokens) {
+  const render = part => md.renderer.render(part, md.options, topic);
+  if (!Object.hasOwn(visualExamples, topic.id)) return { article: render(tokens) };
+
+  const example = tokens.findIndex((token, i) =>
+    token.type === 'heading_open' && tokens[i + 1].content === visualExamples[topic.id]);
+  const end = tokens.findIndex((token, i) => i > example && token.type === 'heading_open' && token.tag === 'h2');
+  demand(example > 0 && end > example, `Missing walkthrough section in ${topic.file}`);
+  return {
+    limits: render(tokens.slice(0, example)),
+    visual: featureVisual(topic.id, render(tokens.slice(example + 3, end))),
+    article: render(tokens.slice(end)),
+  };
+}
+
 const branchOrder = ['data-types', 'collections-schema', 'operations', 'indexes-retrieval', 'data-lifecycle', 'deploy-operate', 'tools-integrations'];
 const leaves = [...topics.values()].filter(topic => topic.kind === 'leaf');
 const index = path.join('editions', edition.id, 'a-z', 'index.html');
@@ -174,21 +187,27 @@ for (const topic of topics.values()) {
   outputs.set(topic.markdown, materialized);
   const article = body.replace(/^<!-- qrh:intro:start -->[\s\S]*?<!-- qrh:intro:end -->\n*/, '')
     .replace(/^<!-- qrh:.* -->\n?/gm, '').trim();
-  const parsed = md.parse(article, topic).flatMap(token => [token, ...(token.children ?? [])]);
+  const tokens = md.parse(article, topic);
+  const parsed = tokens.flatMap(token => [token, ...(token.children ?? [])]);
   for (const token of parsed) {
     demand(!['fence', 'code_block'].includes(token.type), `Executable snippet in ${topic.file}`);
     if (token.type === 'code_inline') {
       demand(/^[a-z_][a-z0-9_.-]*$/i.test(token.content), `Expected an identifier in ${topic.file}`);
     }
   }
+  const leaf = topic.kind === 'leaf' ? renderLeaf(topic, tokens) : null;
   const pageBody = topic.kind === 'branch'
     ? treePage(topic, children, topic.lineage, {
-      title: 'Can a timestamp determine when an individual row disappears from search?', topic: topics.get('timestamptz'),
+      title: 'Can a timestamp determine when an individual row disappears from search?',
+      links: [
+        { topic: topics.get('timestamptz'), label: 'See the time-zone diagram' },
+        { topic: topics.get('entity-ttl'), label: 'Trace row expiry' },
+      ],
     })
-    : leafPage(topic, topic.lineage, edition, md.render(article, topic));
+    : leafPage(topic, topic.lineage, edition, leaf);
   outputs.set(topic.html, documentPage({
     page: topic.html, title: topic.parent ? topic.title : 'Quick Reference Handbook',
-    summary: topic.summary, body: pageBody, edition, home: root.html, index,
+    summary: topic.summary, body: pageBody, edition, home: root.html, index, hasVisual: Boolean(leaf?.visual),
   }));
 }
 
@@ -228,7 +247,7 @@ for (const { file, id } of previousAddresses) {
   outputs.set(page, movedPage(page, topic));
   outputs.set(markdown, `# ${topic.title}\n\nContinue to [${topic.title}](${relative(markdown, topic.markdown)}).\n`);
 }
-for (const filename of ['qrh.css', 'qrh.js', 'favicon.png']) {
+for (const filename of ['qrh.css', 'qrh.js', 'feature-visuals.css', 'feature-visuals.js', 'favicon.png']) {
   outputs.set(`assets/${filename}`, await readFile(`src/assets/${filename}`));
 }
 for (const [family, font] of [

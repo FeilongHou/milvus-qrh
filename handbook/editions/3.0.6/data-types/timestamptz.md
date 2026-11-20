@@ -25,6 +25,10 @@ An absolute timestamp stored as UTC at microsecond precision.
 - **Input offset.** An explicit offset fixes the instant. When writing a value without an offset, Milvus uses the collection’s effective `timezone`. [Released input parsing](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/timestamptz/timestamptz.go#L48-L98)
 - **Returned offset.** Query and Search format returned timestamps in the effective read time zone. A request’s `timezone` can override the collection’s time zone, so the same instant may come back with a different offset. [Released output formatting](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dql/util_dql.go#L540-L576) · [Released timezone precedence test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dql/translate_output_fields_test.go#L949-L990)
 
+## Timestamp example
+
+On 1 May 2025, 04:00 UTC and 12:00 in Shanghai represent the same stored instant. Reading it in New York returns midnight at UTC−04:00.
+
 <!-- qrh:connections:start -->
 ## Connections
 

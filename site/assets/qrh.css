@@ -335,6 +335,7 @@ a:focus-visible, input:focus-visible, button:focus-visible { outline: 2px solid 
 }
 
 .question h2 { font-size: clamp(21px, 2.1vw, 30px); }
+.question-links { display: flex; flex-wrap: wrap; gap: 0 18px; flex-shrink: 0; }
 .question a { display: inline-flex; align-items: center; gap: 0.35em; min-height: 44px; }
 
 .reading { width: var(--measure); margin-bottom: 64px; overflow-wrap: break-word; }
@@ -350,90 +351,6 @@ a:focus-visible, input:focus-visible, button:focus-visible { outline: 2px solid 
 .reading ul, .reading ol { margin: 12px 0; padding-inline-start: 24px; }
 .reading ol li + li, .reading ul li + li { margin-top: 8px; }
 .reading #limits + ul a { font-size: 14px; }
-
-.trace-toolbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  margin: 26px 0 12px;
-}
-
-.reading .trace-toolbar h2 { margin: 0; }
-
-.trace-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 12px;
-  border: 1px solid var(--p-action);
-  background: transparent;
-  color: var(--link);
-  font: 500 15px/1.2 var(--font-text);
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background-color 150ms ease-out;
-}
-
-.trace-button::before {
-  content: "";
-  width: 0;
-  height: 0;
-  border-block: 4px solid transparent;
-  border-inline-start: 7px solid currentColor;
-}
-
-.trace-button:hover { background: #e8e7e3; }
-
-.reading #expiry-steps {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin: 22px 0 0 5px;
-  padding: 0;
-  list-style: none;
-}
-
-#expiry-steps > li {
-  position: relative;
-  margin: 0;
-  padding: 14px 16px 0 0;
-  font-size: 16px;
-  border-top: 1px solid var(--wire);
-}
-
-#expiry-steps > li:last-child { border-color: transparent; padding-inline-end: 0; }
-#expiry-steps strong { display: block; }
-
-#expiry-steps > li::before {
-  content: "";
-  position: absolute;
-  z-index: 1;
-  width: 9px;
-  height: 9px;
-  left: -4px;
-  top: -5px;
-  border: 1px solid var(--p-action);
-  border-radius: 50%;
-  background: var(--p-bg);
-  transition: background-color 160ms ease-out;
-}
-
-#expiry-steps > li:not(:last-child)::after {
-  content: "";
-  position: absolute;
-  inset: -1px 0 auto;
-  height: 2px;
-  background: var(--p-action);
-  transform: scaleX(0);
-  transform-origin: left;
-}
-
-#expiry-steps > li[data-reached]::before { background: var(--p-action); }
-#expiry-steps > li[data-reached]::after {
-  transform: none;
-  animation: draw-branch 450ms ease-out both;
-}
 
 .reading #connections + ul { list-style: none; padding: 0; margin: 16px 0 0; border-top: 1px solid var(--rule); }
 .reading #connections + ul > li { padding: 14px 0; border-bottom: 1px solid var(--rule); margin: 0; }
@@ -478,25 +395,6 @@ a:focus-visible, input:focus-visible, button:focus-visible { outline: 2px solid 
   .leaf-title .raw-link { margin-bottom: 4px; }
 }
 
-@media (max-width: 530px) {
-  .reading #expiry-steps { grid-template-columns: minmax(0, 1fr); margin-top: 16px; }
-  #expiry-steps > li {
-    padding: 0 0 14px 15px;
-    border-top: 0;
-    border-left: 1px solid var(--wire);
-  }
-  #expiry-steps > li:last-child { padding-bottom: 0; }
-  #expiry-steps > li::before { top: 0; left: -5px; }
-  #expiry-steps > li:not(:last-child)::after {
-    inset: 0 auto 0 -1px;
-    width: 2px;
-    height: auto;
-    transform: scaleY(0);
-    transform-origin: top;
-  }
-  #expiry-steps > li[data-reached]::after { animation-name: draw-trunk; }
-}
-
 @media (prefers-reduced-motion: reduce) {
   @view-transition { navigation: none; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -506,7 +404,7 @@ a:focus-visible, input:focus-visible, button:focus-visible { outline: 2px solid 
 @media print {
   html { background: #fff; }
   body { display: block; font-size: 11pt; }
-  .masthead, .footer, .raw-link, .trace-button { display: none; }
+  .masthead, .footer, .raw-link { display: none; }
   .wrap, .reading { width: 100%; }
   .leaf-header { margin-top: 10px; }
   .leaf-title h1 { font-size: 34pt; }

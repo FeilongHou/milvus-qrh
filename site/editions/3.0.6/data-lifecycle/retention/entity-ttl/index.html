@@ -15,6 +15,8 @@
   <link rel="stylesheet" href="../../../../../assets/qrh.css">
   <script src="../../../../../assets/search-data.js" defer></script>
   <script src="../../../../../assets/qrh.js" defer></script>
+  <link rel="stylesheet" href="../../../../../assets/feature-visuals.css">
+  <script src="../../../../../assets/feature-visuals.js" defer></script>
 </head>
 <body data-edition="3.0.6">
 <!-- Developer handbook. Stone-blueprint, Instrument Sans, DM Mono, sharp geometry. -->
@@ -38,7 +40,7 @@
 </header>
 <main class="wrap" id="main" tabindex="-1">
 <nav class="breadcrumbs" aria-label="Breadcrumb"><ol role="list"><li><a class="link" href="../../../../../index.html">Milvus</a></li><li><a class="link" href="../../index.html">Data lifecycle</a></li><li><a class="link" href="../index.html">Retention</a></li><li aria-current="page">Entity-level TTL</li></ol></nav>
-  <article class="reading">
+  <article class="reading feature-article">
     <header class="leaf-header">
       <p class="edition-label">Released 3.0.6</p>
       <div class="leaf-title">
@@ -47,20 +49,55 @@
       </div>
       <p class="definition">Expires rows at individually stored deadlines.</p>
     </header>
-    <h2 id="limits">Limits</h2>
-<ul>
+    <div class="feature-overview">
+      <section class="feature-visual ttl-visual" data-visual="expiry" aria-labelledby="expiry-path">
+    <header class="diagram-heading">
+      <h2 id="expiry-path">Expiry path</h2>
+      <span class="diagram-label">Sessions collection</span>
+    </header>
+    <div class="diagram-options expiry-options" role="group" aria-label="Expiry stage" data-visual-controls hidden>
+      <button type="button" data-phase="before" aria-pressed="false" aria-controls="expiry-rows">Before expiry</button>
+      <button type="button" data-phase="filtering" aria-pressed="true" aria-controls="expiry-rows">Read filtering</button>
+      <button type="button" data-phase="compaction" aria-pressed="false" aria-controls="expiry-rows">After compaction</button>
+    </div>
+    <table class="expiry-rows" id="expiry-rows" aria-label="Session deadlines, read visibility and segment state">
+      <thead><tr><th scope="col">Row / deadline</th><th scope="col">Search &amp; Query</th><th scope="col">Segment</th></tr></thead>
+      <tbody>
+        <tr data-traced-row>
+    <th scope="row">Session A<span class="diagram-label">12:00 UTC</span></th>
+    <td><span class="row-state" data-lane="reads" data-state="Filtered">Filtered</span></td>
+    <td><span class="row-state" data-lane="segment" data-state="Present">Present</span></td>
+  </tr>
+        <tr>
+    <th scope="row">Session B<span class="diagram-label">23:00 UTC</span></th>
+    <td><span class="row-state" data-lane="reads" data-state="Visible">Visible</span></td>
+    <td><span class="row-state" data-lane="segment" data-state="Present">Present</span></td>
+  </tr>
+        <tr>
+    <th scope="row">Session C<span class="diagram-label">Null deadline</span></th>
+    <td><span class="row-state" data-lane="reads" data-state="Visible">Visible</span></td>
+    <td><span class="row-state" data-lane="segment" data-state="Present">Present</span></td>
+  </tr>
+      </tbody>
+    </table>
+    <p class="diagram-state" role="status">Reads skip Session A. Its data is still in the segment.</p>
+    <div class="diagram-transcript"><ol>
+<li><strong>Deadline.</strong> Session A expires at noon UTC. Session B expires at 23:00 UTC. Session C has a null deadline.</li>
+<li><strong>Read visibility.</strong> Query and Search exclude expired rows. The released Search tests allow time for filtering to take effect.</li>
+<li><strong>Compaction.</strong> A later segment rewrite drops Session A. In this walkthrough, the rewrite runs before Session B’s deadline. Session C remains eligible for reads throughout.</li>
+</ol>
+</div>
+  </section>
+      <aside class="feature-limits" aria-labelledby="limits"><h2 id="limits">Limits</h2>
+<ul role="list">
 <li><strong>One expiry field.</strong> Set the managed collection’s <code>ttl_field</code> property to one <code>TIMESTAMPTZ</code> field. <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L342-L358" class="link">Released field validation</a></li>
 <li><strong>Null deadlines.</strong> A null in a nullable expiry field exempts that row from expiration under this policy. <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L677-L729" class="link">Released null-expiry test</a></li>
 <li><strong>One retention policy.</strong> <code>ttl_field</code> and <code>collection.ttl.seconds</code> cannot coexist on the same collection. <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L360-L374" class="link">Released creation check</a></li>
 </ul>
-<h2 id="expiry-path">Expiry path</h2>
-<ol id="expiry-steps" role="list">
-<li><strong>Deadline.</strong> Two sessions can expire at noon and midnight in the same collection.</li>
-<li><strong>Read visibility.</strong> Query and Search exclude expired rows. The released Search tests allow time for filtering to take effect.</li>
-<li><strong>Compaction.</strong> A later segment rewrite drops expired rows from storage.</li>
-</ol>
-<h2 id="connections">Connections</h2>
-<ul>
+</aside>
+    </div>
+    <div class="feature-details"><h2 id="connections">Connections</h2>
+<ul role="list">
 <li>
 <p><strong>Requires →</strong> <a href="../../../data-types/timestamptz/index.html" class="link">TIMESTAMPTZ</a></p>
 <p>Its value is the row’s absolute deadline. Applies when the managed collection’s <code>ttl_field</code> names this field.</p>
@@ -89,14 +126,14 @@
 </ul>
 <h2 id="sources">Sources</h2>
 <p>Reviewed against Milvus 3.0.6 sources on 2026-11-20.</p>
-<ul>
+<ul role="list">
 <li><a href="https://milvus.io/docs/set-collection-ttl.md" class="link">TTL guide</a></li>
 <li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/common/common.go#L379-L390" class="link">Released property names</a></li>
 <li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L342-L358" class="link">Released field validation</a></li>
 <li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L677-L729" class="link">Released null-expiry test</a></li>
 <li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L732-L780" class="link">Released mixed-deadline test</a></li>
 </ul>
-
+</div>
   </article>
 </main>
 <footer class="wrap footer">
