@@ -39,6 +39,18 @@ An application keeps product identifiers from another system.
 <!-- qrh:connections:start -->
 ## Connections
 
+- **Accepts type →** [INT64](../../data-types/int64.md)
+
+  INT64 is the signed integer type eligible for the primary field. Declare it as the one primary field. AutoID can generate the key when enabled.
+
+  [Released primary key type check](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L766-L786)
+
+- **Accepts type →** [VARCHAR](../../data-types/varchar.md)
+
+  VARCHAR is one of the two types eligible for the primary field. Declare it as the one primary field and set max_length.
+
+  [Released primary key type check](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L766-L786) · [Released max_length schema validation](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L287-L316)
+
 - **Identifies rows for →** [Delete](../../operations/delete.md)
 
   Delete marks the matching keys for removal. A primary-key equality or membership filter can use the direct path.

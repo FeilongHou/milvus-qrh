@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="sharp">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="theme-color" content="#dfdedb">
+  <meta name="description" content="Stores long source text that can be returned or analyzed for retrieval.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="TEXT">
+  <meta property="og:description" content="Stores long source text that can be returned or analyzed for retrieval.">
+  <title>TEXT · Milvus QRH</title>
+  <link rel="icon" type="image/png" href="../../../../assets/favicon.png">
+  <link rel="stylesheet" href="../../../../assets/qrh.css">
+  <script src="../../../../assets/search-data.js" defer></script>
+  <script src="../../../../assets/qrh.js" defer></script>
+  <link rel="stylesheet" href="../../../../assets/feature-visuals.css">
+</head>
+<body data-edition="3.0.6">
+<!-- Developer handbook. Stone-blueprint, Instrument Sans, DM Mono, sharp geometry. -->
+<header class="masthead">
+  <div class="wrap masthead-inner">
+    <a href="#main" class="skip-link">Skip to content</a>
+    <a class="wordmark" href="../../../../index.html"><span class="mark" aria-hidden="true"></span>Milvus QRH</a>
+    <form class="feature-search" role="search" action="../../a-z/index.html" hidden>
+      <label for="feature-search">Find a feature</label>
+      <input id="feature-search" type="search" placeholder="Name or alias…" autocomplete="off" aria-controls="search-results">
+      <div id="search-results" class="search-results" hidden>
+        <p id="search-status" role="status"></p>
+        <ul role="list"></ul>
+      </div>
+    </form>
+    <nav class="masthead-nav" aria-label="Handbook">
+      <a class="link az-link" href="../../a-z/index.html">A–Z</a>
+      <span class="edition-switch">
+        <span class="edition-label">Released 3.0.6</span>
+        <a class="link" href="../../../../preview/index.html">Preview index</a>
+      </span>
+    </nav>
+  </div>
+</header>
+<main class="wrap" id="main" tabindex="-1">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><ol role="list"><li><a class="link" href="../../../../index.html">Milvus</a></li><li><a class="link" href="../index.html">Data types</a></li><li aria-current="page">TEXT</li></ol></nav>
+  <article class="reading feature-article">
+    <header class="leaf-header">
+      <p class="edition-label">Released 3.0.6</p>
+      <div class="leaf-title">
+        <h1 id="page-heading" tabindex="-1"><span class="node-label code-name" style="view-transition-name: feature-text">TEXT</span></h1>
+        <a class="link raw-link" href="../../../../raw/editions/3.0.6/data-types/text.md">Read Markdown <span aria-hidden="true">↗</span></a>
+      </div>
+      <p class="definition">Stores long source text that can be returned or analyzed for retrieval.</p>
+    </header>
+    <div class="feature-overview">
+      <section class="feature-visual scenario-visual" aria-labelledby="example">
+    <header class="diagram-heading"><h2 id="example">Example</h2></header>
+    <p>An article has a short category and a long body.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>How it is used</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Category as VARCHAR</td>
+<td>Filter by exact category</td>
+</tr>
+<tr>
+<td>Body as TEXT</td>
+<td>Return the body or use match-enabled term filtering</td>
+</tr>
+<tr>
+<td>BM25 output as SPARSE_FLOAT_VECTOR</td>
+<td>Rank matches by term relevance</td>
+</tr>
+</tbody>
+</table>
+
+  </section>
+      <aside class="feature-limits" aria-labelledby="limits"><h2 id="limits">Limits</h2>
+<ul role="list">
+<li><strong>Storage.</strong> Requires Storage V3 through <code>common.storage.useLoonFFI</code>, which defaults to false in the release configuration. The field needs no <code>max_length</code>. The tagged tests cover a 10 MiB value through flush and reload.</li>
+<li><strong>Filtering.</strong> General scalar comparisons and user-created scalar indexes are unavailable. Use <code>TEXT_MATCH</code> with <code>enable_analyzer</code> and <code>enable_match</code>.</li>
+<li><strong>Ranking.</strong> Create BM25 with the collection if it takes TEXT as input. Adding BM25 or MinHash later with a TEXT input is rejected because existing segments cannot be backfilled.</li>
+</ul>
+</aside>
+    </div>
+    <div class="feature-details"><h2 id="connections">Connections</h2>
+<ul role="list">
+<li>
+<p><strong>Compare with →</strong> <a href="../varchar/index.html" class="link">VARCHAR</a></p>
+<p>TEXT stores long content. VARCHAR has a required byte limit and supports scalar filtering and primary keys. Use field purpose and filtering needs to choose the type.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/fieldvalidator/validate_util.go#L1020-L1056" class="link">Released VARCHAR length check</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/parser/planparserv2/parser_visitor.go#L101-L114" class="link">Released TEXT filter guard</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L766-L786" class="link">Released primary key type check</a></p>
+</li>
+<li>
+<p><strong>Can filter with →</strong> <a href="../../operations/query/index.html" class="link">Query</a></p>
+<p>Query can filter the field with TEXT_MATCH when match support is enabled. Enable enable_analyzer and enable_match for the field.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_text_lob.py#L2295-L2327" class="link">Released TEXT_MATCH setup test</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/parser/planparserv2/parser_visitor.go#L101-L114" class="link">Released TEXT filter guard</a></p>
+</li>
+<li>
+<p><strong>Can produce →</strong> <a href="../sparse-vector/index.html" class="link">SPARSE_FLOAT_VECTOR</a></p>
+<p>BM25 transforms source text into a sparse field for ranked full-text search. Declare the BM25 function and its sparse output at collection creation when the input is TEXT.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_text_lob.py#L1033-L1085" class="link">Released TEXT to BM25 test</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L142-L162" class="link">Released TEXT function backfill restriction</a></p>
+</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<p>Reviewed against Milvus 3.0.6 sources on 2026-11-20.</p>
+<ul role="list">
+<li><a href="https://milvus.io/docs/text.md" class="link">TEXT guide</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L100-L105" class="link">Released TEXT storage requirement</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/configs/milvus.yaml#L1228-L1238" class="link">Released storage defaults</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/fieldvalidator/validate_util.go#L1020-L1056" class="link">Released VARCHAR length check</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_text_lob.py#L1680-L1705" class="link">Released 10 MiB TEXT round-trip test</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/parser/planparserv2/parser_visitor.go#L101-L114" class="link">Released TEXT filter guard</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task_index.go#L174-L180" class="link">Released TEXT scalar index rejection</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_text_lob.py#L2295-L2327" class="link">Released TEXT_MATCH setup test</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_text_lob.py#L1033-L1085" class="link">Released TEXT to BM25 test</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L142-L162" class="link">Released TEXT function backfill restriction</a></li>
+</ul>
+</div>
+  </article>
+</main>
+<footer class="wrap footer">
+  <a class="link" href="../../../../catalog.json">Catalog</a>
+  <a class="link" href="https://github.com/milvus-io/milvus/releases/tag/v3.0.6">Milvus 3.0.6 release</a>
+</footer>
+</body>
+</html>

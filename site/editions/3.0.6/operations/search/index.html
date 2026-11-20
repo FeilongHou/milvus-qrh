@@ -100,6 +100,36 @@
 <p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_search.py#L480-L496" class="link">Released Search dimension-mismatch test</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/vectors.go#L30-L42" class="link">Released FloatVector representation</a></p>
 </li>
 <li>
+<p><strong>Can search →</strong> <a href="../../data-types/float16-vector/index.html" class="link">FLOAT16_VECTOR</a></p>
+<p>Search compares binary16 embeddings in the selected field. Send a matching vector shape and use the selected index metric.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/vectors.go#L49-L99" class="link">Released float16 and bfloat16 representations</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L240-L284" class="link">Released dimension validation</a></p>
+</li>
+<li>
+<p><strong>Can search →</strong> <a href="../../data-types/bfloat16-vector/index.html" class="link">BFLOAT16_VECTOR</a></p>
+<p>Search compares bfloat16 embeddings in the selected field. Match the field dimension and use the selected index metric.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/vectors.go#L49-L99" class="link">Released float16 and bfloat16 representations</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_search_v2.py#L203-L234" class="link">Released BFLOAT16_VECTOR Search test</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L240-L284" class="link">Released dimension validation</a></p>
+</li>
+<li>
+<p><strong>Can search →</strong> <a href="../../data-types/int8-vector/index.html" class="link">INT8_VECTOR</a></p>
+<p>Search can compare signed-byte embeddings. Use an index that supports INT8_VECTOR and input matching the field dimension.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_index.py#L200-L246" class="link">Released INT8_VECTOR index checks</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/vectors.go#L135-L151" class="link">Released signed-byte vector representation</a></p>
+</li>
+<li>
+<p><strong>Can search →</strong> <a href="../../data-types/binary-vector/index.html" class="link">BINARY_VECTOR</a></p>
+<p>Search compares packed bits using a binary-compatible metric. Match the field bit length and the metric of its index.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/indexparamcheck/bin_flat_checker_test.go#L23-L76" class="link">Released binary flat index metric test</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/vectors.go#L101-L117" class="link">Released bit-count representation</a></p>
+</li>
+<li>
+<p><strong>Can search →</strong> <a href="../../data-types/struct-array/index.html" class="link">StructArray</a></p>
+<p>Search can rank the vector subfield at the struct-element level and return the element offset. Address the indexed vector subfield and use a compatible query and metric.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L628-L673" class="link">Released StructArray schema validation</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_struct_array_nullable.py#L4140-L4176" class="link">Released StructArray element Search test</a></p>
+</li>
+<li>
+<p><strong>Can search →</strong> <a href="../../data-types/sparse-vector/index.html" class="link">SPARSE_FLOAT_VECTOR</a></p>
+<p>The sparse index compares sparse queries with sparse field values. Use the metric and request shape of the target index. Use IP for manually supplied sparse embeddings or the BM25 function path for text.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_sparse_inverted_index.py#L1042-L1057" class="link">Released sparse metric validation test</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_text_lob.py#L1033-L1085" class="link">Released TEXT to BM25 test</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_sparse_inverted_index.py#L312-L332" class="link">Released SINDI empty and disjoint query tests</a></p>
+</li>
+<li>
 <p><strong>Results affected by →</strong> <a href="../../data-lifecycle/retention/collection-ttl/index.html" class="link">Collection-level TTL</a></p>
 <p>Search excludes eligible rows once their retention interval has elapsed. Age is evaluated against the read’s time.</p>
 <p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L86-L135" class="link">Released collection TTL visibility test</a></p>
@@ -108,6 +138,11 @@
 <p><strong>Results affected by →</strong> <a href="../../data-lifecycle/retention/entity-ttl/index.html" class="link">Entity-level TTL</a></p>
 <p>Vector Search excludes expired rows with or without a user-supplied filter. The row has a deadline and the read evaluates it after expiry.</p>
 <p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L1200-L1301" class="link">Released Search tests</a></p>
+</li>
+<li>
+<p><strong>Can filter on →</strong> <a href="../../data-types/array/index.html" class="link">ARRAY</a></p>
+<p>ARRAY_CONTAINS can restrict the candidates for a vector search. The filter tests a value of the array element type.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/field_schema.go#L108-L130" class="link">Released ARRAY element types</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_search_array.py#L93-L113" class="link">Released ARRAY filter test</a></p>
 </li>
 </ul>
 <h2 id="sources">Sources</h2>

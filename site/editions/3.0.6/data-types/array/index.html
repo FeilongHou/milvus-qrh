@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="sharp">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="theme-color" content="#dfdedb">
+  <meta name="description" content="Stores an ordered list of values of one declared scalar type.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ARRAY">
+  <meta property="og:description" content="Stores an ordered list of values of one declared scalar type.">
+  <title>ARRAY · Milvus QRH</title>
+  <link rel="icon" type="image/png" href="../../../../assets/favicon.png">
+  <link rel="stylesheet" href="../../../../assets/qrh.css">
+  <script src="../../../../assets/search-data.js" defer></script>
+  <script src="../../../../assets/qrh.js" defer></script>
+  <link rel="stylesheet" href="../../../../assets/feature-visuals.css">
+</head>
+<body data-edition="3.0.6">
+<!-- Developer handbook. Stone-blueprint, Instrument Sans, DM Mono, sharp geometry. -->
+<header class="masthead">
+  <div class="wrap masthead-inner">
+    <a href="#main" class="skip-link">Skip to content</a>
+    <a class="wordmark" href="../../../../index.html"><span class="mark" aria-hidden="true"></span>Milvus QRH</a>
+    <form class="feature-search" role="search" action="../../a-z/index.html" hidden>
+      <label for="feature-search">Find a feature</label>
+      <input id="feature-search" type="search" placeholder="Name or alias…" autocomplete="off" aria-controls="search-results">
+      <div id="search-results" class="search-results" hidden>
+        <p id="search-status" role="status"></p>
+        <ul role="list"></ul>
+      </div>
+    </form>
+    <nav class="masthead-nav" aria-label="Handbook">
+      <a class="link az-link" href="../../a-z/index.html">A–Z</a>
+      <span class="edition-switch">
+        <span class="edition-label">Released 3.0.6</span>
+        <a class="link" href="../../../../preview/index.html">Preview index</a>
+      </span>
+    </nav>
+  </div>
+</header>
+<main class="wrap" id="main" tabindex="-1">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><ol role="list"><li><a class="link" href="../../../../index.html">Milvus</a></li><li><a class="link" href="../index.html">Data types</a></li><li aria-current="page">ARRAY</li></ol></nav>
+  <article class="reading feature-article">
+    <header class="leaf-header">
+      <p class="edition-label">Released 3.0.6</p>
+      <div class="leaf-title">
+        <h1 id="page-heading" tabindex="-1"><span class="node-label code-name" style="view-transition-name: feature-array">ARRAY</span></h1>
+        <a class="link raw-link" href="../../../../raw/editions/3.0.6/data-types/array.md">Read Markdown <span aria-hidden="true">↗</span></a>
+      </div>
+      <p class="definition">Stores an ordered list of values of one declared scalar type.</p>
+    </header>
+    <div class="feature-overview">
+      <section class="feature-visual scenario-visual" aria-labelledby="example">
+    <header class="diagram-heading"><h2 id="example">Example</h2></header>
+    <p>A product stores up to three category tags.</p>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Two text tags</td>
+<td>Fits a VARCHAR ARRAY with capacity three</td>
+</tr>
+<tr>
+<td>Four tags</td>
+<td>Exceeds capacity</td>
+</tr>
+<tr>
+<td>A numeric value among the tags</td>
+<td>Violates the declared element type</td>
+</tr>
+</tbody>
+</table>
+
+  </section>
+      <aside class="feature-limits" aria-labelledby="limits"><h2 id="limits">Limits</h2>
+<ul role="list">
+<li><strong>Element type.</strong> Choose BOOL, INT8, INT16, INT32, INT64, FLOAT, DOUBLE or VARCHAR as <code>element_type</code>. For VARCHAR, also set <code>max_length</code> per string in bytes.</li>
+<li><strong>Capacity.</strong> Set <code>max_capacity</code> per row. The allowed range starts at 1 and ends at <code>proxy.maxArrayCapacity</code>, which defaults to 4,096. Empty arrays are valid.</li>
+<li><strong>Nesting and nulls.</strong> A top-level ARRAY can be nullable as a whole. Nested arrays and <code>element_nullable</code> are restricted to StructArray subfields.</li>
+</ul>
+</aside>
+    </div>
+    <div class="feature-details"><h2 id="connections">Connections</h2>
+<ul role="list">
+<li>
+<p><strong>Can filter with →</strong> <a href="../../operations/search/index.html" class="link">Search</a></p>
+<p>ARRAY_CONTAINS can restrict the candidates for a vector search. The filter tests a value of the array element type.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/field_schema.go#L108-L130" class="link">Released ARRAY element types</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_search_array.py#L93-L113" class="link">Released ARRAY filter test</a></p>
+</li>
+<li>
+<p><strong>Can supply elements to →</strong> <a href="../struct-array/index.html" class="link">StructArray</a></p>
+<p>A StructArray can store a scalar list inside each struct element. Specify the inner capacity and use a supported scalar leaf type.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L628-L673" class="link">Released StructArray schema validation</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/field_schema.go#L108-L130" class="link">Released ARRAY element types</a></p>
+</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<p>Reviewed against Milvus 3.0.6 sources on 2026-11-20.</p>
+<ul role="list">
+<li><a href="https://milvus.io/docs/array_data_type.md" class="link">ARRAY guide</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/field_schema.go#L108-L130" class="link">Released ARRAY element types</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L319-L342" class="link">Released capacity validation</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/configs/milvus.yaml#L447-L452" class="link">Released capacity default</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L462-L499" class="link">Released nesting and element-null rules</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/fieldvalidator/validate_util.go#L1818-L1849" class="link">Released ARRAY write length check</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_search_array.py#L93-L113" class="link">Released ARRAY filter test</a></li>
+</ul>
+</div>
+  </article>
+</main>
+<footer class="wrap footer">
+  <a class="link" href="../../../../catalog.json">Catalog</a>
+  <a class="link" href="https://github.com/milvus-io/milvus/releases/tag/v3.0.6">Milvus 3.0.6 release</a>
+</footer>
+</body>
+</html>

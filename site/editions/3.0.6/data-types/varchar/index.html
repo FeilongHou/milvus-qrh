@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="sharp">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="theme-color" content="#dfdedb">
+  <meta name="description" content="Stores a string under a schema-defined UTF-8 byte limit.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="VARCHAR">
+  <meta property="og:description" content="Stores a string under a schema-defined UTF-8 byte limit.">
+  <title>VARCHAR · Milvus QRH</title>
+  <link rel="icon" type="image/png" href="../../../../assets/favicon.png">
+  <link rel="stylesheet" href="../../../../assets/qrh.css">
+  <script src="../../../../assets/search-data.js" defer></script>
+  <script src="../../../../assets/qrh.js" defer></script>
+  <link rel="stylesheet" href="../../../../assets/feature-visuals.css">
+</head>
+<body data-edition="3.0.6">
+<!-- Developer handbook. Stone-blueprint, Instrument Sans, DM Mono, sharp geometry. -->
+<header class="masthead">
+  <div class="wrap masthead-inner">
+    <a href="#main" class="skip-link">Skip to content</a>
+    <a class="wordmark" href="../../../../index.html"><span class="mark" aria-hidden="true"></span>Milvus QRH</a>
+    <form class="feature-search" role="search" action="../../a-z/index.html" hidden>
+      <label for="feature-search">Find a feature</label>
+      <input id="feature-search" type="search" placeholder="Name or alias…" autocomplete="off" aria-controls="search-results">
+      <div id="search-results" class="search-results" hidden>
+        <p id="search-status" role="status"></p>
+        <ul role="list"></ul>
+      </div>
+    </form>
+    <nav class="masthead-nav" aria-label="Handbook">
+      <a class="link az-link" href="../../a-z/index.html">A–Z</a>
+      <span class="edition-switch">
+        <span class="edition-label">Released 3.0.6</span>
+        <a class="link" href="../../../../preview/index.html">Preview index</a>
+      </span>
+    </nav>
+  </div>
+</header>
+<main class="wrap" id="main" tabindex="-1">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><ol role="list"><li><a class="link" href="../../../../index.html">Milvus</a></li><li><a class="link" href="../index.html">Data types</a></li><li aria-current="page">VARCHAR</li></ol></nav>
+  <article class="reading feature-article">
+    <header class="leaf-header">
+      <p class="edition-label">Released 3.0.6</p>
+      <div class="leaf-title">
+        <h1 id="page-heading" tabindex="-1"><span class="node-label code-name" style="view-transition-name: feature-varchar">VARCHAR</span></h1>
+        <a class="link raw-link" href="../../../../raw/editions/3.0.6/data-types/varchar.md">Read Markdown <span aria-hidden="true">↗</span></a>
+      </div>
+      <p class="definition">Stores a string under a schema-defined UTF-8 byte limit.</p>
+    </header>
+    <div class="feature-overview">
+      <section class="feature-visual scenario-visual" aria-labelledby="example">
+    <header class="diagram-heading"><h2 id="example">Example</h2></header>
+    <p>A category label has a four-byte budget.</p>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Four ASCII letters</td>
+<td>Fits the field</td>
+</tr>
+<tr>
+<td>Three accented letters at two UTF-8 bytes each</td>
+<td>Exceeds the four-byte budget</td>
+</tr>
+</tbody>
+</table>
+
+  </section>
+      <aside class="feature-limits" aria-labelledby="limits"><h2 id="limits">Limits</h2>
+<ul role="list">
+<li><strong>Size.</strong> Set <code>max_length</code> in bytes. The released ceiling <code>proxy.maxVarCharLength</code> defaults to 65,535. Multibyte characters use more than one byte.</li>
+<li><strong>Schema type.</strong> Use VARCHAR for bounded identifiers and labels. The server rejects the legacy STRING enum as a schema type.</li>
+<li><strong>Generated keys.</strong> With VARCHAR AutoID, Milvus generates string-form IDs. The server skips the write-time length check for the AutoID field.</li>
+</ul>
+</aside>
+    </div>
+    <div class="feature-details"><h2 id="connections">Connections</h2>
+<ul role="list">
+<li>
+<p><strong>Can serve as →</strong> <a href="../../collections-schema/identity/primary-key/index.html" class="link">Primary key</a></p>
+<p>VARCHAR is one of the two types eligible for the primary field. Declare it as the one primary field and set max_length.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L766-L786" class="link">Released primary key type check</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L287-L316" class="link">Released max_length schema validation</a></p>
+</li>
+<li>
+<p><strong>Compare with →</strong> <a href="../text/index.html" class="link">TEXT</a></p>
+<p>TEXT stores long content. VARCHAR has a required byte limit and supports scalar filtering and primary keys. Use field purpose and filtering needs to choose the type.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/fieldvalidator/validate_util.go#L1020-L1056" class="link">Released VARCHAR length check</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/parser/planparserv2/parser_visitor.go#L101-L114" class="link">Released TEXT filter guard</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L766-L786" class="link">Released primary key type check</a></p>
+</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<p>Reviewed against Milvus 3.0.6 sources on 2026-11-20.</p>
+<ul role="list">
+<li><a href="https://milvus.io/docs/string.md" class="link">VARCHAR guide</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L287-L316" class="link">Released max_length schema validation</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/paramtable/component_param.go#L3081-L3087" class="link">Released VARCHAR ceiling setting</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/fieldvalidator/validate_util.go#L1020-L1056" class="link">Released VARCHAR length check</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L766-L786" class="link">Released primary key type check</a></li>
+</ul>
+</div>
+  </article>
+</main>
+<footer class="wrap footer">
+  <a class="link" href="../../../../catalog.json">Catalog</a>
+  <a class="link" href="https://github.com/milvus-io/milvus/releases/tag/v3.0.6">Milvus 3.0.6 release</a>
+</footer>
+</body>
+</html>

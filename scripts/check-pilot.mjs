@@ -11,10 +11,20 @@ const { rows } = yaml(await read('inventory/coverage.yaml'));
 const { topics, relationships, editions } = catalog;
 const find = (edition, id) => topics.find(topic => topic.edition === edition && topic.id === id);
 const leafIds = edition => topics.filter(topic => topic.edition === edition && topic.kind === 'leaf').map(topic => topic.id).sort();
+const dataTypeIds = [
+  'array', 'bfloat16-vector', 'binary-vector', 'boolean', 'double', 'float', 'float-vector',
+  'float16-vector', 'geometry', 'int16', 'int32', 'int64', 'int8', 'int8-vector', 'json',
+  'sparse-vector', 'struct-array', 'text', 'timestamptz', 'varchar',
+];
 assert.deepEqual(leafIds('3.0.6'), [
-  'collection-ttl', 'compaction', 'delete', 'entity-ttl', 'float-vector', 'get', 'insert',
-  'load-collection', 'primary-key', 'query', 'search', 'timestamptz', 'upsert',
-]);
+  ...dataTypeIds, 'collection-ttl', 'compaction', 'delete', 'entity-ttl', 'get', 'insert',
+  'load-collection', 'primary-key', 'query', 'search', 'upsert',
+].sort());
+assert.deepEqual(topics.filter(topic => topic.edition === '3.0.6' && topic.parent === 'data-types')
+  .map(topic => topic.id).sort(), [...dataTypeIds].sort());
+assert.deepEqual(rows.filter(row => row.source === 'public-type' && row.status === 'reviewed')
+  .map(row => row.feature).sort(), [...dataTypeIds].sort());
+assert.ok(!rows.some(row => row.branch === 'Data types' && row.status === 'queued'));
 assert.deepEqual(leafIds('preview'), ['write-auto-load']);
 assert.deepEqual(find('3.0.6', 'timestamptz').trail, ['Milvus', 'Data types', 'TIMESTAMPTZ']);
 assert.equal(editions.find(edition => edition.id === 'preview').serverRevision, '20746425a1e56f7b12709dc64a4b871cb8be338d');
@@ -80,6 +90,7 @@ try {
     ['duplicate', release + 'operations/timestamptz.md', () => read(timestamp), /Duplicate topic/],
     ['orphan', timestamp, original => original.replace('parent: data-types', 'parent: nonexistent'), /Missing parent branch/],
     ['cycle', release + 'data-types/README.md', original => original.replace('parent: "milvus"', 'parent: data-types'), /Parent cycle/],
+    ['missing group member', release + 'data-types/README.md', original => original.replace('varchar, text, geometry', 'varchar, text'), /Groups must list each child exactly once/],
     ['predicate', ttl, original => original.replace('predicate: requires', 'predicate: unknown'), /Invalid predicate/],
     ['source', ttl, original => original.replace('ttl-mixed]', 'missing-source]'), /Unknown source/],
     ['citation', ttl, original => original.replace('evidence: [ttl-validation, ttl-properties]', 'evidence: [missing-source]'), /Unknown relationship citation/],

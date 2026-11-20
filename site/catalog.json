@@ -134,6 +134,8 @@
       ],
       "outgoing": [],
       "incoming": [
+        "int64-eligible-primary-key",
+        "varchar-eligible-primary-key",
         "delete-uses-primary-key",
         "get-uses-primary-key",
         "insert-uses-primary-key",
@@ -506,6 +508,416 @@
       "markdown": "raw/editions/3.0.6/data-types/README.md"
     },
     {
+      "id": "array",
+      "parent": "data-types",
+      "kind": "leaf",
+      "title": "ARRAY",
+      "definition": "Stores an ordered list of values of one declared scalar type.",
+      "edition": "3.0.6",
+      "aliases": [
+        "array field",
+        "list field",
+        "scalar array",
+        "max_capacity",
+        "array of int",
+        "array of strings"
+      ],
+      "trail": [
+        "Milvus",
+        "Data types",
+        "ARRAY"
+      ],
+      "html": "editions/3.0.6/data-types/array/index.html",
+      "markdown": "raw/editions/3.0.6/data-types/array.md",
+      "applicability": "A field with element_type and max_capacity. VARCHAR elements also require max_length.",
+      "verification": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "sources": [
+        {
+          "id": "array-guide",
+          "label": "ARRAY guide",
+          "type": "guide",
+          "url": "https://milvus.io/docs/array_data_type.md"
+        },
+        {
+          "id": "type-array-elements",
+          "label": "Released ARRAY element types",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/field_schema.go#L108-L130",
+          "symbol": "ValidateArrayElementType",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-array-capacity",
+          "label": "Released capacity validation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L319-L342",
+          "symbol": "getMaxCapacityPerRow",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-array-config",
+          "label": "Released capacity default",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/configs/milvus.yaml#L447-L452",
+          "symbol": "proxy.maxArrayCapacity",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-array-nesting",
+          "label": "Released nesting and element-null rules",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L462-L499",
+          "symbol": "validateFieldType and validateElementNullable",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-array-write",
+          "label": "Released ARRAY write length check",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/fieldvalidator/validate_util.go#L1818-L1849",
+          "symbol": "verifyCapacityPerRow",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-array-filter",
+          "label": "Released ARRAY filter test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_search_array.py#L93-L113",
+          "symbol": "test_search_array_contains",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "outgoing": [
+        "array-filters-search"
+      ],
+      "incoming": [
+        "struct-array-can-use-array"
+      ]
+    },
+    {
+      "id": "bfloat16-vector",
+      "parent": "data-types",
+      "kind": "leaf",
+      "title": "BFLOAT16_VECTOR",
+      "definition": "Stores a fixed-length dense vector of bfloat16 values.",
+      "edition": "3.0.6",
+      "aliases": [
+        "bf16 vector",
+        "bfloat16",
+        "brain float vector"
+      ],
+      "trail": [
+        "Milvus",
+        "Data types",
+        "BFLOAT16_VECTOR"
+      ],
+      "html": "editions/3.0.6/data-types/bfloat16-vector/index.html",
+      "markdown": "raw/editions/3.0.6/data-types/bfloat16-vector.md",
+      "applicability": "A dense vector field declared with dim and the bfloat16 representation.",
+      "verification": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "sources": [
+        {
+          "id": "dense-guide",
+          "label": "Dense-vector guide",
+          "type": "guide",
+          "url": "https://milvus.io/docs/dense-vector.md"
+        },
+        {
+          "id": "types-enum",
+          "label": "Released type identifiers",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/field.go#L168-L215",
+          "symbol": "FieldType",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-half-representation",
+          "label": "Released float16 and bfloat16 representations",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/vectors.go#L49-L99",
+          "symbol": "Float16Vector and BFloat16Vector",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-bfloat-search",
+          "label": "Released BFLOAT16_VECTOR Search test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_search_v2.py#L203-L234",
+          "symbol": "test_search_bfloat16_vectors",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "vector-dim",
+          "label": "Released dimension validation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L240-L284",
+          "symbol": "validateDimension",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "vector-max",
+          "label": "Released maximum dimension setting",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/configs/milvus.yaml#L432-L437",
+          "symbol": "proxy.maxDimension",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "outgoing": [],
+      "incoming": [
+        "float16-compares-bfloat16",
+        "search-can-target-bfloat16-vector"
+      ]
+    },
+    {
+      "id": "binary-vector",
+      "parent": "data-types",
+      "kind": "leaf",
+      "title": "BINARY_VECTOR",
+      "definition": "Stores a fixed-length packed bit vector.",
+      "edition": "3.0.6",
+      "aliases": [
+        "binary embedding",
+        "bit vector",
+        "packed bits",
+        "bitset vector",
+        "Hamming vector"
+      ],
+      "trail": [
+        "Milvus",
+        "Data types",
+        "BINARY_VECTOR"
+      ],
+      "html": "editions/3.0.6/data-types/binary-vector/index.html",
+      "markdown": "raw/editions/3.0.6/data-types/binary-vector.md",
+      "applicability": "A vector field declared with a bit-count dim divisible by eight.",
+      "verification": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "sources": [
+        {
+          "id": "binary-guide",
+          "label": "Binary-vector guide",
+          "type": "guide",
+          "url": "https://milvus.io/docs/binary-vector.md"
+        },
+        {
+          "id": "types-enum",
+          "label": "Released type identifiers",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/field.go#L168-L215",
+          "symbol": "FieldType",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-binary-representation",
+          "label": "Released bit-count representation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/vectors.go#L101-L117",
+          "symbol": "BinaryVector.Dim",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-binary-metrics",
+          "label": "Released binary flat index metric test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/indexparamcheck/bin_flat_checker_test.go#L23-L76",
+          "symbol": "Test_binFlatChecker_CheckTrain",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "vector-dim",
+          "label": "Released dimension validation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L240-L284",
+          "symbol": "validateDimension",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "vector-max",
+          "label": "Released maximum dimension setting",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/configs/milvus.yaml#L432-L437",
+          "symbol": "proxy.maxDimension",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "outgoing": [],
+      "incoming": [
+        "search-can-target-binary-vector"
+      ]
+    },
+    {
+      "id": "boolean",
+      "parent": "data-types",
+      "kind": "leaf",
+      "title": "BOOL",
+      "definition": "Stores a true or false value.",
+      "edition": "3.0.6",
+      "aliases": [
+        "boolean",
+        "bool",
+        "true false",
+        "flag",
+        "boolean field"
+      ],
+      "trail": [
+        "Milvus",
+        "Data types",
+        "BOOL"
+      ],
+      "html": "editions/3.0.6/data-types/boolean/index.html",
+      "markdown": "raw/editions/3.0.6/data-types/boolean.md",
+      "applicability": "A scalar flag or an ARRAY element. A nullable field also allows null.",
+      "verification": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "sources": [
+        {
+          "id": "numeric-guide",
+          "label": "Boolean and number guide",
+          "type": "guide",
+          "url": "https://milvus.io/docs/number.md"
+        },
+        {
+          "id": "types-enum",
+          "label": "Released type identifiers",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/field.go#L168-L215",
+          "symbol": "FieldType",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-array-elements",
+          "label": "Released ARRAY element types",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/field_schema.go#L108-L130",
+          "symbol": "ValidateArrayElementType",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-boolean-query",
+          "label": "Released Boolean Query test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L1663-L1705",
+          "symbol": "test_milvus_client_query_expr_by_bool_field",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "outgoing": [
+        "boolean-filters-query"
+      ],
+      "incoming": []
+    },
+    {
+      "id": "double",
+      "parent": "data-types",
+      "kind": "leaf",
+      "title": "DOUBLE",
+      "definition": "Stores one 64-bit floating-point number.",
+      "edition": "3.0.6",
+      "aliases": [
+        "float64",
+        "double precision",
+        "fp64",
+        "64-bit float"
+      ],
+      "trail": [
+        "Milvus",
+        "Data types",
+        "DOUBLE"
+      ],
+      "html": "editions/3.0.6/data-types/double/index.html",
+      "markdown": "raw/editions/3.0.6/data-types/double.md",
+      "applicability": "An approximate scalar numeric field or ARRAY element requiring more precision than FLOAT.",
+      "verification": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "sources": [
+        {
+          "id": "numeric-guide",
+          "label": "Boolean and number guide",
+          "type": "guide",
+          "url": "https://milvus.io/docs/number.md"
+        },
+        {
+          "id": "types-enum",
+          "label": "Released type identifiers",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/field.go#L168-L215",
+          "symbol": "FieldType",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-float-width",
+          "label": "Released FLOAT and DOUBLE validation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/fieldvalidator/validate_util.go#L1167-L1193",
+          "symbol": "checkFloatFieldData and checkDoubleFieldData",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-float-finite",
+          "label": "Released finite-number validation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/float_util.go#L51-L80",
+          "symbol": "VerifyFloat",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-write-checks",
+          "label": "Released Insert validation options",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_insert.go#L337-L345",
+          "symbol": "InsertTask.PreExecute",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "outgoing": [
+        "double-compares-int64"
+      ],
+      "incoming": [
+        "float-compares-double"
+      ]
+    },
+    {
       "id": "float-vector",
       "parent": "data-types",
       "kind": "leaf",
@@ -581,6 +993,999 @@
       ]
     },
     {
+      "id": "float",
+      "parent": "data-types",
+      "kind": "leaf",
+      "title": "FLOAT",
+      "definition": "Stores one 32-bit floating-point number.",
+      "edition": "3.0.6",
+      "aliases": [
+        "float32",
+        "single precision",
+        "fp32",
+        "scalar float"
+      ],
+      "trail": [
+        "Milvus",
+        "Data types",
+        "FLOAT"
+      ],
+      "html": "editions/3.0.6/data-types/float/index.html",
+      "markdown": "raw/editions/3.0.6/data-types/float.md",
+      "applicability": "An approximate scalar numeric field or ARRAY element.",
+      "verification": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "sources": [
+        {
+          "id": "numeric-guide",
+          "label": "Boolean and number guide",
+          "type": "guide",
+          "url": "https://milvus.io/docs/number.md"
+        },
+        {
+          "id": "types-enum",
+          "label": "Released type identifiers",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/field.go#L168-L215",
+          "symbol": "FieldType",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-float-width",
+          "label": "Released FLOAT and DOUBLE validation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/fieldvalidator/validate_util.go#L1167-L1193",
+          "symbol": "checkFloatFieldData and checkDoubleFieldData",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-float-finite",
+          "label": "Released finite-number validation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/float_util.go#L51-L80",
+          "symbol": "VerifyFloat",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-write-checks",
+          "label": "Released Insert validation options",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_insert.go#L337-L345",
+          "symbol": "InsertTask.PreExecute",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "outgoing": [
+        "float-compares-double"
+      ],
+      "incoming": []
+    },
+    {
+      "id": "float16-vector",
+      "parent": "data-types",
+      "kind": "leaf",
+      "title": "FLOAT16_VECTOR",
+      "definition": "Stores a fixed-length dense vector of binary16 values.",
+      "edition": "3.0.6",
+      "aliases": [
+        "fp16 vector",
+        "float16",
+        "half precision vector",
+        "halfvec"
+      ],
+      "trail": [
+        "Milvus",
+        "Data types",
+        "FLOAT16_VECTOR"
+      ],
+      "html": "editions/3.0.6/data-types/float16-vector/index.html",
+      "markdown": "raw/editions/3.0.6/data-types/float16-vector.md",
+      "applicability": "A dense vector field declared with dim and the binary16 representation.",
+      "verification": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "sources": [
+        {
+          "id": "dense-guide",
+          "label": "Dense-vector guide",
+          "type": "guide",
+          "url": "https://milvus.io/docs/dense-vector.md"
+        },
+        {
+          "id": "types-enum",
+          "label": "Released type identifiers",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/field.go#L168-L215",
+          "symbol": "FieldType",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-half-representation",
+          "label": "Released float16 and bfloat16 representations",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/vectors.go#L49-L99",
+          "symbol": "Float16Vector and BFloat16Vector",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "vector-dim",
+          "label": "Released dimension validation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L240-L284",
+          "symbol": "validateDimension",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "vector-max",
+          "label": "Released maximum dimension setting",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/configs/milvus.yaml#L432-L437",
+          "symbol": "proxy.maxDimension",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "outgoing": [
+        "float16-compares-bfloat16"
+      ],
+      "incoming": [
+        "search-can-target-float16-vector"
+      ]
+    },
+    {
+      "id": "geometry",
+      "parent": "data-types",
+      "kind": "leaf",
+      "title": "GEOMETRY",
+      "definition": "Stores shapes such as points, lines and polygons for spatial filters.",
+      "edition": "3.0.6",
+      "aliases": [
+        "geometry field",
+        "spatial",
+        "geospatial",
+        "WKT",
+        "WKB",
+        "RTREE"
+      ],
+      "trail": [
+        "Milvus",
+        "Data types",
+        "GEOMETRY"
+      ],
+      "html": "editions/3.0.6/data-types/geometry/index.html",
+      "markdown": "raw/editions/3.0.6/data-types/geometry.md",
+      "applicability": "A field for storing geographic or planar shapes and evaluating spatial predicates.",
+      "verification": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "sources": [
+        {
+          "id": "geometry-guide",
+          "label": "GEOMETRY guide",
+          "type": "guide",
+          "url": "https://milvus.io/docs/geometry-field.md"
+        },
+        {
+          "id": "types-enum",
+          "label": "Released type identifiers",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/field.go#L168-L215",
+          "symbol": "FieldType",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-geometry-write",
+          "label": "Released WKT validation and storage conversion",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/fieldvalidator/validate_util.go#L1058-L1089",
+          "symbol": "checkGeometryFieldData",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-geometry-query",
+          "label": "Released spatial Query with RTREE test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_geometry.py#L1038-L1059",
+          "symbol": "RTREE spatial Query test",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "outgoing": [
+        "geometry-filters-query"
+      ],
+      "incoming": []
+    },
+    {
+      "id": "int16",
+      "parent": "data-types",
+      "kind": "leaf",
+      "title": "INT16",
+      "definition": "Stores one signed integer from −32,768 to 32,767.",
+      "edition": "3.0.6",
+      "aliases": [
+        "16-bit integer",
+        "short integer",
+        "smallint"
+      ],
+      "trail": [
+        "Milvus",
+        "Data types",
+        "INT16"
+      ],
+      "html": "editions/3.0.6/data-types/int16/index.html",
+      "markdown": "raw/editions/3.0.6/data-types/int16.md",
+      "applicability": "A scalar field or an ARRAY element with a signed 16-bit range.",
+      "verification": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "sources": [
+        {
+          "id": "numeric-guide",
+          "label": "Boolean and number guide",
+          "type": "guide",
+          "url": "https://milvus.io/docs/number.md"
+        },
+        {
+          "id": "types-enum",
+          "label": "Released type identifiers",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/field.go#L168-L215",
+          "symbol": "FieldType",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-integer-width",
+          "label": "Released integer write validation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/fieldvalidator/validate_util.go#L1138-L1165",
+          "symbol": "checkIntegerFieldData and checkLongFieldData",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-write-checks",
+          "label": "Released Insert validation options",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_insert.go#L337-L345",
+          "symbol": "InsertTask.PreExecute",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-primary-types",
+          "label": "Released primary key type check",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L766-L786",
+          "symbol": "validatePrimaryKey",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "outgoing": [
+        "int16-compares-int32"
+      ],
+      "incoming": [
+        "int8-compares-int16"
+      ]
+    },
+    {
+      "id": "int32",
+      "parent": "data-types",
+      "kind": "leaf",
+      "title": "INT32",
+      "definition": "Stores a signed 32-bit integer.",
+      "edition": "3.0.6",
+      "aliases": [
+        "32-bit integer",
+        "signed 32-bit",
+        "integer field"
+      ],
+      "trail": [
+        "Milvus",
+        "Data types",
+        "INT32"
+      ],
+      "html": "editions/3.0.6/data-types/int32/index.html",
+      "markdown": "raw/editions/3.0.6/data-types/int32.md",
+      "applicability": "A scalar field or an ARRAY element with a signed 32-bit range.",
+      "verification": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "sources": [
+        {
+          "id": "numeric-guide",
+          "label": "Boolean and number guide",
+          "type": "guide",
+          "url": "https://milvus.io/docs/number.md"
+        },
+        {
+          "id": "types-enum",
+          "label": "Released type identifiers",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/field.go#L168-L215",
+          "symbol": "FieldType",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-integer-width",
+          "label": "Released integer write validation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/fieldvalidator/validate_util.go#L1138-L1165",
+          "symbol": "checkIntegerFieldData and checkLongFieldData",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-primary-types",
+          "label": "Released primary key type check",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L766-L786",
+          "symbol": "validatePrimaryKey",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "outgoing": [
+        "int32-compares-int64"
+      ],
+      "incoming": [
+        "int16-compares-int32"
+      ]
+    },
+    {
+      "id": "int64",
+      "parent": "data-types",
+      "kind": "leaf",
+      "title": "INT64",
+      "definition": "Stores a signed 64-bit integer and can serve as a primary key.",
+      "edition": "3.0.6",
+      "aliases": [
+        "64-bit integer",
+        "long integer",
+        "bigint",
+        "numeric id"
+      ],
+      "trail": [
+        "Milvus",
+        "Data types",
+        "INT64"
+      ],
+      "html": "editions/3.0.6/data-types/int64/index.html",
+      "markdown": "raw/editions/3.0.6/data-types/int64.md",
+      "applicability": "A scalar field, an ARRAY element or the integer primary field of a managed collection.",
+      "verification": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "sources": [
+        {
+          "id": "numeric-guide",
+          "label": "Boolean and number guide",
+          "type": "guide",
+          "url": "https://milvus.io/docs/number.md"
+        },
+        {
+          "id": "types-enum",
+          "label": "Released type identifiers",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/field.go#L168-L215",
+          "symbol": "FieldType",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-integer-width",
+          "label": "Released integer write validation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/fieldvalidator/validate_util.go#L1138-L1165",
+          "symbol": "checkIntegerFieldData and checkLongFieldData",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-primary-types",
+          "label": "Released primary key type check",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L766-L786",
+          "symbol": "validatePrimaryKey",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "outgoing": [
+        "int64-eligible-primary-key"
+      ],
+      "incoming": [
+        "double-compares-int64",
+        "int32-compares-int64"
+      ]
+    },
+    {
+      "id": "int8-vector",
+      "parent": "data-types",
+      "kind": "leaf",
+      "title": "INT8_VECTOR",
+      "definition": "Stores a fixed-length embedding of signed bytes.",
+      "edition": "3.0.6",
+      "aliases": [
+        "8-bit vector",
+        "int8 embedding",
+        "signed byte vector",
+        "quantized vector"
+      ],
+      "trail": [
+        "Milvus",
+        "Data types",
+        "INT8_VECTOR"
+      ],
+      "html": "editions/3.0.6/data-types/int8-vector/index.html",
+      "markdown": "raw/editions/3.0.6/data-types/int8-vector.md",
+      "applicability": "A dense vector field declared with dim and populated with signed 8-bit components.",
+      "verification": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "sources": [
+        {
+          "id": "dense-guide",
+          "label": "Dense-vector guide",
+          "type": "guide",
+          "url": "https://milvus.io/docs/dense-vector.md"
+        },
+        {
+          "id": "types-enum",
+          "label": "Released type identifiers",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/field.go#L168-L215",
+          "symbol": "FieldType",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-int8-vector",
+          "label": "Released signed-byte vector representation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/vectors.go#L135-L151",
+          "symbol": "Int8Vector",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-int8-index",
+          "label": "Released INT8_VECTOR index checks",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_index.py#L200-L246",
+          "symbol": "test_milvus_client_int8_vector_create_not_supported_cpu_index",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "vector-dim",
+          "label": "Released dimension validation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L240-L284",
+          "symbol": "validateDimension",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "vector-max",
+          "label": "Released maximum dimension setting",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/configs/milvus.yaml#L432-L437",
+          "symbol": "proxy.maxDimension",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "outgoing": [],
+      "incoming": [
+        "int8-compares-int8-vector",
+        "search-can-target-int8-vector"
+      ]
+    },
+    {
+      "id": "int8",
+      "parent": "data-types",
+      "kind": "leaf",
+      "title": "INT8",
+      "definition": "Stores one signed integer from −128 to 127.",
+      "edition": "3.0.6",
+      "aliases": [
+        "8-bit integer",
+        "byte integer",
+        "signed byte",
+        "8 bit number"
+      ],
+      "trail": [
+        "Milvus",
+        "Data types",
+        "INT8"
+      ],
+      "html": "editions/3.0.6/data-types/int8/index.html",
+      "markdown": "raw/editions/3.0.6/data-types/int8.md",
+      "applicability": "A scalar field or an ARRAY element whose full range fits signed eight bits.",
+      "verification": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "sources": [
+        {
+          "id": "numeric-guide",
+          "label": "Boolean and number guide",
+          "type": "guide",
+          "url": "https://milvus.io/docs/number.md"
+        },
+        {
+          "id": "types-enum",
+          "label": "Released type identifiers",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/field.go#L168-L215",
+          "symbol": "FieldType",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-integer-width",
+          "label": "Released integer write validation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/fieldvalidator/validate_util.go#L1138-L1165",
+          "symbol": "checkIntegerFieldData and checkLongFieldData",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-write-checks",
+          "label": "Released Insert validation options",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_insert.go#L337-L345",
+          "symbol": "InsertTask.PreExecute",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-primary-types",
+          "label": "Released primary key type check",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L766-L786",
+          "symbol": "validatePrimaryKey",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-array-elements",
+          "label": "Released ARRAY element types",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/field_schema.go#L108-L130",
+          "symbol": "ValidateArrayElementType",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "outgoing": [
+        "int8-compares-int16",
+        "int8-compares-int8-vector"
+      ],
+      "incoming": []
+    },
+    {
+      "id": "json",
+      "parent": "data-types",
+      "kind": "leaf",
+      "title": "JSON",
+      "definition": "Stores a document whose keys and value types can vary by row.",
+      "edition": "3.0.6",
+      "aliases": [
+        "json field",
+        "document field",
+        "json path",
+        "metadata document",
+        "semi structured"
+      ],
+      "trail": [
+        "Milvus",
+        "Data types",
+        "JSON"
+      ],
+      "html": "editions/3.0.6/data-types/json/index.html",
+      "markdown": "raw/editions/3.0.6/data-types/json.md",
+      "applicability": "A declared JSON field. Path filters evaluate the stored document.",
+      "verification": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "sources": [
+        {
+          "id": "json-guide",
+          "label": "JSON guide",
+          "type": "guide",
+          "url": "https://milvus.io/docs/json-field-overview.md"
+        },
+        {
+          "id": "types-enum",
+          "label": "Released type identifiers",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/field.go#L168-L215",
+          "symbol": "FieldType",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-json-write",
+          "label": "Released JSON document validation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/fieldvalidator/validate_util.go#L1092-L1135",
+          "symbol": "checkJSONFieldData",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-json-config",
+          "label": "Released JSON size limit setting",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/paramtable/component_param.go#L1228-L1233",
+          "symbol": "common.JSONMaxLength",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-json-path",
+          "label": "Released JSON path filtering test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/expressions/test_milvus_client_json_filtering.py#L216-L247",
+          "symbol": "test_json_array_missing_path_unknown_query and test_varchar_missing_path_unknown_query",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "outgoing": [
+        "json-path-filters-query"
+      ],
+      "incoming": []
+    },
+    {
+      "id": "sparse-vector",
+      "parent": "data-types",
+      "kind": "leaf",
+      "title": "SPARSE_FLOAT_VECTOR",
+      "definition": "Stores sparse coordinates with non-negative float32 weights.",
+      "edition": "3.0.6",
+      "aliases": [
+        "sparse vector",
+        "sparse embedding",
+        "sparse float vector",
+        "sparse",
+        "sparse IP",
+        "BM25 vector"
+      ],
+      "trail": [
+        "Milvus",
+        "Data types",
+        "SPARSE_FLOAT_VECTOR"
+      ],
+      "html": "editions/3.0.6/data-types/sparse-vector/index.html",
+      "markdown": "raw/editions/3.0.6/data-types/sparse-vector.md",
+      "applicability": "A sparse vector field with no dim, supplied by the application or generated by a function such as BM25.",
+      "verification": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "sources": [
+        {
+          "id": "sparse-guide",
+          "label": "Sparse-vector guide",
+          "type": "guide",
+          "url": "https://milvus.io/docs/sparse_vector.md"
+        },
+        {
+          "id": "vector-dim",
+          "label": "Released dimension validation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L240-L284",
+          "symbol": "validateDimension",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-sparse-values",
+          "label": "Released sparse coordinate validation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/schema.go#L3883-L3908",
+          "symbol": "ValidateSparseFloatRows",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-sparse-metric",
+          "label": "Released sparse metric validation test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_sparse_inverted_index.py#L1042-L1057",
+          "symbol": "test_sparse_index_rejects_unsupported_metric",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-sparse-overlap",
+          "label": "Released SINDI empty and disjoint query tests",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_sparse_inverted_index.py#L312-L332",
+          "symbol": "test_ip_sindi_search_empty_query and test_ip_sindi_search_no_overlap_query",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-text-bm25",
+          "label": "Released TEXT to BM25 test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_text_lob.py#L1033-L1085",
+          "symbol": "test_text_lob_bm25_search_and_filter",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "outgoing": [],
+      "incoming": [
+        "text-produces-sparse",
+        "sparse-vector-searchable"
+      ]
+    },
+    {
+      "id": "struct-array",
+      "parent": "data-types",
+      "kind": "leaf",
+      "title": "StructArray",
+      "definition": "Stores an ordered list of records with the same declared subfields.",
+      "edition": "3.0.6",
+      "aliases": [
+        "struct array",
+        "array of structs",
+        "array of records",
+        "ARRAY_OF_STRUCT",
+        "ARRAY_OF_VECTOR",
+        "embedding list",
+        "nested array",
+        "nested scalar list"
+      ],
+      "trail": [
+        "Milvus",
+        "Data types",
+        "StructArray"
+      ],
+      "html": "editions/3.0.6/data-types/struct-array/index.html",
+      "markdown": "raw/editions/3.0.6/data-types/struct-array.md",
+      "applicability": "An ARRAY whose element type is STRUCT, with a declared struct_schema and max_capacity.",
+      "verification": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "sources": [
+        {
+          "id": "struct-array-guide",
+          "label": "StructArray overview",
+          "type": "guide",
+          "url": "https://milvus.io/docs/array-of-structs.md"
+        },
+        {
+          "id": "struct-array-limits-guide",
+          "label": "StructArray limits",
+          "type": "guide",
+          "url": "https://milvus.io/docs/structarray-limits.md"
+        },
+        {
+          "id": "type-struct-schema",
+          "label": "Released StructArray schema validation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L628-L673",
+          "symbol": "ValidateFieldsInStruct",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-struct-shape",
+          "label": "Released StructArray capacity and parent null rules",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L685-L763",
+          "symbol": "validateStructArrayFieldMaxCapacity and validateStructArrayField",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-struct-omission",
+          "label": "Released StructArray subfield filling",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/struct_subfield_fill.go#L45-L117",
+          "symbol": "validateStructSubFieldNames and fillOmittedStructSubFields",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-struct-storage",
+          "label": "Released StructArray storage guard",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L443-L459",
+          "symbol": "validateNativeListArrayGrowingSourceFlush",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-struct-external",
+          "label": "Released external collection restrictions",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/schema.go#L3254-L3271",
+          "symbol": "validateExternalFieldType",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-struct-element-search",
+          "label": "Released StructArray element Search test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_struct_array_nullable.py#L4140-L4176",
+          "symbol": "test_create_struct_array_field_with_vector_element_search_flat",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "outgoing": [
+        "struct-array-can-use-array"
+      ],
+      "incoming": [
+        "struct-array-search-elements"
+      ]
+    },
+    {
+      "id": "text",
+      "parent": "data-types",
+      "kind": "leaf",
+      "title": "TEXT",
+      "definition": "Stores long source text that can be returned or analyzed for retrieval.",
+      "edition": "3.0.6",
+      "aliases": [
+        "long text",
+        "large text",
+        "document body",
+        "text LOB",
+        "long string"
+      ],
+      "trail": [
+        "Milvus",
+        "Data types",
+        "TEXT"
+      ],
+      "html": "editions/3.0.6/data-types/text/index.html",
+      "markdown": "raw/editions/3.0.6/data-types/text.md",
+      "applicability": "A managed collection with Storage V3 enabled through common.storage.useLoonFFI.",
+      "verification": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "sources": [
+        {
+          "id": "text-guide",
+          "label": "TEXT guide",
+          "type": "guide",
+          "url": "https://milvus.io/docs/text.md"
+        },
+        {
+          "id": "type-text-storage",
+          "label": "Released TEXT storage requirement",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L100-L105",
+          "symbol": "validateTextStorageV3Enabled",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-storage-config",
+          "label": "Released storage defaults",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/configs/milvus.yaml#L1228-L1238",
+          "symbol": "common.storage",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-varchar-write",
+          "label": "Released VARCHAR length check",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/fieldvalidator/validate_util.go#L1020-L1056",
+          "symbol": "checkVarCharFieldData and checkTextFieldData",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-text-large",
+          "label": "Released 10 MiB TEXT round-trip test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_text_lob.py#L1680-L1705",
+          "symbol": "test_text_lob_ten_mib_payload_flush_reload",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-text-filter",
+          "label": "Released TEXT filter guard",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/parser/planparserv2/parser_visitor.go#L101-L114",
+          "symbol": "field lookup with allowText",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-text-index",
+          "label": "Released TEXT scalar index rejection",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task_index.go#L174-L180",
+          "symbol": "CreateIndexTask field validation",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-text-match",
+          "label": "Released TEXT_MATCH setup test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_text_lob.py#L2295-L2327",
+          "symbol": "test_text_lob_text_match_requires_enable_match",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-text-bm25",
+          "label": "Released TEXT to BM25 test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_text_lob.py#L1033-L1085",
+          "symbol": "test_text_lob_bm25_search_and_filter",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-text-backfill",
+          "label": "Released TEXT function backfill restriction",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L142-L162",
+          "symbol": "validateAddFunctionInputNotText",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "outgoing": [
+        "text-compares-varchar",
+        "text-filters-query",
+        "text-produces-sparse"
+      ],
+      "incoming": []
+    },
+    {
       "id": "timestamptz",
       "parent": "data-types",
       "kind": "leaf",
@@ -653,6 +2058,84 @@
       "outgoing": [],
       "incoming": [
         "entity-ttl-requires-timestamptz"
+      ]
+    },
+    {
+      "id": "varchar",
+      "parent": "data-types",
+      "kind": "leaf",
+      "title": "VARCHAR",
+      "definition": "Stores a string under a schema-defined UTF-8 byte limit.",
+      "edition": "3.0.6",
+      "aliases": [
+        "string",
+        "var char",
+        "string field",
+        "max_length",
+        "short string"
+      ],
+      "trail": [
+        "Milvus",
+        "Data types",
+        "VARCHAR"
+      ],
+      "html": "editions/3.0.6/data-types/varchar/index.html",
+      "markdown": "raw/editions/3.0.6/data-types/varchar.md",
+      "applicability": "A string field with max_length. It can serve as the primary field of a managed collection.",
+      "verification": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "sources": [
+        {
+          "id": "varchar-guide",
+          "label": "VARCHAR guide",
+          "type": "guide",
+          "url": "https://milvus.io/docs/string.md"
+        },
+        {
+          "id": "type-varchar-schema",
+          "label": "Released max_length schema validation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L287-L316",
+          "symbol": "validateMaxLengthPerRow",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-varchar-config",
+          "label": "Released VARCHAR ceiling setting",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/paramtable/component_param.go#L3081-L3087",
+          "symbol": "proxy.maxVarCharLength",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-varchar-write",
+          "label": "Released VARCHAR length check",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/fieldvalidator/validate_util.go#L1020-L1056",
+          "symbol": "checkVarCharFieldData and checkTextFieldData",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-primary-types",
+          "label": "Released primary key type check",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L766-L786",
+          "symbol": "validatePrimaryKey",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "outgoing": [
+        "varchar-eligible-primary-key"
+      ],
+      "incoming": [
+        "text-compares-varchar"
       ]
     },
     {
@@ -967,7 +2450,11 @@
       ],
       "incoming": [
         "collection-ttl-affects-query",
-        "entity-ttl-affects-query"
+        "entity-ttl-affects-query",
+        "boolean-filters-query",
+        "geometry-filters-query",
+        "json-path-filters-query",
+        "text-filters-query"
       ]
     },
     {
@@ -1044,11 +2531,18 @@
       ],
       "outgoing": [
         "search-requires-load",
-        "search-targets-float-vector"
+        "search-targets-float-vector",
+        "search-can-target-float16-vector",
+        "search-can-target-bfloat16-vector",
+        "search-can-target-int8-vector",
+        "search-can-target-binary-vector",
+        "struct-array-search-elements",
+        "sparse-vector-searchable"
       ],
       "incoming": [
         "collection-ttl-affects-search",
-        "entity-ttl-affects-search"
+        "entity-ttl-affects-search",
+        "array-filters-search"
       ]
     },
     {
@@ -1593,6 +3087,701 @@
       }
     },
     {
+      "id": "array-filters-search",
+      "predicate": "filterable_by",
+      "target": "search",
+      "explanation": "ARRAY_CONTAINS can restrict the candidates for a vector search.",
+      "condition": "The filter tests a value of the array element type.",
+      "scope": "Search scalar filtering.",
+      "evidence": [
+        {
+          "id": "type-array-elements",
+          "label": "Released ARRAY element types",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/field_schema.go#L108-L130",
+          "symbol": "ValidateArrayElementType",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-array-filter",
+          "label": "Released ARRAY filter test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_search_array.py#L93-L113",
+          "symbol": "test_search_array_contains",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "array",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "labels": {
+        "forward": "Can filter with",
+        "inverse": "Can filter on"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "boolean-filters-query",
+      "predicate": "filterable_by",
+      "target": "query",
+      "explanation": "A Boolean field can be tested in a scalar Query condition.",
+      "condition": "Use a Boolean comparison against the declared field.",
+      "scope": "Scalar predicates.",
+      "evidence": [
+        {
+          "id": "type-boolean-query",
+          "label": "Released Boolean Query test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L1663-L1705",
+          "symbol": "test_milvus_client_query_expr_by_bool_field",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "boolean",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "labels": {
+        "forward": "Can filter with",
+        "inverse": "Can filter on"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "double-compares-int64",
+      "predicate": "compare_with",
+      "target": "int64",
+      "explanation": "DOUBLE represents fractions approximately. INT64 preserves exact whole numbers within its signed range.",
+      "condition": "Use INT64 if the input is a count or can be expressed in whole units.",
+      "scope": "Scalar numeric fields.",
+      "evidence": [
+        {
+          "id": "type-float-width",
+          "label": "Released FLOAT and DOUBLE validation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/fieldvalidator/validate_util.go#L1167-L1193",
+          "symbol": "checkFloatFieldData and checkDoubleFieldData",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-integer-width",
+          "label": "Released integer write validation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/fieldvalidator/validate_util.go#L1138-L1165",
+          "symbol": "checkIntegerFieldData and checkLongFieldData",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "double",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "labels": {
+        "forward": "Compare with",
+        "inverse": "Compare with"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "float-compares-double",
+      "predicate": "compare_with",
+      "target": "double",
+      "explanation": "DOUBLE keeps more precision than FLOAT. Both use binary floating point.",
+      "condition": "Choose the precision before writing data that needs to stay distinguishable.",
+      "scope": "Scalar numeric fields.",
+      "evidence": [
+        {
+          "id": "type-float-width",
+          "label": "Released FLOAT and DOUBLE validation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/fieldvalidator/validate_util.go#L1167-L1193",
+          "symbol": "checkFloatFieldData and checkDoubleFieldData",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "float",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "labels": {
+        "forward": "Compare with",
+        "inverse": "Compare with"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "float16-compares-bfloat16",
+      "predicate": "compare_with",
+      "target": "bfloat16-vector",
+      "explanation": "Binary16 has more significand precision and a narrower exponent range than bfloat16.",
+      "condition": "Use the 16-bit encoding configured for the field.",
+      "scope": "Dense vector representations.",
+      "evidence": [
+        {
+          "id": "type-half-representation",
+          "label": "Released float16 and bfloat16 representations",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/vectors.go#L49-L99",
+          "symbol": "Float16Vector and BFloat16Vector",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "types-enum",
+          "label": "Released type identifiers",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/field.go#L168-L215",
+          "symbol": "FieldType",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "float16-vector",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "labels": {
+        "forward": "Compare with",
+        "inverse": "Compare with"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "geometry-filters-query",
+      "predicate": "filterable_by",
+      "target": "query",
+      "explanation": "Query can select rows by a spatial predicate on a GEOMETRY field.",
+      "condition": "For a point-in-area test, give ST_WITHIN a valid polygon.",
+      "scope": "Spatial filters.",
+      "evidence": [
+        {
+          "id": "type-geometry-query",
+          "label": "Released spatial Query with RTREE test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_geometry.py#L1038-L1059",
+          "symbol": "RTREE spatial Query test",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "geometry",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "labels": {
+        "forward": "Can filter with",
+        "inverse": "Can filter on"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "int16-compares-int32",
+      "predicate": "compare_with",
+      "target": "int32",
+      "explanation": "INT32 accommodates signed integer values above 32,767 or below −32,768.",
+      "condition": "Choose a wider type if a counter or reading can leave the INT16 range.",
+      "scope": "Scalar integers.",
+      "evidence": [
+        {
+          "id": "type-integer-width",
+          "label": "Released integer write validation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/fieldvalidator/validate_util.go#L1138-L1165",
+          "symbol": "checkIntegerFieldData and checkLongFieldData",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "types-enum",
+          "label": "Released type identifiers",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/field.go#L168-L215",
+          "symbol": "FieldType",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "int16",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "labels": {
+        "forward": "Compare with",
+        "inverse": "Compare with"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "int32-compares-int64",
+      "predicate": "compare_with",
+      "target": "int64",
+      "explanation": "INT64 has the wider signed range and can serve as a primary key.",
+      "condition": "Use INT64 when the application needs a larger signed range or a numeric key.",
+      "scope": "Managed collection fields.",
+      "evidence": [
+        {
+          "id": "type-integer-width",
+          "label": "Released integer write validation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/fieldvalidator/validate_util.go#L1138-L1165",
+          "symbol": "checkIntegerFieldData and checkLongFieldData",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-primary-types",
+          "label": "Released primary key type check",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L766-L786",
+          "symbol": "validatePrimaryKey",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "int32",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "labels": {
+        "forward": "Compare with",
+        "inverse": "Compare with"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "int64-eligible-primary-key",
+      "predicate": "eligible_key_type",
+      "target": "primary-key",
+      "explanation": "INT64 is the signed integer type eligible for the primary field.",
+      "condition": "Declare it as the one primary field. AutoID can generate the key when enabled.",
+      "scope": "Managed collections.",
+      "evidence": [
+        {
+          "id": "type-primary-types",
+          "label": "Released primary key type check",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L766-L786",
+          "symbol": "validatePrimaryKey",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "int64",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "labels": {
+        "forward": "Can serve as",
+        "inverse": "Accepts type"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "int8-compares-int16",
+      "predicate": "compare_with",
+      "target": "int16",
+      "explanation": "INT8 and INT16 both hold signed whole numbers. INT16 has a wider range.",
+      "condition": "Choose a width that covers the application’s minimum and maximum values.",
+      "scope": "Scalar integers.",
+      "evidence": [
+        {
+          "id": "type-integer-width",
+          "label": "Released integer write validation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/fieldvalidator/validate_util.go#L1138-L1165",
+          "symbol": "checkIntegerFieldData and checkLongFieldData",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-write-checks",
+          "label": "Released Insert validation options",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_insert.go#L337-L345",
+          "symbol": "InsertTask.PreExecute",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "int8",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "labels": {
+        "forward": "Compare with",
+        "inverse": "Compare with"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "int8-compares-int8-vector",
+      "predicate": "compare_with",
+      "target": "int8-vector",
+      "explanation": "INT8 holds one value. INT8_VECTOR holds a fixed-length vector of signed bytes.",
+      "condition": "Choose the scalar type for one number and the vector type for similarity search.",
+      "scope": "Field declarations.",
+      "evidence": [
+        {
+          "id": "type-integer-width",
+          "label": "Released integer write validation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/fieldvalidator/validate_util.go#L1138-L1165",
+          "symbol": "checkIntegerFieldData and checkLongFieldData",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-int8-vector",
+          "label": "Released signed-byte vector representation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/vectors.go#L135-L151",
+          "symbol": "Int8Vector",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "int8",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "labels": {
+        "forward": "Compare with",
+        "inverse": "Compare with"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "json-path-filters-query",
+      "predicate": "filterable_by",
+      "target": "query",
+      "explanation": "Query can test JSON paths, and a missing or inapplicable path can evaluate to unknown.",
+      "condition": "The predicate requires a specific value shape, such as an array for its length.",
+      "scope": "JSON predicates.",
+      "evidence": [
+        {
+          "id": "type-json-path",
+          "label": "Released JSON path filtering test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/expressions/test_milvus_client_json_filtering.py#L216-L247",
+          "symbol": "test_json_array_missing_path_unknown_query and test_varchar_missing_path_unknown_query",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "json",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "labels": {
+        "forward": "Can filter with",
+        "inverse": "Can filter on"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "struct-array-can-use-array",
+      "predicate": "uses_for_elements",
+      "target": "array",
+      "explanation": "A StructArray can store a scalar list inside each struct element.",
+      "condition": "Specify the inner capacity and use a supported scalar leaf type.",
+      "scope": "One extra array level inside a struct.",
+      "evidence": [
+        {
+          "id": "type-struct-schema",
+          "label": "Released StructArray schema validation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L628-L673",
+          "symbol": "ValidateFieldsInStruct",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-array-elements",
+          "label": "Released ARRAY element types",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/field_schema.go#L108-L130",
+          "symbol": "ValidateArrayElementType",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "struct-array",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "labels": {
+        "forward": "Can use for elements",
+        "inverse": "Can supply elements to"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "text-compares-varchar",
+      "predicate": "compare_with",
+      "target": "varchar",
+      "explanation": "TEXT stores long content. VARCHAR has a required byte limit and supports scalar filtering and primary keys.",
+      "condition": "Use field purpose and filtering needs to choose the type.",
+      "scope": "String fields in a managed collection.",
+      "evidence": [
+        {
+          "id": "type-varchar-write",
+          "label": "Released VARCHAR length check",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/fieldvalidator/validate_util.go#L1020-L1056",
+          "symbol": "checkVarCharFieldData and checkTextFieldData",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-text-filter",
+          "label": "Released TEXT filter guard",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/parser/planparserv2/parser_visitor.go#L101-L114",
+          "symbol": "field lookup with allowText",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-primary-types",
+          "label": "Released primary key type check",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L766-L786",
+          "symbol": "validatePrimaryKey",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "text",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "labels": {
+        "forward": "Compare with",
+        "inverse": "Compare with"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "text-filters-query",
+      "predicate": "filterable_by",
+      "target": "query",
+      "explanation": "Query can filter the field with TEXT_MATCH when match support is enabled.",
+      "condition": "Enable enable_analyzer and enable_match for the field.",
+      "scope": "Analyzed-term filtering.",
+      "evidence": [
+        {
+          "id": "type-text-match",
+          "label": "Released TEXT_MATCH setup test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_text_lob.py#L2295-L2327",
+          "symbol": "test_text_lob_text_match_requires_enable_match",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-text-filter",
+          "label": "Released TEXT filter guard",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/parser/planparserv2/parser_visitor.go#L101-L114",
+          "symbol": "field lookup with allowText",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "text",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "labels": {
+        "forward": "Can filter with",
+        "inverse": "Can filter on"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "text-produces-sparse",
+      "predicate": "produces",
+      "target": "sparse-vector",
+      "explanation": "BM25 transforms source text into a sparse field for ranked full-text search.",
+      "condition": "Declare the BM25 function and its sparse output at collection creation when the input is TEXT.",
+      "scope": "BM25 on TEXT.",
+      "evidence": [
+        {
+          "id": "type-text-bm25",
+          "label": "Released TEXT to BM25 test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_text_lob.py#L1033-L1085",
+          "symbol": "test_text_lob_bm25_search_and_filter",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-text-backfill",
+          "label": "Released TEXT function backfill restriction",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L142-L162",
+          "symbol": "validateAddFunctionInputNotText",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "text",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "labels": {
+        "forward": "Can produce",
+        "inverse": "Can be generated from"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "varchar-eligible-primary-key",
+      "predicate": "eligible_key_type",
+      "target": "primary-key",
+      "explanation": "VARCHAR is one of the two types eligible for the primary field.",
+      "condition": "Declare it as the one primary field and set max_length.",
+      "scope": "Managed collections.",
+      "evidence": [
+        {
+          "id": "type-primary-types",
+          "label": "Released primary key type check",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L766-L786",
+          "symbol": "validatePrimaryKey",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-varchar-schema",
+          "label": "Released max_length schema validation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L287-L316",
+          "symbol": "validateMaxLengthPerRow",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "varchar",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "labels": {
+        "forward": "Can serve as",
+        "inverse": "Accepts type"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
       "id": "delete-uses-primary-key",
       "predicate": "uses_key",
       "target": "primary-key",
@@ -1959,6 +4148,282 @@
           "type": "server",
           "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/vectors.go#L30-L42",
           "symbol": "FloatVector",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "search",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "labels": {
+        "forward": "Can search",
+        "inverse": "Searchable by"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "search-can-target-float16-vector",
+      "predicate": "can_target",
+      "target": "float16-vector",
+      "explanation": "Search compares binary16 embeddings in the selected field.",
+      "condition": "Send a matching vector shape and use the selected index metric.",
+      "scope": "An indexed vector field in the loaded collection.",
+      "evidence": [
+        {
+          "id": "type-half-representation",
+          "label": "Released float16 and bfloat16 representations",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/vectors.go#L49-L99",
+          "symbol": "Float16Vector and BFloat16Vector",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "vector-dim",
+          "label": "Released dimension validation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L240-L284",
+          "symbol": "validateDimension",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "search",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "labels": {
+        "forward": "Can search",
+        "inverse": "Searchable by"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "search-can-target-bfloat16-vector",
+      "predicate": "can_target",
+      "target": "bfloat16-vector",
+      "explanation": "Search compares bfloat16 embeddings in the selected field.",
+      "condition": "Match the field dimension and use the selected index metric.",
+      "scope": "An indexed vector field in the loaded collection.",
+      "evidence": [
+        {
+          "id": "type-half-representation",
+          "label": "Released float16 and bfloat16 representations",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/vectors.go#L49-L99",
+          "symbol": "Float16Vector and BFloat16Vector",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-bfloat-search",
+          "label": "Released BFLOAT16_VECTOR Search test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_search_v2.py#L203-L234",
+          "symbol": "test_search_bfloat16_vectors",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "vector-dim",
+          "label": "Released dimension validation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L240-L284",
+          "symbol": "validateDimension",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "search",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "labels": {
+        "forward": "Can search",
+        "inverse": "Searchable by"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "search-can-target-int8-vector",
+      "predicate": "can_target",
+      "target": "int8-vector",
+      "explanation": "Search can compare signed-byte embeddings.",
+      "condition": "Use an index that supports INT8_VECTOR and input matching the field dimension.",
+      "scope": "An indexed vector field in the loaded collection.",
+      "evidence": [
+        {
+          "id": "type-int8-index",
+          "label": "Released INT8_VECTOR index checks",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_index.py#L200-L246",
+          "symbol": "test_milvus_client_int8_vector_create_not_supported_cpu_index",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-int8-vector",
+          "label": "Released signed-byte vector representation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/vectors.go#L135-L151",
+          "symbol": "Int8Vector",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "search",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "labels": {
+        "forward": "Can search",
+        "inverse": "Searchable by"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "search-can-target-binary-vector",
+      "predicate": "can_target",
+      "target": "binary-vector",
+      "explanation": "Search compares packed bits using a binary-compatible metric.",
+      "condition": "Match the field bit length and the metric of its index.",
+      "scope": "An indexed vector field in the loaded collection.",
+      "evidence": [
+        {
+          "id": "type-binary-metrics",
+          "label": "Released binary flat index metric test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/indexparamcheck/bin_flat_checker_test.go#L23-L76",
+          "symbol": "Test_binFlatChecker_CheckTrain",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-binary-representation",
+          "label": "Released bit-count representation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/vectors.go#L101-L117",
+          "symbol": "BinaryVector.Dim",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "search",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "labels": {
+        "forward": "Can search",
+        "inverse": "Searchable by"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "struct-array-search-elements",
+      "predicate": "can_target",
+      "target": "struct-array",
+      "explanation": "Search can rank the vector subfield at the struct-element level and return the element offset.",
+      "condition": "Address the indexed vector subfield and use a compatible query and metric.",
+      "scope": "Element-level Search within StructArray.",
+      "evidence": [
+        {
+          "id": "type-struct-schema",
+          "label": "Released StructArray schema validation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L628-L673",
+          "symbol": "ValidateFieldsInStruct",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-struct-element-search",
+          "label": "Released StructArray element Search test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_struct_array_nullable.py#L4140-L4176",
+          "symbol": "test_create_struct_array_field_with_vector_element_search_flat",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "search",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "labels": {
+        "forward": "Can search",
+        "inverse": "Searchable by"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "sparse-vector-searchable",
+      "predicate": "can_target",
+      "target": "sparse-vector",
+      "explanation": "The sparse index compares sparse queries with sparse field values.",
+      "condition": "Use the metric and request shape of the target index. Use IP for manually supplied sparse embeddings or the BM25 function path for text.",
+      "scope": "Sparse inverted indexes.",
+      "evidence": [
+        {
+          "id": "type-sparse-metric",
+          "label": "Released sparse metric validation test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_sparse_inverted_index.py#L1042-L1057",
+          "symbol": "test_sparse_index_rejects_unsupported_metric",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-text-bm25",
+          "label": "Released TEXT to BM25 test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_text_lob.py#L1033-L1085",
+          "symbol": "test_text_lob_bm25_search_and_filter",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-sparse-overlap",
+          "label": "Released SINDI empty and disjoint query tests",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_sparse_inverted_index.py#L312-L332",
+          "symbol": "test_ip_sindi_search_empty_query and test_ip_sindi_search_no_overlap_query",
           "edition": "3.0.6",
           "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
         }

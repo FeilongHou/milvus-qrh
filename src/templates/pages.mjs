@@ -11,11 +11,13 @@ export function escape(value) {
 }
 
 function nodeName(topic) {
-  return topic.id === 'timestamptz' || topic.id === 'float-vector' ? ' code-name' : '';
+  return topic.parent === 'data-types' && /^[A-Z][A-Z0-9_]*$/.test(topic.title) ? ' code-name' : '';
 }
 
 function node(topic, text = topic.title) {
-  return `<span class="node-label${nodeName(topic)}" style="view-transition-name: feature-${topic.id}">${escape(text)}</span>`;
+  const nameClass = nodeName(topic);
+  const label = nameClass ? escape(text).replaceAll('_', '_<wbr>') : escape(text);
+  return `<span class="node-label${nameClass}" style="view-transition-name: feature-${topic.id}">${label}</span>`;
 }
 
 function featureList(page, topics, parents) {
@@ -37,7 +39,7 @@ function breadcrumbs(page, trail) {
   }).join('')}</ol></nav>`;
 }
 
-export function treePage(topic, children, trail, question) {
+export function treePage(topic, children, groups, trail, question) {
   const isHome = !topic.parent;
   return `${breadcrumbs(topic.html, trail)}
   <div class="tree-hero">${isHome ? `
@@ -45,14 +47,17 @@ export function treePage(topic, children, trail, question) {
       <h1 id="page-heading" tabindex="-1">${topic.edition === 'preview' ? escape(topic.title) : 'Quick Reference Handbook'}</h1>
       <p>${escape(topic.summary)}</p>
     </header>` : ''}
-    <div class="tree">
+    <div class="tree${groups ? ' grouped-tree' : ''}">
       <div class="tree-parent">
         ${isHome
           ? `<p class="tree-title">${node(topic, 'Milvus')}</p>`
           : `<h1 id="page-heading" tabindex="-1">${node(topic)}</h1>`}
       </div>
       <nav class="tree-children" aria-label="${escape(topic.title)} features">
-        ${featureList(topic.html, children)}
+        ${groups ? groups.map(group => `<div class="feature-group">
+          <h2>${escape(group.title)}</h2>
+          ${featureList(topic.html, group.children)}
+        </div>`).join('') : featureList(topic.html, children)}
       </nav>
     </div>
   </div>${isHome && question ? `

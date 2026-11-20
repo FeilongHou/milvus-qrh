@@ -42,23 +42,128 @@
 <main class="wrap" id="main" tabindex="-1">
 <nav class="breadcrumbs" aria-label="Breadcrumb"><ol role="list"><li><a class="link" href="../../../index.html">Milvus</a></li><li aria-current="page">Data types</li></ol></nav>
   <div class="tree-hero">
-    <div class="tree">
+    <div class="tree grouped-tree">
       <div class="tree-parent">
         <h1 id="page-heading" tabindex="-1"><span class="node-label" style="view-transition-name: feature-data-types">Data types</span></h1>
       </div>
       <nav class="tree-children" aria-label="Data types features">
-        <ul class="feature-list" role="list">
-    <li><a class="feature-row" href="float-vector/index.html">
-      <span class="node-label code-name" style="view-transition-name: feature-float-vector">FLOAT_VECTOR</span>
-      <span class="feature-description">Stores a fixed-length dense vector of 32-bit floating-point values.</span>
-      <span class="row-arrow" aria-hidden="true">↗</span>
-    </a></li>
+        <div class="feature-group">
+          <h2>Time, text and location</h2>
+          <ul class="feature-list" role="list">
     <li><a class="feature-row" href="timestamptz/index.html">
       <span class="node-label code-name" style="view-transition-name: feature-timestamptz">TIMESTAMPTZ</span>
       <span class="feature-description">An absolute timestamp stored as UTC at microsecond precision.</span>
       <span class="row-arrow" aria-hidden="true">↗</span>
     </a></li>
+    <li><a class="feature-row" href="varchar/index.html">
+      <span class="node-label code-name" style="view-transition-name: feature-varchar">VARCHAR</span>
+      <span class="feature-description">Stores a string under a schema-defined UTF-8 byte limit.</span>
+      <span class="row-arrow" aria-hidden="true">↗</span>
+    </a></li>
+    <li><a class="feature-row" href="text/index.html">
+      <span class="node-label code-name" style="view-transition-name: feature-text">TEXT</span>
+      <span class="feature-description">Stores long source text that can be returned or analyzed for retrieval.</span>
+      <span class="row-arrow" aria-hidden="true">↗</span>
+    </a></li>
+    <li><a class="feature-row" href="geometry/index.html">
+      <span class="node-label code-name" style="view-transition-name: feature-geometry">GEOMETRY</span>
+      <span class="feature-description">Stores shapes such as points, lines and polygons for spatial filters.</span>
+      <span class="row-arrow" aria-hidden="true">↗</span>
+    </a></li>
   </ul>
+        </div><div class="feature-group">
+          <h2>Booleans and numbers</h2>
+          <ul class="feature-list" role="list">
+    <li><a class="feature-row" href="boolean/index.html">
+      <span class="node-label code-name" style="view-transition-name: feature-boolean">BOOL</span>
+      <span class="feature-description">Stores a true or false value.</span>
+      <span class="row-arrow" aria-hidden="true">↗</span>
+    </a></li>
+    <li><a class="feature-row" href="int8/index.html">
+      <span class="node-label code-name" style="view-transition-name: feature-int8">INT8</span>
+      <span class="feature-description">Stores one signed integer from −128 to 127.</span>
+      <span class="row-arrow" aria-hidden="true">↗</span>
+    </a></li>
+    <li><a class="feature-row" href="int16/index.html">
+      <span class="node-label code-name" style="view-transition-name: feature-int16">INT16</span>
+      <span class="feature-description">Stores one signed integer from −32,768 to 32,767.</span>
+      <span class="row-arrow" aria-hidden="true">↗</span>
+    </a></li>
+    <li><a class="feature-row" href="int32/index.html">
+      <span class="node-label code-name" style="view-transition-name: feature-int32">INT32</span>
+      <span class="feature-description">Stores a signed 32-bit integer.</span>
+      <span class="row-arrow" aria-hidden="true">↗</span>
+    </a></li>
+    <li><a class="feature-row" href="int64/index.html">
+      <span class="node-label code-name" style="view-transition-name: feature-int64">INT64</span>
+      <span class="feature-description">Stores a signed 64-bit integer and can serve as a primary key.</span>
+      <span class="row-arrow" aria-hidden="true">↗</span>
+    </a></li>
+    <li><a class="feature-row" href="float/index.html">
+      <span class="node-label code-name" style="view-transition-name: feature-float">FLOAT</span>
+      <span class="feature-description">Stores one 32-bit floating-point number.</span>
+      <span class="row-arrow" aria-hidden="true">↗</span>
+    </a></li>
+    <li><a class="feature-row" href="double/index.html">
+      <span class="node-label code-name" style="view-transition-name: feature-double">DOUBLE</span>
+      <span class="feature-description">Stores one 64-bit floating-point number.</span>
+      <span class="row-arrow" aria-hidden="true">↗</span>
+    </a></li>
+  </ul>
+        </div><div class="feature-group">
+          <h2>Arrays and documents</h2>
+          <ul class="feature-list" role="list">
+    <li><a class="feature-row" href="array/index.html">
+      <span class="node-label code-name" style="view-transition-name: feature-array">ARRAY</span>
+      <span class="feature-description">Stores an ordered list of values of one declared scalar type.</span>
+      <span class="row-arrow" aria-hidden="true">↗</span>
+    </a></li>
+    <li><a class="feature-row" href="struct-array/index.html">
+      <span class="node-label" style="view-transition-name: feature-struct-array">StructArray</span>
+      <span class="feature-description">Stores an ordered list of records with the same declared subfields.</span>
+      <span class="row-arrow" aria-hidden="true">↗</span>
+    </a></li>
+    <li><a class="feature-row" href="json/index.html">
+      <span class="node-label code-name" style="view-transition-name: feature-json">JSON</span>
+      <span class="feature-description">Stores a document whose keys and value types can vary by row.</span>
+      <span class="row-arrow" aria-hidden="true">↗</span>
+    </a></li>
+  </ul>
+        </div><div class="feature-group">
+          <h2>Vectors</h2>
+          <ul class="feature-list" role="list">
+    <li><a class="feature-row" href="float-vector/index.html">
+      <span class="node-label code-name" style="view-transition-name: feature-float-vector">FLOAT_<wbr>VECTOR</span>
+      <span class="feature-description">Stores a fixed-length dense vector of 32-bit floating-point values.</span>
+      <span class="row-arrow" aria-hidden="true">↗</span>
+    </a></li>
+    <li><a class="feature-row" href="float16-vector/index.html">
+      <span class="node-label code-name" style="view-transition-name: feature-float16-vector">FLOAT16_<wbr>VECTOR</span>
+      <span class="feature-description">Stores a fixed-length dense vector of binary16 values.</span>
+      <span class="row-arrow" aria-hidden="true">↗</span>
+    </a></li>
+    <li><a class="feature-row" href="bfloat16-vector/index.html">
+      <span class="node-label code-name" style="view-transition-name: feature-bfloat16-vector">BFLOAT16_<wbr>VECTOR</span>
+      <span class="feature-description">Stores a fixed-length dense vector of bfloat16 values.</span>
+      <span class="row-arrow" aria-hidden="true">↗</span>
+    </a></li>
+    <li><a class="feature-row" href="int8-vector/index.html">
+      <span class="node-label code-name" style="view-transition-name: feature-int8-vector">INT8_<wbr>VECTOR</span>
+      <span class="feature-description">Stores a fixed-length embedding of signed bytes.</span>
+      <span class="row-arrow" aria-hidden="true">↗</span>
+    </a></li>
+    <li><a class="feature-row" href="binary-vector/index.html">
+      <span class="node-label code-name" style="view-transition-name: feature-binary-vector">BINARY_<wbr>VECTOR</span>
+      <span class="feature-description">Stores a fixed-length packed bit vector.</span>
+      <span class="row-arrow" aria-hidden="true">↗</span>
+    </a></li>
+    <li><a class="feature-row" href="sparse-vector/index.html">
+      <span class="node-label code-name" style="view-transition-name: feature-sparse-vector">SPARSE_<wbr>FLOAT_<wbr>VECTOR</span>
+      <span class="feature-description">Stores sparse coordinates with non-negative float32 weights.</span>
+      <span class="row-arrow" aria-hidden="true">↗</span>
+    </a></li>
+  </ul>
+        </div>
       </nav>
     </div>
   </div>

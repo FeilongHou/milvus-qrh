@@ -271,6 +271,27 @@ a:focus-visible, input:focus-visible, button:focus-visible { outline: 2px solid 
 .tree-children li:last-child::after { bottom: 50%; }
 .tree-children li:only-child::after { display: none; }
 
+.grouped-tree { align-items: start; }
+.grouped-tree .tree-parent { margin-top: 25px; }
+.grouped-tree .tree-children { position: relative; }
+.grouped-tree .tree-children::before {
+  content: "";
+  position: absolute;
+  inset: 18px auto 36px var(--trunk);
+  border-left: 1px solid var(--wire);
+  transform-origin: top;
+  animation: draw-trunk 340ms ease-out both;
+}
+.grouped-tree .tree-children li::after { display: none; }
+.feature-group + .feature-group { margin-top: 30px; }
+.feature-group h2 {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0 0 12px var(--connector);
+  padding-inline: 16px;
+}
+.feature-group .feature-row .node-label { overflow-wrap: anywhere; }
+
 @keyframes draw-branch { from { transform: scaleX(0); } }
 @keyframes draw-trunk { from { transform: scaleY(0); } }
 
@@ -393,6 +414,8 @@ a:focus-visible, input:focus-visible, button:focus-visible { outline: 2px solid 
   .tree-parent::after { display: none; }
   .tree-children li:first-child::after { top: 0; }
   .tree-children li:only-child::after { display: block; }
+  .grouped-tree .tree-parent { margin-top: 0; }
+  .feature-group h2 { padding-inline: 11px; }
   .feature-row { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding-inline: 11px; min-height: 72px; }
   .feature-row .node-label { grid-column: 1; grid-row: 1; font-size: 20px; }
   .feature-description { grid-column: 1; grid-row: 2; }

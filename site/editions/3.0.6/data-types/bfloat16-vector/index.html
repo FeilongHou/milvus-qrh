@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="sharp">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="theme-color" content="#dfdedb">
+  <meta name="description" content="Stores a fixed-length dense vector of bfloat16 values.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="BFLOAT16_VECTOR">
+  <meta property="og:description" content="Stores a fixed-length dense vector of bfloat16 values.">
+  <title>BFLOAT16_VECTOR · Milvus QRH</title>
+  <link rel="icon" type="image/png" href="../../../../assets/favicon.png">
+  <link rel="stylesheet" href="../../../../assets/qrh.css">
+  <script src="../../../../assets/search-data.js" defer></script>
+  <script src="../../../../assets/qrh.js" defer></script>
+  <link rel="stylesheet" href="../../../../assets/feature-visuals.css">
+</head>
+<body data-edition="3.0.6">
+<!-- Developer handbook. Stone-blueprint, Instrument Sans, DM Mono, sharp geometry. -->
+<header class="masthead">
+  <div class="wrap masthead-inner">
+    <a href="#main" class="skip-link">Skip to content</a>
+    <a class="wordmark" href="../../../../index.html"><span class="mark" aria-hidden="true"></span>Milvus QRH</a>
+    <form class="feature-search" role="search" action="../../a-z/index.html" hidden>
+      <label for="feature-search">Find a feature</label>
+      <input id="feature-search" type="search" placeholder="Name or alias…" autocomplete="off" aria-controls="search-results">
+      <div id="search-results" class="search-results" hidden>
+        <p id="search-status" role="status"></p>
+        <ul role="list"></ul>
+      </div>
+    </form>
+    <nav class="masthead-nav" aria-label="Handbook">
+      <a class="link az-link" href="../../a-z/index.html">A–Z</a>
+      <span class="edition-switch">
+        <span class="edition-label">Released 3.0.6</span>
+        <a class="link" href="../../../../preview/index.html">Preview index</a>
+      </span>
+    </nav>
+  </div>
+</header>
+<main class="wrap" id="main" tabindex="-1">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><ol role="list"><li><a class="link" href="../../../../index.html">Milvus</a></li><li><a class="link" href="../index.html">Data types</a></li><li aria-current="page">BFLOAT16_VECTOR</li></ol></nav>
+  <article class="reading feature-article">
+    <header class="leaf-header">
+      <p class="edition-label">Released 3.0.6</p>
+      <div class="leaf-title">
+        <h1 id="page-heading" tabindex="-1"><span class="node-label code-name" style="view-transition-name: feature-bfloat16-vector">BFLOAT16_<wbr>VECTOR</span></h1>
+        <a class="link raw-link" href="../../../../raw/editions/3.0.6/data-types/bfloat16-vector.md">Read Markdown <span aria-hidden="true">↗</span></a>
+      </div>
+      <p class="definition">Stores a fixed-length dense vector of bfloat16 values.</p>
+    </header>
+    <div class="feature-overview">
+      <section class="feature-visual scenario-visual" aria-labelledby="example">
+    <header class="diagram-heading"><h2 id="example">Example</h2></header>
+    <p>An embedding has 768 components.</p>
+<table>
+<thead>
+<tr>
+<th>Representation</th>
+<th>Raw vector bytes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BFLOAT16_VECTOR</td>
+<td>1,536 bytes</td>
+</tr>
+<tr>
+<td>FLOAT_VECTOR</td>
+<td>3,072 bytes</td>
+</tr>
+</tbody>
+</table>
+
+  </section>
+      <aside class="feature-limits" aria-labelledby="limits"><h2 id="limits">Limits</h2>
+<ul role="list">
+<li><strong>Shape.</strong> Declare <code>dim</code> from 2 through <code>proxy.maxDimension</code>, which defaults to 32,768. Insert values and queries must match the field’s dimension.</li>
+<li><strong>Representation.</strong> Use bfloat16 values in the field. Float16 and bfloat16 each occupy two bytes per component and encode different numbers.</li>
+<li><strong>Raw size.</strong> Two bytes per component for the vector values. Index and storage overhead depend on the deployment and index.</li>
+</ul>
+</aside>
+    </div>
+    <div class="feature-details"><h2 id="connections">Connections</h2>
+<ul role="list">
+<li>
+<p><strong>Compare with →</strong> <a href="../float16-vector/index.html" class="link">FLOAT16_VECTOR</a></p>
+<p>Binary16 has more significand precision and a narrower exponent range than bfloat16. Use the 16-bit encoding configured for the field.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/vectors.go#L49-L99" class="link">Released float16 and bfloat16 representations</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/field.go#L168-L215" class="link">Released type identifiers</a></p>
+</li>
+<li>
+<p><strong>Searchable by →</strong> <a href="../../operations/search/index.html" class="link">Search</a></p>
+<p>Search compares bfloat16 embeddings in the selected field. Match the field dimension and use the selected index metric.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/vectors.go#L49-L99" class="link">Released float16 and bfloat16 representations</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_search_v2.py#L203-L234" class="link">Released BFLOAT16_VECTOR Search test</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L240-L284" class="link">Released dimension validation</a></p>
+</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<p>Reviewed against Milvus 3.0.6 sources on 2026-11-20.</p>
+<ul role="list">
+<li><a href="https://milvus.io/docs/dense-vector.md" class="link">Dense-vector guide</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/field.go#L168-L215" class="link">Released type identifiers</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/vectors.go#L49-L99" class="link">Released float16 and bfloat16 representations</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_search_v2.py#L203-L234" class="link">Released BFLOAT16_VECTOR Search test</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L240-L284" class="link">Released dimension validation</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/configs/milvus.yaml#L432-L437" class="link">Released maximum dimension setting</a></li>
+</ul>
+</div>
+  </article>
+</main>
+<footer class="wrap footer">
+  <a class="link" href="../../../../catalog.json">Catalog</a>
+  <a class="link" href="https://github.com/milvus-io/milvus/releases/tag/v3.0.6">Milvus 3.0.6 release</a>
+</footer>
+</body>
+</html>

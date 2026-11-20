@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="sharp">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="theme-color" content="#dfdedb">
+  <meta name="description" content="Stores an ordered list of records with the same declared subfields.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="StructArray">
+  <meta property="og:description" content="Stores an ordered list of records with the same declared subfields.">
+  <title>StructArray · Milvus QRH</title>
+  <link rel="icon" type="image/png" href="../../../../assets/favicon.png">
+  <link rel="stylesheet" href="../../../../assets/qrh.css">
+  <script src="../../../../assets/search-data.js" defer></script>
+  <script src="../../../../assets/qrh.js" defer></script>
+  <link rel="stylesheet" href="../../../../assets/feature-visuals.css">
+</head>
+<body data-edition="3.0.6">
+<!-- Developer handbook. Stone-blueprint, Instrument Sans, DM Mono, sharp geometry. -->
+<header class="masthead">
+  <div class="wrap masthead-inner">
+    <a href="#main" class="skip-link">Skip to content</a>
+    <a class="wordmark" href="../../../../index.html"><span class="mark" aria-hidden="true"></span>Milvus QRH</a>
+    <form class="feature-search" role="search" action="../../a-z/index.html" hidden>
+      <label for="feature-search">Find a feature</label>
+      <input id="feature-search" type="search" placeholder="Name or alias…" autocomplete="off" aria-controls="search-results">
+      <div id="search-results" class="search-results" hidden>
+        <p id="search-status" role="status"></p>
+        <ul role="list"></ul>
+      </div>
+    </form>
+    <nav class="masthead-nav" aria-label="Handbook">
+      <a class="link az-link" href="../../a-z/index.html">A–Z</a>
+      <span class="edition-switch">
+        <span class="edition-label">Released 3.0.6</span>
+        <a class="link" href="../../../../preview/index.html">Preview index</a>
+      </span>
+    </nav>
+  </div>
+</header>
+<main class="wrap" id="main" tabindex="-1">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><ol role="list"><li><a class="link" href="../../../../index.html">Milvus</a></li><li><a class="link" href="../index.html">Data types</a></li><li aria-current="page">StructArray</li></ol></nav>
+  <article class="reading feature-article">
+    <header class="leaf-header">
+      <p class="edition-label">Released 3.0.6</p>
+      <div class="leaf-title">
+        <h1 id="page-heading" tabindex="-1"><span class="node-label" style="view-transition-name: feature-struct-array">StructArray</span></h1>
+        <a class="link raw-link" href="../../../../raw/editions/3.0.6/data-types/struct-array.md">Read Markdown <span aria-hidden="true">↗</span></a>
+      </div>
+      <p class="definition">Stores an ordered list of records with the same declared subfields.</p>
+    </header>
+    <div class="feature-overview">
+      <section class="feature-visual scenario-visual" aria-labelledby="example">
+    <header class="diagram-heading"><h2 id="example">Example</h2></header>
+    <p>Each article row contains a list of chunks. Each chunk keeps its text label and embedding together.</p>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Null chunks</td>
+<td>No value for a nullable StructArray</td>
+</tr>
+<tr>
+<td>Empty chunk list</td>
+<td>An array value with zero records</td>
+</tr>
+<tr>
+<td>Two chunk records</td>
+<td>Two separately addressable embeddings with their own subfields</td>
+</tr>
+</tbody>
+</table>
+
+  </section>
+      <aside class="feature-limits" aria-labelledby="limits"><h2 id="limits">Limits</h2>
+<ul role="list">
+<li><strong>Shape.</strong> Declare ARRAY with <code>element_type</code> set to STRUCT. Set <code>struct_schema</code> and <code>max_capacity</code>. Every record follows the same subfield schema. All subfields share the parent capacity. Nested structs and sparse-vector subfields are unavailable.</li>
+<li><strong>Null scope.</strong> Parent <code>nullable</code> allows a null array, distinct from an empty array. A struct element must be a record. Element-nullable subfields can be omitted within that record.</li>
+<li><strong>Nested lists.</strong> A struct may contain one extra scalar ARRAY level with its own <code>max_capacity</code>. Use Storage V2 for nested or element-nullable subfields. External collections reject these modes. Storage V3 also rejects their native list layout when <code>common.storage.enableGrowingSourceFlush</code> is active.</li>
+<li><strong>Search.</strong> Use indexed vector subfields for element-level search. Element-nullable vector subfields use regular vector metrics. EmbeddingList search requires a compatible index and non-element-nullable vectors.</li>
+</ul>
+</aside>
+    </div>
+    <div class="feature-details"><h2 id="connections">Connections</h2>
+<ul role="list">
+<li>
+<p><strong>Can use for elements →</strong> <a href="../array/index.html" class="link">ARRAY</a></p>
+<p>A StructArray can store a scalar list inside each struct element. Specify the inner capacity and use a supported scalar leaf type.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L628-L673" class="link">Released StructArray schema validation</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/field_schema.go#L108-L130" class="link">Released ARRAY element types</a></p>
+</li>
+<li>
+<p><strong>Searchable by →</strong> <a href="../../operations/search/index.html" class="link">Search</a></p>
+<p>Search can rank the vector subfield at the struct-element level and return the element offset. Address the indexed vector subfield and use a compatible query and metric.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L628-L673" class="link">Released StructArray schema validation</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_struct_array_nullable.py#L4140-L4176" class="link">Released StructArray element Search test</a></p>
+</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<p>Reviewed against Milvus 3.0.6 sources on 2026-11-20.</p>
+<ul role="list">
+<li><a href="https://milvus.io/docs/array-of-structs.md" class="link">StructArray overview</a></li>
+<li><a href="https://milvus.io/docs/structarray-limits.md" class="link">StructArray limits</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L628-L673" class="link">Released StructArray schema validation</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L685-L763" class="link">Released StructArray capacity and parent null rules</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/struct_subfield_fill.go#L45-L117" class="link">Released StructArray subfield filling</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L443-L459" class="link">Released StructArray storage guard</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/schema.go#L3254-L3271" class="link">Released external collection restrictions</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_struct_array_nullable.py#L4140-L4176" class="link">Released StructArray element Search test</a></li>
+</ul>
+</div>
+  </article>
+</main>
+<footer class="wrap footer">
+  <a class="link" href="../../../../catalog.json">Catalog</a>
+  <a class="link" href="https://github.com/milvus-io/milvus/releases/tag/v3.0.6">Milvus 3.0.6 release</a>
+</footer>
+</body>
+</html>

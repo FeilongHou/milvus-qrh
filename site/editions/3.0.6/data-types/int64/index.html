@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="sharp">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="theme-color" content="#dfdedb">
+  <meta name="description" content="Stores a signed 64-bit integer and can serve as a primary key.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="INT64">
+  <meta property="og:description" content="Stores a signed 64-bit integer and can serve as a primary key.">
+  <title>INT64 · Milvus QRH</title>
+  <link rel="icon" type="image/png" href="../../../../assets/favicon.png">
+  <link rel="stylesheet" href="../../../../assets/qrh.css">
+  <script src="../../../../assets/search-data.js" defer></script>
+  <script src="../../../../assets/qrh.js" defer></script>
+  <link rel="stylesheet" href="../../../../assets/feature-visuals.css">
+</head>
+<body data-edition="3.0.6">
+<!-- Developer handbook. Stone-blueprint, Instrument Sans, DM Mono, sharp geometry. -->
+<header class="masthead">
+  <div class="wrap masthead-inner">
+    <a href="#main" class="skip-link">Skip to content</a>
+    <a class="wordmark" href="../../../../index.html"><span class="mark" aria-hidden="true"></span>Milvus QRH</a>
+    <form class="feature-search" role="search" action="../../a-z/index.html" hidden>
+      <label for="feature-search">Find a feature</label>
+      <input id="feature-search" type="search" placeholder="Name or alias…" autocomplete="off" aria-controls="search-results">
+      <div id="search-results" class="search-results" hidden>
+        <p id="search-status" role="status"></p>
+        <ul role="list"></ul>
+      </div>
+    </form>
+    <nav class="masthead-nav" aria-label="Handbook">
+      <a class="link az-link" href="../../a-z/index.html">A–Z</a>
+      <span class="edition-switch">
+        <span class="edition-label">Released 3.0.6</span>
+        <a class="link" href="../../../../preview/index.html">Preview index</a>
+      </span>
+    </nav>
+  </div>
+</header>
+<main class="wrap" id="main" tabindex="-1">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><ol role="list"><li><a class="link" href="../../../../index.html">Milvus</a></li><li><a class="link" href="../index.html">Data types</a></li><li aria-current="page">INT64</li></ol></nav>
+  <article class="reading feature-article">
+    <header class="leaf-header">
+      <p class="edition-label">Released 3.0.6</p>
+      <div class="leaf-title">
+        <h1 id="page-heading" tabindex="-1"><span class="node-label code-name" style="view-transition-name: feature-int64">INT64</span></h1>
+        <a class="link raw-link" href="../../../../raw/editions/3.0.6/data-types/int64.md">Read Markdown <span aria-hidden="true">↗</span></a>
+      </div>
+      <p class="definition">Stores a signed 64-bit integer and can serve as a primary key.</p>
+    </header>
+    <div class="feature-overview">
+      <section class="feature-visual scenario-visual" aria-labelledby="example">
+    <header class="diagram-heading"><h2 id="example">Example</h2></header>
+    <p>A catalog imports an external identifier.</p>
+<table>
+<thead>
+<tr>
+<th>Source value</th>
+<th>Field choice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Numeric ID 3,000,000,000</td>
+<td>INT64 preserves the whole number</td>
+</tr>
+<tr>
+<td>An ID whose leading zeroes matter</td>
+<td>VARCHAR preserves the original spelling</td>
+</tr>
+</tbody>
+</table>
+
+  </section>
+      <aside class="feature-limits" aria-labelledby="limits"><h2 id="limits">Limits</h2>
+<ul role="list">
+<li><strong>Range.</strong> The signed range is −9,223,372,036,854,775,808 through 9,223,372,036,854,775,807. Preserve the full value through your client and transport.</li>
+<li><strong>Identity.</strong> Use INT64 for signed numeric IDs. Use VARCHAR when keys need to retain formatting such as leading zeroes.</li>
+<li><strong>Time.</strong> An INT64 can hold a numeric timestamp supplied by the application. Choose TIMESTAMPTZ when the field needs Milvus time-zone handling or entity expiry.</li>
+</ul>
+</aside>
+    </div>
+    <div class="feature-details"><h2 id="connections">Connections</h2>
+<ul role="list">
+<li>
+<p><strong>Can serve as →</strong> <a href="../../collections-schema/identity/primary-key/index.html" class="link">Primary key</a></p>
+<p>INT64 is the signed integer type eligible for the primary field. Declare it as the one primary field. AutoID can generate the key when enabled.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L766-L786" class="link">Released primary key type check</a></p>
+</li>
+<li>
+<p><strong>Compare with →</strong> <a href="../double/index.html" class="link">DOUBLE</a></p>
+<p>DOUBLE represents fractions approximately. INT64 preserves exact whole numbers within its signed range. Use INT64 if the input is a count or can be expressed in whole units.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/fieldvalidator/validate_util.go#L1167-L1193" class="link">Released FLOAT and DOUBLE validation</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/fieldvalidator/validate_util.go#L1138-L1165" class="link">Released integer write validation</a></p>
+</li>
+<li>
+<p><strong>Compare with →</strong> <a href="../int32/index.html" class="link">INT32</a></p>
+<p>INT64 has the wider signed range and can serve as a primary key. Use INT64 when the application needs a larger signed range or a numeric key.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/fieldvalidator/validate_util.go#L1138-L1165" class="link">Released integer write validation</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L766-L786" class="link">Released primary key type check</a></p>
+</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<p>Reviewed against Milvus 3.0.6 sources on 2026-11-20.</p>
+<ul role="list">
+<li><a href="https://milvus.io/docs/number.md" class="link">Boolean and number guide</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/field.go#L168-L215" class="link">Released type identifiers</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/fieldvalidator/validate_util.go#L1138-L1165" class="link">Released integer write validation</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L766-L786" class="link">Released primary key type check</a></li>
+</ul>
+</div>
+  </article>
+</main>
+<footer class="wrap footer">
+  <a class="link" href="../../../../catalog.json">Catalog</a>
+  <a class="link" href="https://github.com/milvus-io/milvus/releases/tag/v3.0.6">Milvus 3.0.6 release</a>
+</footer>
+</body>
+</html>

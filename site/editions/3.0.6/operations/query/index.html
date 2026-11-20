@@ -104,6 +104,26 @@
 <p>Query skips expired rows even when they match its filter. The row has a deadline and the read evaluates it after expiry.</p>
 <p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L1156-L1197" class="link">Released Query test</a></p>
 </li>
+<li>
+<p><strong>Can filter on →</strong> <a href="../../data-types/boolean/index.html" class="link">BOOL</a></p>
+<p>A Boolean field can be tested in a scalar Query condition. Use a Boolean comparison against the declared field.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L1663-L1705" class="link">Released Boolean Query test</a></p>
+</li>
+<li>
+<p><strong>Can filter on →</strong> <a href="../../data-types/geometry/index.html" class="link">GEOMETRY</a></p>
+<p>Query can select rows by a spatial predicate on a GEOMETRY field. For a point-in-area test, give ST_WITHIN a valid polygon.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_geometry.py#L1038-L1059" class="link">Released spatial Query with RTREE test</a></p>
+</li>
+<li>
+<p><strong>Can filter on →</strong> <a href="../../data-types/json/index.html" class="link">JSON</a></p>
+<p>Query can test JSON paths, and a missing or inapplicable path can evaluate to unknown. The predicate requires a specific value shape, such as an array for its length.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/expressions/test_milvus_client_json_filtering.py#L216-L247" class="link">Released JSON path filtering test</a></p>
+</li>
+<li>
+<p><strong>Can filter on →</strong> <a href="../../data-types/text/index.html" class="link">TEXT</a></p>
+<p>Query can filter the field with TEXT_MATCH when match support is enabled. Enable enable_analyzer and enable_match for the field.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_text_lob.py#L2295-L2327" class="link">Released TEXT_MATCH setup test</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/parser/planparserv2/parser_visitor.go#L101-L114" class="link">Released TEXT filter guard</a></p>
+</li>
 </ul>
 <h2 id="sources">Sources</h2>
 <p>Reviewed against Milvus 3.0.6 sources on 2026-11-20.</p>

@@ -2,6 +2,17 @@
 
 Reviewed November 20, 2026. The local pilot publishes thirteen released leaves, one master preview, nine branch pages and twenty-two sourced relationships. See the inventory for per-branch coverage, the two pinned revisions and the remaining source work. [Editorial inventory](inventory/README.md) · [Edition pins](inventory/editions.yaml)
 
+## Data types review
+
+The Milvus 3.0.6 branch has 20 type sheets, 18 of them new. Visual groups keep related types together at one level. Each type has a direct browser URL, a canonical Markdown page, an offline search entry and a catalog record. The existing TIMESTAMPTZ and FLOAT_VECTOR addresses are preserved. The full handbook now has 31 released leaves, one master preview and 45 sourced relationships. [Data types](site/editions/3.0.6/data-types/index.html) · [Inventory](inventory/README.md)
+
+- Reviewed the public type enum, tagged validators and tests, and public type guides. Verified 54 pinned links across 29 server and test files. Upstream tests were read as source evidence.
+- Chrome followed seven type links by keyboard and restored the originating link on Back. It also checked both directions of the TEXT → SPARSE_FLOAT_VECTOR link, five file-based search terms, the 31-entry A–Z with scripts disabled, and five views at 1440, 1024, 820, 768, 390 and 320 px. The checked pages fit those viewports.
+- A clean install from the staged checkout reproduced the generated output. The test suite matched all 20 released type leaves to the inventory and rejected 15 invalid inputs, including an incomplete group.
+- Copy lint had zero failures and four warnings. The warnings concern sentence rhythm on the branch and binary vector page, and numeric comparison tables on the FLOAT and DOUBLE pages. The Data types performance check passed at 1440 and 390 px.
+
+The Design Taste finish gate reported `GATE: FAIL 25 (round 1 of 3)`. It flagged the reference headings, the grouped rows and their alignment, and landing-page requirements for full-screen sections, promotional actions and separate visuals. The screened layout keeps all 20 type links in the same navigable tree. No waivers were applied.
+
 ## Section 7 acceptance
 
 | Check | Observed result |

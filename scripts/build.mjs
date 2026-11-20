@@ -209,10 +209,19 @@ for (const topic of topics.values()) {
   const children = [...topics.values()].filter(child => child.edition === topic.edition && child.parent === topic.id);
   const ordering = topic === root ? branchOrder : topic.id === 'operations' ? operationsOrder : null;
   if (ordering) children.sort((a, b) => ordering.indexOf(a.id) - ordering.indexOf(b.id));
+  const groups = topic.groups?.map(({ title, topics: ids }) => ({
+    title, children: ids.map(id => children.find(child => child.id === id)),
+  }));
+  if (groups) {
+    const members = groups.flatMap(group => group.children);
+    demand(members.every(Boolean) && members.length === children.length && new Set(members).size === children.length,
+      `Groups must list each child exactly once: ${topic.id}`);
+  }
   if (topic.kind === 'branch') {
     demand(children.length, `Empty branch: ${topic.id}`);
-    const links = children.map(child => `- [${child.title}](${relative(topic.file, child.file)}) — ${child.summary}`);
-    body = block(body, 'children', links.join('\n'));
+    const links = members => members.map(child => `- [${child.title}](${relative(topic.file, child.file)}) — ${child.summary}`).join('\n');
+    const contents = groups ? groups.map(group => `## ${group.title}\n\n${links(group.children)}`).join('\n\n') : links(children);
+    body = block(body, 'children', contents);
   } else {
     const relationships = [
       ...topic.relationships.map(edge => relationMarkdown(topic, edges.get(edge.id), 'forward')),
@@ -239,7 +248,7 @@ for (const topic of topics.values()) {
   }
   const leaf = topic.kind === 'leaf' ? renderLeaf(topic, tokens) : null;
   const pageBody = topic.kind === 'branch'
-    ? treePage(topic, children, topic.lineage, edition === released ? question : null)
+    ? treePage(topic, children, groups, topic.lineage, edition === released ? question : null)
     : leafPage(topic, topic.lineage, edition, leaf);
   outputs.set(topic.html, documentPage({
     page: topic.html, title: topic.parent || edition === preview ? topic.title : 'Quick Reference Handbook',

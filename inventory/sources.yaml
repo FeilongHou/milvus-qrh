@@ -357,3 +357,308 @@ preview-design:
   lines: L154-L171
   symbol: "Read-dependent DML rationale"
   edition: preview
+
+numeric-guide:
+  label: Boolean and number guide
+  type: guide
+  url: https://milvus.io/docs/number.md
+varchar-guide:
+  label: VARCHAR guide
+  type: guide
+  url: https://milvus.io/docs/string.md
+text-guide:
+  label: TEXT guide
+  type: guide
+  url: https://milvus.io/docs/text.md
+array-guide:
+  label: ARRAY guide
+  type: guide
+  url: https://milvus.io/docs/array_data_type.md
+struct-array-guide:
+  label: StructArray overview
+  type: guide
+  url: https://milvus.io/docs/array-of-structs.md
+struct-array-limits-guide:
+  label: StructArray limits
+  type: guide
+  url: https://milvus.io/docs/structarray-limits.md
+json-guide:
+  label: JSON guide
+  type: guide
+  url: https://milvus.io/docs/json-field-overview.md
+geometry-guide:
+  label: GEOMETRY guide
+  type: guide
+  url: https://milvus.io/docs/geometry-field.md
+sparse-guide:
+  label: Sparse-vector guide
+  type: guide
+  url: https://milvus.io/docs/sparse_vector.md
+binary-guide:
+  label: Binary-vector guide
+  type: guide
+  url: https://milvus.io/docs/binary-vector.md
+types-enum:
+  label: Released type identifiers
+  type: server
+  path: client/entity/field.go
+  lines: L168-L215
+  symbol: FieldType
+type-array-elements:
+  label: Released ARRAY element types
+  type: server
+  path: pkg/util/typeutil/field_schema.go
+  lines: L108-L130
+  symbol: ValidateArrayElementType
+type-array-capacity:
+  label: Released capacity validation
+  type: server
+  path: internal/proxy/ddl/util_ddl.go
+  lines: L319-L342
+  symbol: getMaxCapacityPerRow
+type-array-config:
+  label: Released capacity default
+  type: server
+  path: configs/milvus.yaml
+  lines: L447-L452
+  symbol: proxy.maxArrayCapacity
+type-array-nesting:
+  label: Released nesting and element-null rules
+  type: server
+  path: internal/proxy/ddl/util_ddl.go
+  lines: L462-L499
+  symbol: validateFieldType and validateElementNullable
+type-array-filter:
+  label: Released ARRAY filter test
+  type: test
+  path: tests/python_client/milvus_client/test_milvus_client_search_array.py
+  lines: L93-L113
+  symbol: test_search_array_contains
+type-array-write:
+  label: Released ARRAY write length check
+  type: server
+  path: internal/proxy/fieldvalidator/validate_util.go
+  lines: L1818-L1849
+  symbol: verifyCapacityPerRow
+type-struct-schema:
+  label: Released StructArray schema validation
+  type: server
+  path: internal/proxy/ddl/util_ddl.go
+  lines: L628-L673
+  symbol: ValidateFieldsInStruct
+type-struct-shape:
+  label: Released StructArray capacity and parent null rules
+  type: server
+  path: internal/proxy/ddl/util_ddl.go
+  lines: L685-L763
+  symbol: validateStructArrayFieldMaxCapacity and validateStructArrayField
+type-struct-storage:
+  label: Released StructArray storage guard
+  type: server
+  path: internal/proxy/ddl/util_ddl.go
+  lines: L443-L459
+  symbol: validateNativeListArrayGrowingSourceFlush
+type-struct-element-search:
+  label: Released StructArray element Search test
+  type: test
+  path: tests/python_client/milvus_client/test_milvus_client_struct_array_nullable.py
+  lines: L4140-L4176
+  symbol: test_create_struct_array_field_with_vector_element_search_flat
+type-struct-omission:
+  label: Released StructArray subfield filling
+  type: server
+  path: internal/proxy/dml/struct_subfield_fill.go
+  lines: L45-L117
+  symbol: validateStructSubFieldNames and fillOmittedStructSubFields
+type-struct-external:
+  label: Released external collection restrictions
+  type: server
+  path: pkg/util/typeutil/schema.go
+  lines: L3254-L3271
+  symbol: validateExternalFieldType
+type-integer-width:
+  label: Released integer write validation
+  type: server
+  path: internal/proxy/fieldvalidator/validate_util.go
+  lines: L1138-L1165
+  symbol: checkIntegerFieldData and checkLongFieldData
+type-write-checks:
+  label: Released Insert validation options
+  type: server
+  path: internal/proxy/dml/task_insert.go
+  lines: L337-L345
+  symbol: InsertTask.PreExecute
+type-float-width:
+  label: Released FLOAT and DOUBLE validation
+  type: server
+  path: internal/proxy/fieldvalidator/validate_util.go
+  lines: L1167-L1193
+  symbol: checkFloatFieldData and checkDoubleFieldData
+type-float-finite:
+  label: Released finite-number validation
+  type: server
+  path: pkg/util/typeutil/float_util.go
+  lines: L51-L80
+  symbol: VerifyFloat
+type-boolean-query:
+  label: Released Boolean Query test
+  type: test
+  path: tests/python_client/milvus_client/test_milvus_client_query.py
+  lines: L1663-L1705
+  symbol: test_milvus_client_query_expr_by_bool_field
+type-primary-types:
+  label: Released primary key type check
+  type: server
+  path: internal/proxy/ddl/util_ddl.go
+  lines: L766-L786
+  symbol: validatePrimaryKey
+type-varchar-schema:
+  label: Released max_length schema validation
+  type: server
+  path: internal/proxy/ddl/util_ddl.go
+  lines: L287-L316
+  symbol: validateMaxLengthPerRow
+type-varchar-config:
+  label: Released VARCHAR ceiling setting
+  type: server
+  path: pkg/util/paramtable/component_param.go
+  lines: L3081-L3087
+  symbol: proxy.maxVarCharLength
+type-varchar-write:
+  label: Released VARCHAR length check
+  type: server
+  path: internal/proxy/fieldvalidator/validate_util.go
+  lines: L1020-L1056
+  symbol: checkVarCharFieldData and checkTextFieldData
+type-text-storage:
+  label: Released TEXT storage requirement
+  type: server
+  path: internal/proxy/ddl/task.go
+  lines: L100-L105
+  symbol: validateTextStorageV3Enabled
+type-text-filter:
+  label: Released TEXT filter guard
+  type: server
+  path: internal/parser/planparserv2/parser_visitor.go
+  lines: L101-L114
+  symbol: field lookup with allowText
+type-text-match:
+  label: Released TEXT_MATCH setup test
+  type: test
+  path: tests/python_client/milvus_client/test_milvus_client_text_lob.py
+  lines: L2295-L2327
+  symbol: test_text_lob_text_match_requires_enable_match
+type-text-bm25:
+  label: Released TEXT to BM25 test
+  type: test
+  path: tests/python_client/milvus_client/test_milvus_client_text_lob.py
+  lines: L1033-L1085
+  symbol: test_text_lob_bm25_search_and_filter
+type-text-backfill:
+  label: Released TEXT function backfill restriction
+  type: server
+  path: internal/proxy/ddl/task.go
+  lines: L142-L162
+  symbol: validateAddFunctionInputNotText
+type-text-index:
+  label: Released TEXT scalar index rejection
+  type: server
+  path: internal/proxy/ddl/task_index.go
+  lines: L174-L180
+  symbol: CreateIndexTask field validation
+type-text-large:
+  label: Released 10 MiB TEXT round-trip test
+  type: test
+  path: tests/python_client/milvus_client/test_milvus_client_text_lob.py
+  lines: L1680-L1705
+  symbol: test_text_lob_ten_mib_payload_flush_reload
+type-json-write:
+  label: Released JSON document validation
+  type: server
+  path: internal/proxy/fieldvalidator/validate_util.go
+  lines: L1092-L1135
+  symbol: checkJSONFieldData
+type-json-config:
+  label: Released JSON size limit setting
+  type: server
+  path: pkg/util/paramtable/component_param.go
+  lines: L1228-L1233
+  symbol: common.JSONMaxLength
+type-json-path:
+  label: Released JSON path filtering test
+  type: test
+  path: tests/python_client/milvus_client/expressions/test_milvus_client_json_filtering.py
+  lines: L216-L247
+  symbol: test_json_array_missing_path_unknown_query and test_varchar_missing_path_unknown_query
+type-geometry-write:
+  label: Released WKT validation and storage conversion
+  type: server
+  path: internal/proxy/fieldvalidator/validate_util.go
+  lines: L1058-L1089
+  symbol: checkGeometryFieldData
+type-geometry-query:
+  label: Released spatial Query with RTREE test
+  type: test
+  path: tests/python_client/milvus_client/test_milvus_client_geometry.py
+  lines: L1038-L1059
+  symbol: RTREE spatial Query test
+type-half-representation:
+  label: Released float16 and bfloat16 representations
+  type: server
+  path: client/entity/vectors.go
+  lines: L49-L99
+  symbol: Float16Vector and BFloat16Vector
+type-binary-representation:
+  label: Released bit-count representation
+  type: server
+  path: client/entity/vectors.go
+  lines: L101-L117
+  symbol: BinaryVector.Dim
+type-binary-metrics:
+  label: Released binary flat index metric test
+  type: test
+  path: internal/util/indexparamcheck/bin_flat_checker_test.go
+  lines: L23-L76
+  symbol: Test_binFlatChecker_CheckTrain
+type-int8-vector:
+  label: Released signed-byte vector representation
+  type: server
+  path: client/entity/vectors.go
+  lines: L135-L151
+  symbol: Int8Vector
+type-int8-index:
+  label: Released INT8_VECTOR index checks
+  type: test
+  path: tests/python_client/milvus_client/test_milvus_client_index.py
+  lines: L200-L246
+  symbol: test_milvus_client_int8_vector_create_not_supported_cpu_index
+type-sparse-values:
+  label: Released sparse coordinate validation
+  type: server
+  path: pkg/util/typeutil/schema.go
+  lines: L3883-L3908
+  symbol: ValidateSparseFloatRows
+type-sparse-metric:
+  label: Released sparse metric validation test
+  type: test
+  path: tests/python_client/milvus_client/test_milvus_client_sparse_inverted_index.py
+  lines: L1042-L1057
+  symbol: test_sparse_index_rejects_unsupported_metric
+type-sparse-overlap:
+  label: Released SINDI empty and disjoint query tests
+  type: test
+  path: tests/python_client/milvus_client/test_milvus_client_sparse_inverted_index.py
+  lines: L312-L332
+  symbol: test_ip_sindi_search_empty_query and test_ip_sindi_search_no_overlap_query
+type-storage-config:
+  label: Released storage defaults
+  type: server
+  path: configs/milvus.yaml
+  lines: L1228-L1238
+  symbol: common.storage
+type-bfloat-search:
+  label: Released BFLOAT16_VECTOR Search test
+  type: test
+  path: tests/python_client/milvus_client/test_milvus_client_search_v2.py
+  lines: L203-L234
+  symbol: test_search_bfloat16_vectors

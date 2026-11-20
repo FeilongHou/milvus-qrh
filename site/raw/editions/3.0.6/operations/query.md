@@ -64,6 +64,30 @@ A dashboard needs all active products in a chosen category.
   Query skips expired rows even when they match its filter. The row has a deadline and the read evaluates it after expiry.
 
   [Released Query test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L1156-L1197)
+
+- **Can filter on →** [BOOL](../data-types/boolean.md)
+
+  A Boolean field can be tested in a scalar Query condition. Use a Boolean comparison against the declared field.
+
+  [Released Boolean Query test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L1663-L1705)
+
+- **Can filter on →** [GEOMETRY](../data-types/geometry.md)
+
+  Query can select rows by a spatial predicate on a GEOMETRY field. For a point-in-area test, give ST_WITHIN a valid polygon.
+
+  [Released spatial Query with RTREE test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_geometry.py#L1038-L1059)
+
+- **Can filter on →** [JSON](../data-types/json.md)
+
+  Query can test JSON paths, and a missing or inapplicable path can evaluate to unknown. The predicate requires a specific value shape, such as an array for its length.
+
+  [Released JSON path filtering test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/expressions/test_milvus_client_json_filtering.py#L216-L247)
+
+- **Can filter on →** [TEXT](../data-types/text.md)
+
+  Query can filter the field with TEXT_MATCH when match support is enabled. Enable enable_analyzer and enable_match for the field.
+
+  [Released TEXT_MATCH setup test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_text_lob.py#L2295-L2327) · [Released TEXT filter guard](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/parser/planparserv2/parser_visitor.go#L101-L114)
 <!-- qrh:connections:end -->
 
 <!-- qrh:sources:start -->

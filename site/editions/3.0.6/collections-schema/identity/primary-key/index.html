@@ -86,6 +86,16 @@
     <div class="feature-details"><h2 id="connections">Connections</h2>
 <ul role="list">
 <li>
+<p><strong>Accepts type →</strong> <a href="../../../data-types/int64/index.html" class="link">INT64</a></p>
+<p>INT64 is the signed integer type eligible for the primary field. Declare it as the one primary field. AutoID can generate the key when enabled.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L766-L786" class="link">Released primary key type check</a></p>
+</li>
+<li>
+<p><strong>Accepts type →</strong> <a href="../../../data-types/varchar/index.html" class="link">VARCHAR</a></p>
+<p>VARCHAR is one of the two types eligible for the primary field. Declare it as the one primary field and set max_length.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L766-L786" class="link">Released primary key type check</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L287-L316" class="link">Released max_length schema validation</a></p>
+</li>
+<li>
 <p><strong>Identifies rows for →</strong> <a href="../../../operations/delete/index.html" class="link">Delete</a></p>
 <p>Delete marks the matching keys for removal. A primary-key equality or membership filter can use the direct path.</p>
 <p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_delete.go#L702-L757" class="link">Released primary-key Delete paths</a></p>

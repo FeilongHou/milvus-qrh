@@ -19,3 +19,18 @@ can_target:
 changes_loading_for:
   forward: Changes loading for
   inverse: Loading changes in
+compare_with:
+  forward: Compare with
+  inverse: Compare with
+eligible_key_type:
+  forward: Can serve as
+  inverse: Accepts type
+filterable_by:
+  forward: Can filter with
+  inverse: Can filter on
+produces:
+  forward: Can produce
+  inverse: Can be generated from
+uses_for_elements:
+  forward: Can use for elements
+  inverse: Can supply elements to
