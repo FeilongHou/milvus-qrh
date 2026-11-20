@@ -33,8 +33,11 @@
       </div>
     </form>
     <nav class="masthead-nav" aria-label="Handbook">
-      <a class="link" href="../../../a-z/index.html">A–Z</a>
-      <span class="edition-label">Released 3.0.6</span>
+      <a class="link az-link" href="../../../a-z/index.html">A–Z</a>
+      <span class="edition-switch">
+        <span class="edition-label">Released 3.0.6</span>
+        <a class="link" href="../../../../../preview/index.html">Preview index</a>
+      </span>
     </nav>
   </div>
 </header>
@@ -104,22 +107,22 @@
 <p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L342-L358" class="link">Released field validation</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/common/common.go#L379-L390" class="link">Released property names</a></p>
 </li>
 <li>
-<p><strong>Changes results of →</strong> <a href="https://milvus.io/docs/single-vector-search.md" class="link">Search · upstream</a></p>
+<p><strong>Changes results of →</strong> <a href="../../../operations/search/index.html" class="link">Search</a></p>
 <p>Vector Search excludes expired rows with or without a user-supplied filter. The row has a deadline and the read evaluates it after expiry.</p>
 <p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L1200-L1301" class="link">Released Search tests</a></p>
 </li>
 <li>
-<p><strong>Changes results of →</strong> <a href="https://milvus.io/docs/get-and-scalar-query.md" class="link">Query · upstream</a></p>
+<p><strong>Changes results of →</strong> <a href="../../../operations/query/index.html" class="link">Query</a></p>
 <p>Query skips expired rows even when they match its filter. The row has a deadline and the read evaluates it after expiry.</p>
 <p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L1156-L1197" class="link">Released Query test</a></p>
 </li>
 <li>
-<p><strong>Mutually exclusive with →</strong> <a href="https://milvus.io/docs/set-collection-ttl.md" class="link">Collection-level TTL · upstream</a></p>
+<p><strong>Mutually exclusive with →</strong> <a href="../collection-ttl/index.html" class="link">Collection-level TTL</a></p>
 <p>Collection-level TTL applies a common duration from each row’s insertion time. Milvus rejects <code>ttl_field</code> and <code>collection.ttl.seconds</code> together on the same collection.</p>
 <p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L360-L374" class="link">Released creation check</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L1765-L1790" class="link">Released alteration test</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datanode/compactor/compactor_common.go#L568-L581" class="link">Released duration check</a></p>
 </li>
 <li>
-<p><strong>Reclaimed by →</strong> <a href="https://milvus.io/api-reference/pymilvus/v3.0.x/MilvusClient/Management/compact.md" class="link">Compaction · upstream</a></p>
+<p><strong>Reclaimed by →</strong> <a href="../../compaction/index.html" class="link">Compaction</a></p>
 <p>Compaction omits expired rows from the rewritten segments. The rewrite must process the affected segments.</p>
 <p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datanode/compactor/mix_compactor.go#L337-L390" class="link">Released segment rewrite</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L1341-L1386" class="link">Released compaction test</a></p>
 </li>

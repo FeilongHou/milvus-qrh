@@ -16,5 +16,6 @@ Field types and their limits.
 <!-- qrh:intro:end -->
 
 <!-- qrh:children:start -->
+- [FLOAT_VECTOR](float-vector.md) — Stores a fixed-length dense vector of 32-bit floating-point values.
 - [TIMESTAMPTZ](timestamptz.md) — An absolute timestamp stored as UTC at microsecond precision.
 <!-- qrh:children:end -->

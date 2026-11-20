@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="sharp">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="theme-color" content="#dfdedb">
+  <meta name="description" content="Loads an unloaded collection when a supported write needs to read existing rows.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Auto-load for read-dependent writes">
+  <meta property="og:description" content="Loads an unloaded collection when a supported write needs to read existing rows.">
+  <title>Auto-load for read-dependent writes · Milvus QRH</title>
+  <link rel="icon" type="image/png" href="../../../assets/favicon.png">
+  <link rel="stylesheet" href="../../../assets/qrh.css">
+  <script src="../../../assets/search-data.js" defer></script>
+  <script src="../../../assets/qrh.js" defer></script>
+  <link rel="stylesheet" href="../../../assets/feature-visuals.css">
+</head>
+<body data-edition="preview">
+<!-- Developer handbook. Stone-blueprint, Instrument Sans, DM Mono, sharp geometry. -->
+<header class="masthead">
+  <div class="wrap masthead-inner">
+    <a href="#main" class="skip-link">Skip to content</a>
+    <a class="wordmark" href="../../index.html"><span class="mark" aria-hidden="true"></span>Milvus QRH</a>
+    <form class="feature-search" role="search" action="../../a-z/index.html" hidden>
+      <label for="feature-search">Find a feature</label>
+      <input id="feature-search" type="search" placeholder="Name or alias…" autocomplete="off" aria-controls="search-results">
+      <div id="search-results" class="search-results" hidden>
+        <p id="search-status" role="status"></p>
+        <ul role="list"></ul>
+      </div>
+    </form>
+    <nav class="masthead-nav" aria-label="Handbook">
+      <a class="link az-link" href="../../a-z/index.html">A–Z</a>
+      <span class="edition-switch">
+        <span class="edition-label">Preview · master</span>
+        <a class="link" href="../../../index.html">Released index</a>
+      </span>
+    </nav>
+  </div>
+</header>
+<main class="wrap" id="main" tabindex="-1">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><ol role="list"><li><a class="link" href="../../index.html">Preview · master</a></li><li><a class="link" href="../index.html">Operations</a></li><li aria-current="page">Auto-load for read-dependent writes</li></ol></nav>
+  <article class="reading feature-article">
+    <header class="leaf-header">
+      <p class="edition-label">Preview · master</p>
+      <div class="leaf-title">
+        <h1 id="page-heading" tabindex="-1"><span class="node-label" style="view-transition-name: feature-write-auto-load">Auto-load for read-dependent writes</span></h1>
+        <a class="link raw-link" href="../../../raw/preview/operations/write-auto-load.md">Read Markdown <span aria-hidden="true">↗</span></a>
+      </div>
+      <p class="definition">Loads an unloaded collection when a supported write needs to read existing rows.</p>
+    </header>
+    <div class="feature-overview">
+      <section class="feature-visual scenario-visual" aria-labelledby="example">
+    <header class="diagram-heading"><h2 id="example">Example</h2></header>
+    <p>A client sends writes to an unloaded collection with auto-load enabled in the preview.</p>
+<table>
+<thead>
+<tr>
+<th>Write</th>
+<th>Preview behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Partial Upsert, full AutoID Upsert or a Delete that needs to resolve a filter</td>
+<td>Load, read, then write</td>
+</tr>
+<tr>
+<td>Direct primary-key Delete or ordinary full Upsert with AutoID off</td>
+<td>Write without loading</td>
+</tr>
+</tbody>
+</table>
+
+  </section>
+      <aside class="feature-limits" aria-labelledby="limits"><h2 id="limits">Limits</h2>
+<ul role="list">
+<li><strong>Preview change.</strong> PR 55392 extends automatic loading and read retry to these write modes. The released 3.0.6 read paths require an explicitly loaded target.</li>
+<li><strong>Opt-in.</strong> <code>proxy.enableAutoLoad</code> defaults to false at the reviewed master revision. With it disabled, a read-dependent write to an unloaded collection still fails.</li>
+<li><strong>Retry boundary.</strong> An intervening release can restart the read. The write stays outside that retry.</li>
+<li><strong>Evidence.</strong> The upstream public-handler tests inject coordinator, query and write backends. The handbook review inspected those tests and the merged implementation.</li>
+</ul>
+</aside>
+    </div>
+    <div class="feature-details"><h2 id="connections">Connections</h2>
+<ul role="list">
+<li>
+<p><strong>Changes loading for →</strong> <a href="../../../editions/3.0.6/data-lifecycle/load-collection/index.html" class="link">Load collection · Released 3.0.6</a></p>
+<p>Read-dependent writes can bring an unloaded collection to readiness. Set proxy.enableAutoLoad on the reviewed master revision.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/20746425a1e56f7b12709dc64a4b871cb8be338d/configs/milvus.yaml#L483-L487" class="link">Master auto-load setting</a> · <a href="https://github.com/milvus-io/milvus/blob/20746425a1e56f7b12709dc64a4b871cb8be338d/internal/proxy/dml_auto_load_test.go#L153-L238" class="link">Master public-handler auto-load tests</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L3248-L3298" class="link">Released load and index requirements</a></p>
+</li>
+<li>
+<p><strong>Changes loading for →</strong> <a href="../../../editions/3.0.6/operations/upsert/index.html" class="link">Upsert · Released 3.0.6</a></p>
+<p>Partial and full AutoID Upsert can automatically load during their read stage. Enable proxy.enableAutoLoad. Ordinary full Upsert with AutoID off still has no read stage.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/20746425a1e56f7b12709dc64a4b871cb8be338d/internal/proxy/dml/task_upsert.go#L250-L283" class="link">Master Upsert read retry</a> · <a href="https://github.com/milvus-io/milvus/blob/20746425a1e56f7b12709dc64a4b871cb8be338d/internal/proxy/dml_auto_load_test.go#L153-L238" class="link">Master public-handler auto-load tests</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert.go#L317-L373" class="link">Released Upsert mode routing</a></p>
+</li>
+<li>
+<p><strong>Changes loading for →</strong> <a href="../../../editions/3.0.6/operations/delete/index.html" class="link">Delete · Released 3.0.6</a></p>
+<p>A Delete whose expression needs a read can automatically load before the write. Enable proxy.enableAutoLoad. Direct primary-key Delete remains load-free.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/20746425a1e56f7b12709dc64a4b871cb8be338d/internal/proxy/dml/task_delete.go#L813-L854" class="link">Master Delete read retry</a> · <a href="https://github.com/milvus-io/milvus/blob/20746425a1e56f7b12709dc64a4b871cb8be338d/internal/proxy/dml_auto_load_test.go#L153-L238" class="link">Master public-handler auto-load tests</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_delete.go#L702-L757" class="link">Released primary-key Delete paths</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_delete.go#L643-L699" class="link">Released expression Delete read path</a></p>
+</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<p>Reviewed against master revision <a href="https://github.com/milvus-io/milvus/commit/20746425a1e56f7b12709dc64a4b871cb8be338d" class="link">20746425a1e56f7b12709dc64a4b871cb8be338d</a> on 2026-11-20.</p>
+<ul role="list">
+<li><a href="https://github.com/milvus-io/milvus/pull/55392" class="link">PR 55392 and validation scope</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/20746425a1e56f7b12709dc64a4b871cb8be338d/configs/milvus.yaml#L483-L487" class="link">Master auto-load setting</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/20746425a1e56f7b12709dc64a4b871cb8be338d/internal/proxy/dml/task_delete.go#L813-L854" class="link">Master Delete read retry</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/20746425a1e56f7b12709dc64a4b871cb8be338d/internal/proxy/dml/task_upsert.go#L250-L283" class="link">Master Upsert read retry</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/20746425a1e56f7b12709dc64a4b871cb8be338d/internal/proxy/dml_auto_load_test.go#L153-L238" class="link">Master public-handler auto-load tests</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/20746425a1e56f7b12709dc64a4b871cb8be338d/docs/design-docs/design_docs/qviews/query/query_client.md#L154-L171" class="link">Master query-client design</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert.go#L317-L373" class="link">Released Upsert mode routing</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_delete.go#L643-L699" class="link">Released expression Delete read path</a></li>
+</ul>
+</div>
+  </article>
+</main>
+<footer class="wrap footer">
+  <a class="link" href="../../../catalog.json">Catalog</a>
+  <a class="link" href="https://github.com/milvus-io/milvus/commit/20746425a1e56f7b12709dc64a4b871cb8be338d">Merged master revision</a>
+</footer>
+</body>
+</html>

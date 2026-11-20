@@ -7,7 +7,21 @@
       "serverRevision": "63100f8f5b4b675a12fe78fc9673b005ee318731",
       "docsRevision": "5ebef9550ec61c95e347e6bd958199f2c61e3de5",
       "upstream": "https://github.com/milvus-io/milvus/releases/tag/v3.0.6",
-      "docsMenu": "https://github.com/milvus-io/milvus-docs/blob/5ebef9550ec61c95e347e6bd958199f2c61e3de5/site/en/menuStructure/en.json"
+      "docsMenu": "https://github.com/milvus-io/milvus-docs/blob/5ebef9550ec61c95e347e6bd958199f2c61e3de5/site/en/menuStructure/en.json",
+      "html": "index.html",
+      "markdown": "raw/editions/3.0.6/README.md",
+      "index": "editions/3.0.6/a-z/index.html"
+    },
+    {
+      "id": "preview",
+      "label": "Preview · master",
+      "serverRevision": "20746425a1e56f7b12709dc64a4b871cb8be338d",
+      "upstream": "https://github.com/milvus-io/milvus/commit/20746425a1e56f7b12709dc64a4b871cb8be338d",
+      "pullRequest": "https://github.com/milvus-io/milvus/pull/55392",
+      "mergedOn": "2026-11-19",
+      "html": "preview/index.html",
+      "markdown": "raw/preview/README.md",
+      "index": "preview/a-z/index.html"
     }
   ],
   "topics": [
@@ -26,6 +40,107 @@
       "markdown": "raw/editions/3.0.6/README.md"
     },
     {
+      "id": "collections-schema",
+      "parent": "milvus",
+      "kind": "branch",
+      "title": "Collections & schema",
+      "definition": "Model collections and identify their rows.",
+      "edition": "3.0.6",
+      "aliases": [],
+      "trail": [
+        "Milvus",
+        "Collections & schema"
+      ],
+      "html": "editions/3.0.6/collections-schema/index.html",
+      "markdown": "raw/editions/3.0.6/collections-schema/README.md"
+    },
+    {
+      "id": "identity",
+      "parent": "collections-schema",
+      "kind": "branch",
+      "title": "Identity",
+      "definition": "Choose how writes and lookups identify each row.",
+      "edition": "3.0.6",
+      "aliases": [],
+      "trail": [
+        "Milvus",
+        "Collections & schema",
+        "Identity"
+      ],
+      "html": "editions/3.0.6/collections-schema/identity/index.html",
+      "markdown": "raw/editions/3.0.6/collections-schema/identity/README.md"
+    },
+    {
+      "id": "primary-key",
+      "parent": "identity",
+      "kind": "leaf",
+      "title": "Primary key",
+      "definition": "Identifies rows for lookup, deletion and upsert.",
+      "edition": "3.0.6",
+      "aliases": [
+        "pk",
+        "primary field",
+        "id",
+        "AutoID"
+      ],
+      "trail": [
+        "Milvus",
+        "Collections & schema",
+        "Identity",
+        "Primary key"
+      ],
+      "html": "editions/3.0.6/collections-schema/identity/primary-key/index.html",
+      "markdown": "raw/editions/3.0.6/collections-schema/identity/primary-key.md",
+      "applicability": "A managed collection has one primary field. External collections have separate rules.",
+      "verification": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "sources": [
+        {
+          "id": "pk-guide",
+          "label": "Primary field and AutoID guide",
+          "type": "guide",
+          "url": "https://milvus.io/docs/primary-field.md"
+        },
+        {
+          "id": "pk-validation",
+          "label": "Released primary-field validation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L766-L798",
+          "symbol": "validatePrimaryKey",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "insert-auto-id",
+          "label": "Released Insert AutoID test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_insert.py#L2014-L2051",
+          "symbol": "test_insert_auto_id_true_with_provided_pk",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "duplicate-pk",
+          "label": "Released duplicate-key and deletion test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L6007-L6055",
+          "symbol": "test_milvus_client_count_duplicate_ids",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "outgoing": [],
+      "incoming": [
+        "delete-uses-primary-key",
+        "get-uses-primary-key",
+        "insert-uses-primary-key",
+        "upsert-uses-primary-key"
+      ]
+    },
+    {
       "id": "data-lifecycle",
       "parent": "milvus",
       "kind": "branch",
@@ -39,6 +154,164 @@
       ],
       "html": "editions/3.0.6/data-lifecycle/index.html",
       "markdown": "raw/editions/3.0.6/data-lifecycle/README.md"
+    },
+    {
+      "id": "compaction",
+      "parent": "data-lifecycle",
+      "kind": "leaf",
+      "title": "Compaction",
+      "definition": "Rewrites selected segments to improve storage layout and remove eligible obsolete rows.",
+      "edition": "3.0.6",
+      "aliases": [
+        "compact",
+        "merge segments",
+        "storage cleanup",
+        "reclaim deleted rows"
+      ],
+      "trail": [
+        "Milvus",
+        "Data lifecycle",
+        "Compaction"
+      ],
+      "html": "editions/3.0.6/data-lifecycle/compaction/index.html",
+      "markdown": "raw/editions/3.0.6/data-lifecycle/compaction.md",
+      "applicability": "Managed segments eligible for automatic or requested compaction.",
+      "verification": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "sources": [
+        {
+          "id": "compaction-guide",
+          "label": "Compaction reference",
+          "type": "guide",
+          "url": "https://milvus.io/api-reference/pymilvus/v3.0.x/MilvusClient/Management/compact.md"
+        },
+        {
+          "id": "compaction-mix",
+          "label": "Released MixCompaction replacement test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_compact.py#L240-L298",
+          "symbol": "test_milvus_client_compact_mix_preserves_topology_and_data",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "compaction-filter",
+          "label": "Released compaction row filter",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/compaction/entity_filter.go#L50-L67",
+          "symbol": "EntityFilterImpl.Filtered",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "ttl-compaction-rewrite",
+          "label": "Released segment rewrite",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datanode/compactor/mix_compactor.go#L337-L390",
+          "symbol": "mixCompactionTask.writeSegment",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "ttl-compaction",
+          "label": "Released compaction test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L1341-L1386",
+          "symbol": "test_entity_ttl_compaction_reclaims_space",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "outgoing": [],
+      "incoming": [
+        "collection-ttl-reclaimed-by-compaction",
+        "entity-ttl-reclaimed-by-compaction",
+        "delete-reclaimed-by-compaction"
+      ]
+    },
+    {
+      "id": "load-collection",
+      "parent": "data-lifecycle",
+      "kind": "leaf",
+      "title": "Load collection",
+      "definition": "Makes collection indexes and fields available for reads.",
+      "edition": "3.0.6",
+      "aliases": [
+        "load",
+        "loaded collection",
+        "load fields",
+        "collection not loaded",
+        "release collection"
+      ],
+      "trail": [
+        "Milvus",
+        "Data lifecycle",
+        "Load collection"
+      ],
+      "html": "editions/3.0.6/data-lifecycle/load-collection/index.html",
+      "markdown": "raw/editions/3.0.6/data-lifecycle/load-collection.md",
+      "applicability": "Collections prepared for Search, Query, Get or a write that reads existing rows.",
+      "verification": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "sources": [
+        {
+          "id": "load-guide",
+          "label": "Load and release guide",
+          "type": "guide",
+          "url": "https://milvus.io/docs/load-and-release.md"
+        },
+        {
+          "id": "load-indexes",
+          "label": "Released load and index requirements",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L3248-L3298",
+          "symbol": "LoadCollectionTask.Execute",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "load-fields",
+          "label": "Released selective-loading validation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/metacache/meta_cache.go#L295-L329",
+          "symbol": "SchemaInfo.validateLoadFields",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "query-unloaded",
+          "label": "Released unloaded Query test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L4416-L4444",
+          "symbol": "test_milvus_client_query_without_loading",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "search-unloaded",
+          "label": "Released Search loading test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_search_load.py#L79-L122",
+          "symbol": "TestSearchLoadIndependent._do_search",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "outgoing": [],
+      "incoming": [
+        "delete-filter-requires-load",
+        "get-requires-load",
+        "query-requires-load",
+        "search-requires-load",
+        "upsert-requires-load",
+        "preview-auto-load-changes-load"
+      ]
     },
     {
       "id": "retention",
@@ -55,6 +328,86 @@
       ],
       "html": "editions/3.0.6/data-lifecycle/retention/index.html",
       "markdown": "raw/editions/3.0.6/data-lifecycle/retention/README.md"
+    },
+    {
+      "id": "collection-ttl",
+      "parent": "retention",
+      "kind": "leaf",
+      "title": "Collection-level TTL",
+      "definition": "Applies a shared retention interval to the rows in one collection.",
+      "edition": "3.0.6",
+      "aliases": [
+        "collection ttl",
+        "retention duration",
+        "ttl seconds",
+        "collection-wide TTL"
+      ],
+      "trail": [
+        "Milvus",
+        "Data lifecycle",
+        "Retention",
+        "Collection-level TTL"
+      ],
+      "html": "editions/3.0.6/data-lifecycle/retention/collection-ttl/index.html",
+      "markdown": "raw/editions/3.0.6/data-lifecycle/retention/collection-ttl.md",
+      "applicability": "Managed collections using a positive collection.ttl.seconds value.",
+      "verification": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "sources": [
+        {
+          "id": "ttl-guide",
+          "label": "TTL guide",
+          "type": "guide",
+          "url": "https://milvus.io/docs/set-collection-ttl.md"
+        },
+        {
+          "id": "collection-ttl-limits",
+          "label": "Released collection TTL property validation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L326-L340",
+          "symbol": "validateCollectionTTL",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "collection-ttl-reads",
+          "label": "Released collection TTL visibility test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L86-L135",
+          "symbol": "test_milvus_client_ttl_default",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "compaction-age",
+          "label": "Released compaction age calculation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/compaction/entity_filter.go#L104-L121",
+          "symbol": "EntityFilterImpl.isEntityExpired",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "ttl-exclusive-create",
+          "label": "Released creation check",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L360-L374",
+          "symbol": "CreateCollectionTask.validateTTL",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "outgoing": [
+        "collection-ttl-affects-search",
+        "collection-ttl-affects-query",
+        "collection-ttl-reclaimed-by-compaction"
+      ],
+      "incoming": [
+        "entity-ttl-exclusive-collection-ttl"
+      ]
     },
     {
       "id": "entity-ttl",
@@ -97,6 +450,7 @@
           "type": "server",
           "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/common/common.go#L379-L390",
           "symbol": "CollectionTTLFieldKey and CollectionTTLConfigKey",
+          "edition": "3.0.6",
           "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
         },
         {
@@ -105,6 +459,7 @@
           "type": "server",
           "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L342-L358",
           "symbol": "validateTTLField",
+          "edition": "3.0.6",
           "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
         },
         {
@@ -113,6 +468,7 @@
           "type": "test",
           "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L677-L729",
           "symbol": "test_insert_with_null_entity_ttl",
+          "edition": "3.0.6",
           "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
         },
         {
@@ -121,6 +477,7 @@
           "type": "test",
           "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L732-L780",
           "symbol": "test_insert_mixed_entity_ttl_values",
+          "edition": "3.0.6",
           "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
         }
       ],
@@ -147,6 +504,81 @@
       ],
       "html": "editions/3.0.6/data-types/index.html",
       "markdown": "raw/editions/3.0.6/data-types/README.md"
+    },
+    {
+      "id": "float-vector",
+      "parent": "data-types",
+      "kind": "leaf",
+      "title": "FLOAT_VECTOR",
+      "definition": "Stores a fixed-length dense vector of 32-bit floating-point values.",
+      "edition": "3.0.6",
+      "aliases": [
+        "dense vector",
+        "float32 vector",
+        "embedding",
+        "vector dimension"
+      ],
+      "trail": [
+        "Milvus",
+        "Data types",
+        "FLOAT_VECTOR"
+      ],
+      "html": "editions/3.0.6/data-types/float-vector/index.html",
+      "markdown": "raw/editions/3.0.6/data-types/float-vector.md",
+      "applicability": "A dense vector field declared with dim.",
+      "verification": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "sources": [
+        {
+          "id": "dense-guide",
+          "label": "Dense-vector guide",
+          "type": "guide",
+          "url": "https://milvus.io/docs/dense-vector.md"
+        },
+        {
+          "id": "vector-representation",
+          "label": "Released FloatVector representation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/vectors.go#L30-L42",
+          "symbol": "FloatVector",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "vector-dim",
+          "label": "Released dimension validation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L240-L284",
+          "symbol": "validateDimension",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "vector-max",
+          "label": "Released maximum dimension setting",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/configs/milvus.yaml#L432-L437",
+          "symbol": "proxy.maxDimension",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "search-dim",
+          "label": "Released Search dimension-mismatch test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_search.py#L480-L496",
+          "symbol": "test_search_param_invalid_dim",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "outgoing": [],
+      "incoming": [
+        "search-targets-float-vector"
+      ]
     },
     {
       "id": "timestamptz",
@@ -187,6 +619,7 @@
           "type": "server",
           "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/timestamptz/timestamptz.go#L116-L124",
           "symbol": "ValidateAndReturnUnixMicroTz",
+          "edition": "3.0.6",
           "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
         },
         {
@@ -195,6 +628,7 @@
           "type": "server",
           "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/timestamptz/timestamptz.go#L48-L98",
           "symbol": "ParseTimeTz",
+          "edition": "3.0.6",
           "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
         },
         {
@@ -203,6 +637,7 @@
           "type": "test",
           "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dql/translate_output_fields_test.go#L949-L990",
           "symbol": "TestResolveTimezone",
+          "edition": "3.0.6",
           "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
         },
         {
@@ -211,6 +646,7 @@
           "type": "server",
           "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dql/util_dql.go#L540-L576",
           "symbol": "timestamptzUTC2IsoStr",
+          "edition": "3.0.6",
           "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
         }
       ],
@@ -218,9 +654,738 @@
       "incoming": [
         "entity-ttl-requires-timestamptz"
       ]
+    },
+    {
+      "id": "operations",
+      "parent": "milvus",
+      "kind": "branch",
+      "title": "Operations",
+      "definition": "Write rows, fetch known keys, filter records or rank vectors.",
+      "edition": "3.0.6",
+      "aliases": [],
+      "trail": [
+        "Milvus",
+        "Operations"
+      ],
+      "html": "editions/3.0.6/operations/index.html",
+      "markdown": "raw/editions/3.0.6/operations/README.md"
+    },
+    {
+      "id": "delete",
+      "parent": "operations",
+      "kind": "leaf",
+      "title": "Delete",
+      "definition": "Removes rows selected by primary keys or a filter.",
+      "edition": "3.0.6",
+      "aliases": [
+        "remove rows",
+        "delete by id",
+        "delete by filter",
+        "expression delete"
+      ],
+      "trail": [
+        "Milvus",
+        "Operations",
+        "Delete"
+      ],
+      "html": "editions/3.0.6/operations/delete/index.html",
+      "markdown": "raw/editions/3.0.6/operations/delete.md",
+      "applicability": "Managed collections. General filters that read matching rows need the target loaded in 3.0.6.",
+      "verification": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "sources": [
+        {
+          "id": "delete-guide",
+          "label": "Delete guide",
+          "type": "guide",
+          "url": "https://milvus.io/docs/delete-entities.md"
+        },
+        {
+          "id": "delete-dispatch",
+          "label": "Released Delete dispatch",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_delete.go#L470-L487",
+          "symbol": "DeleteRunner.Run",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "delete-simple",
+          "label": "Released primary-key Delete paths",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_delete.go#L702-L757",
+          "symbol": "simpleDelete and getPrimaryKeysFromPlan",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "delete-reads",
+          "label": "Released expression Delete read path",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_delete.go#L643-L699",
+          "symbol": "DeleteRunner.complexDelete",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "duplicate-pk",
+          "label": "Released duplicate-key and deletion test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L6007-L6055",
+          "symbol": "test_milvus_client_count_duplicate_ids",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "compaction-filter",
+          "label": "Released compaction row filter",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/compaction/entity_filter.go#L50-L67",
+          "symbol": "EntityFilterImpl.Filtered",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "outgoing": [
+        "delete-uses-primary-key",
+        "delete-filter-requires-load",
+        "delete-reclaimed-by-compaction"
+      ],
+      "incoming": [
+        "preview-auto-load-changes-delete"
+      ]
+    },
+    {
+      "id": "get",
+      "parent": "operations",
+      "kind": "leaf",
+      "title": "Get",
+      "definition": "Fetches entities by known primary keys.",
+      "edition": "3.0.6",
+      "aliases": [
+        "fetch by id",
+        "find by primary key",
+        "lookup",
+        "get by key"
+      ],
+      "trail": [
+        "Milvus",
+        "Operations",
+        "Get"
+      ],
+      "html": "editions/3.0.6/operations/get/index.html",
+      "markdown": "raw/editions/3.0.6/operations/get.md",
+      "applicability": "A loaded collection or partition, with keys of the collection’s primary-field type.",
+      "verification": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "sources": [
+        {
+          "id": "query-guide",
+          "label": "Query guide",
+          "type": "guide",
+          "url": "https://milvus.io/docs/get-and-scalar-query.md"
+        },
+        {
+          "id": "get-fields",
+          "label": "Released Get projection test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L4714-L4750",
+          "symbol": "test_milvus_client_get_output_fields",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "get-query",
+          "label": "Released Get delegation to Query",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/milvusclient/read.go#L427-L429",
+          "symbol": "Client.Get",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "query-unloaded",
+          "label": "Released unloaded Query test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L4416-L4444",
+          "symbol": "test_milvus_client_query_without_loading",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "outgoing": [
+        "get-uses-primary-key",
+        "get-requires-load"
+      ],
+      "incoming": []
+    },
+    {
+      "id": "insert",
+      "parent": "operations",
+      "kind": "leaf",
+      "title": "Insert",
+      "definition": "Adds new rows to a collection.",
+      "edition": "3.0.6",
+      "aliases": [
+        "add rows",
+        "write entities",
+        "append",
+        "insert entities"
+      ],
+      "trail": [
+        "Milvus",
+        "Operations",
+        "Insert"
+      ],
+      "html": "editions/3.0.6/operations/insert/index.html",
+      "markdown": "raw/editions/3.0.6/operations/insert.md",
+      "applicability": "Managed collections accepting writes, including a collection that is unloaded.",
+      "verification": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "sources": [
+        {
+          "id": "insert-guide",
+          "label": "Insert guide",
+          "type": "guide",
+          "url": "https://milvus.io/docs/insert-update-delete.md"
+        },
+        {
+          "id": "insert-auto-id",
+          "label": "Released Insert AutoID test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_insert.py#L2014-L2051",
+          "symbol": "test_insert_auto_id_true_with_provided_pk",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "insert-omissions",
+          "label": "Released Insert default-value test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_insert.py#L2421-L2496",
+          "symbol": "test_insert_one_field_using_default_value",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "duplicate-pk",
+          "label": "Released duplicate-key and deletion test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L6007-L6055",
+          "symbol": "test_milvus_client_count_duplicate_ids",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "query-unloaded",
+          "label": "Released unloaded Query test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L4416-L4444",
+          "symbol": "test_milvus_client_query_without_loading",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "outgoing": [
+        "insert-uses-primary-key"
+      ],
+      "incoming": []
+    },
+    {
+      "id": "query",
+      "parent": "operations",
+      "kind": "leaf",
+      "title": "Query",
+      "definition": "Reads fields from rows matching a filter.",
+      "edition": "3.0.6",
+      "aliases": [
+        "filter records",
+        "scalar query",
+        "find matching rows",
+        "condition",
+        "read fields"
+      ],
+      "trail": [
+        "Milvus",
+        "Operations",
+        "Query"
+      ],
+      "html": "editions/3.0.6/operations/query/index.html",
+      "markdown": "raw/editions/3.0.6/operations/query.md",
+      "applicability": "A loaded collection or partition with the requested filter and output fields available.",
+      "verification": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "sources": [
+        {
+          "id": "query-guide",
+          "label": "Query guide",
+          "type": "guide",
+          "url": "https://milvus.io/docs/get-and-scalar-query.md"
+        },
+        {
+          "id": "query-scalars",
+          "label": "Released scalar-filter Query test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L1608-L1660",
+          "symbol": "test_milvus_client_query_expr_non_primary_fields",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "query-unloaded",
+          "label": "Released unloaded Query test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L4416-L4444",
+          "symbol": "test_milvus_client_query_without_loading",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "load-fields",
+          "label": "Released selective-loading validation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/metacache/meta_cache.go#L295-L329",
+          "symbol": "SchemaInfo.validateLoadFields",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "outgoing": [
+        "query-requires-load"
+      ],
+      "incoming": [
+        "collection-ttl-affects-query",
+        "entity-ttl-affects-query"
+      ]
+    },
+    {
+      "id": "search",
+      "parent": "operations",
+      "kind": "leaf",
+      "title": "Search",
+      "definition": "Ranks similar entities for a query vector.",
+      "edition": "3.0.6",
+      "aliases": [
+        "nearest vectors",
+        "find similar rows",
+        "vector search",
+        "similarity",
+        "ann",
+        "top k"
+      ],
+      "trail": [
+        "Milvus",
+        "Operations",
+        "Search"
+      ],
+      "html": "editions/3.0.6/operations/search/index.html",
+      "markdown": "raw/editions/3.0.6/operations/search.md",
+      "applicability": "A loaded vector field with a compatible index, input vector and metric.",
+      "verification": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "sources": [
+        {
+          "id": "search-guide",
+          "label": "Basic vector search guide",
+          "type": "guide",
+          "url": "https://milvus.io/docs/single-vector-search.md"
+        },
+        {
+          "id": "search-dim",
+          "label": "Released Search dimension-mismatch test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_search.py#L480-L496",
+          "symbol": "test_search_param_invalid_dim",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "search-metric",
+          "label": "Released Search metric-mismatch test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_search.py#L545-L561",
+          "symbol": "test_search_param_metric_type_not_match",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "search-unloaded",
+          "label": "Released Search loading test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_search_load.py#L79-L122",
+          "symbol": "TestSearchLoadIndependent._do_search",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "vector-representation",
+          "label": "Released FloatVector representation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/vectors.go#L30-L42",
+          "symbol": "FloatVector",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "outgoing": [
+        "search-requires-load",
+        "search-targets-float-vector"
+      ],
+      "incoming": [
+        "collection-ttl-affects-search",
+        "entity-ttl-affects-search"
+      ]
+    },
+    {
+      "id": "upsert",
+      "parent": "operations",
+      "kind": "leaf",
+      "title": "Upsert",
+      "definition": "Inserts a row or updates the entity identified by its primary key.",
+      "edition": "3.0.6",
+      "aliases": [
+        "update row",
+        "replace row",
+        "merge",
+        "partial update",
+        "partial_update"
+      ],
+      "trail": [
+        "Milvus",
+        "Operations",
+        "Upsert"
+      ],
+      "html": "editions/3.0.6/operations/upsert/index.html",
+      "markdown": "raw/editions/3.0.6/operations/upsert.md",
+      "applicability": "Managed collections. Read-dependent modes require a loaded collection in 3.0.6.",
+      "verification": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "sources": [
+        {
+          "id": "upsert-guide",
+          "label": "Upsert guide",
+          "type": "guide",
+          "url": "https://milvus.io/docs/upsert-entities.md"
+        },
+        {
+          "id": "upsert-prep",
+          "label": "Released Upsert mode routing",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert.go#L317-L373",
+          "symbol": "UpsertTask.prepareUpsert",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "upsert-full-auto-id",
+          "label": "Released full AutoID key test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert_test.go#L2932-L2966",
+          "symbol": "TestFullAutoIDUpsertInsertsMissingTarget",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "upsert-partial-auto-id",
+          "label": "Released partial AutoID merge test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert_test.go#L2874-L2929",
+          "symbol": "TestPartialUpdateAutoIDPreservesOmittedFields",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "upsert-partial-missing",
+          "label": "Released partial Upsert missing-key handling",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert.go#L655-L688",
+          "symbol": "UpsertTask.queryPreExecute",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "upsert-partial-retry",
+          "label": "Released partial AutoID insertion test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert_test.go#L4076-L4118",
+          "symbol": "TestPartialUpdateAutoIDInsertAndRetry",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "outgoing": [
+        "upsert-uses-primary-key",
+        "upsert-requires-load"
+      ],
+      "incoming": [
+        "preview-auto-load-changes-upsert"
+      ]
+    },
+    {
+      "id": "milvus",
+      "parent": null,
+      "kind": "branch",
+      "title": "Preview · master",
+      "definition": "Features verified at a specific merged master revision.",
+      "edition": "preview",
+      "aliases": [],
+      "trail": [
+        "Preview · master"
+      ],
+      "html": "preview/index.html",
+      "markdown": "raw/preview/README.md"
+    },
+    {
+      "id": "operations",
+      "parent": "milvus",
+      "kind": "branch",
+      "title": "Operations",
+      "definition": "Review changes to write modes at the pinned master revision.",
+      "edition": "preview",
+      "aliases": [],
+      "trail": [
+        "Preview · master",
+        "Operations"
+      ],
+      "html": "preview/operations/index.html",
+      "markdown": "raw/preview/operations/README.md"
+    },
+    {
+      "id": "write-auto-load",
+      "parent": "operations",
+      "kind": "leaf",
+      "title": "Auto-load for read-dependent writes",
+      "definition": "Loads an unloaded collection when a supported write needs to read existing rows.",
+      "edition": "preview",
+      "aliases": [
+        "automatic loading",
+        "autoload",
+        "auto-load",
+        "unloaded upsert",
+        "unloaded delete"
+      ],
+      "trail": [
+        "Preview · master",
+        "Operations",
+        "Auto-load for read-dependent writes"
+      ],
+      "html": "preview/operations/write-auto-load/index.html",
+      "markdown": "raw/preview/operations/write-auto-load.md",
+      "applicability": "Merged master preview with proxy.enableAutoLoad enabled, for expression deletes that need a read, partial upserts and full AutoID upserts.",
+      "verification": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "20746425a1e56f7b12709dc64a4b871cb8be338d"
+      },
+      "sources": [
+        {
+          "id": "preview-pr",
+          "label": "PR 55392 and validation scope",
+          "type": "guide",
+          "url": "https://github.com/milvus-io/milvus/pull/55392"
+        },
+        {
+          "id": "preview-config",
+          "label": "Master auto-load setting",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/20746425a1e56f7b12709dc64a4b871cb8be338d/configs/milvus.yaml#L483-L487",
+          "symbol": "proxy.enableAutoLoad",
+          "edition": "preview",
+          "revision": "20746425a1e56f7b12709dc64a4b871cb8be338d"
+        },
+        {
+          "id": "preview-delete",
+          "label": "Master Delete read retry",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/20746425a1e56f7b12709dc64a4b871cb8be338d/internal/proxy/dml/task_delete.go#L813-L854",
+          "symbol": "DeleteRunner.complexDelete",
+          "edition": "preview",
+          "revision": "20746425a1e56f7b12709dc64a4b871cb8be338d"
+        },
+        {
+          "id": "preview-upsert",
+          "label": "Master Upsert read retry",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/20746425a1e56f7b12709dc64a4b871cb8be338d/internal/proxy/dml/task_upsert.go#L250-L283",
+          "symbol": "UpsertTask retrieve path",
+          "edition": "preview",
+          "revision": "20746425a1e56f7b12709dc64a4b871cb8be338d"
+        },
+        {
+          "id": "preview-tests",
+          "label": "Master public-handler auto-load tests",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/20746425a1e56f7b12709dc64a4b871cb8be338d/internal/proxy/dml_auto_load_test.go#L153-L238",
+          "symbol": "TestDMLReadLoadsUnloadedCollection, TestDMLReadRetriesAfterRelease, TestDMLWithoutReadDoesNotLoad, TestDMLReadWithAutoLoadDisabled",
+          "edition": "preview",
+          "revision": "20746425a1e56f7b12709dc64a4b871cb8be338d"
+        },
+        {
+          "id": "preview-design",
+          "label": "Master query-client design",
+          "type": "design",
+          "url": "https://github.com/milvus-io/milvus/blob/20746425a1e56f7b12709dc64a4b871cb8be338d/docs/design-docs/design_docs/qviews/query/query_client.md#L154-L171",
+          "symbol": "Read-dependent DML rationale",
+          "edition": "preview",
+          "revision": "20746425a1e56f7b12709dc64a4b871cb8be338d"
+        },
+        {
+          "id": "upsert-prep",
+          "label": "Released Upsert mode routing",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert.go#L317-L373",
+          "symbol": "UpsertTask.prepareUpsert",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "delete-reads",
+          "label": "Released expression Delete read path",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_delete.go#L643-L699",
+          "symbol": "DeleteRunner.complexDelete",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "outgoing": [
+        "preview-auto-load-changes-load",
+        "preview-auto-load-changes-upsert",
+        "preview-auto-load-changes-delete"
+      ],
+      "incoming": []
     }
   ],
   "relationships": [
+    {
+      "id": "collection-ttl-affects-search",
+      "predicate": "affects_results_of",
+      "target": "search",
+      "explanation": "Search excludes eligible rows once their retention interval has elapsed.",
+      "condition": "Age is evaluated against the read’s time.",
+      "scope": "A collection with positive collection-level TTL.",
+      "evidence": [
+        {
+          "id": "collection-ttl-reads",
+          "label": "Released collection TTL visibility test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L86-L135",
+          "symbol": "test_milvus_client_ttl_default",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "collection-ttl",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "labels": {
+        "forward": "Changes results of",
+        "inverse": "Results affected by"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "collection-ttl-affects-query",
+      "predicate": "affects_results_of",
+      "target": "query",
+      "explanation": "Query excludes expired rows even when they match its filter.",
+      "condition": "The row’s retention interval has elapsed for that read.",
+      "scope": "A collection with positive collection-level TTL.",
+      "evidence": [
+        {
+          "id": "collection-ttl-reads",
+          "label": "Released collection TTL visibility test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L86-L135",
+          "symbol": "test_milvus_client_ttl_default",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "collection-ttl",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "labels": {
+        "forward": "Changes results of",
+        "inverse": "Results affected by"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "collection-ttl-reclaimed-by-compaction",
+      "predicate": "reclaimed_by",
+      "target": "compaction",
+      "explanation": "A later rewrite can omit rows past the shared retention interval.",
+      "condition": "The compaction must process the affected segments.",
+      "scope": "Storage after collection-level TTL expiry.",
+      "evidence": [
+        {
+          "id": "compaction-age",
+          "label": "Released compaction age calculation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/compaction/entity_filter.go#L104-L121",
+          "symbol": "EntityFilterImpl.isEntityExpired",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "ttl-compaction-rewrite",
+          "label": "Released segment rewrite",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datanode/compactor/mix_compactor.go#L337-L390",
+          "symbol": "mixCompactionTask.writeSegment",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "collection-ttl",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "labels": {
+        "forward": "Reclaimed by",
+        "inverse": "Reclaims data expired by"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
     {
       "id": "entity-ttl-requires-timestamptz",
       "predicate": "requires",
@@ -235,6 +1400,7 @@
           "type": "server",
           "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L342-L358",
           "symbol": "validateTTLField",
+          "edition": "3.0.6",
           "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
         },
         {
@@ -243,10 +1409,12 @@
           "type": "server",
           "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/common/common.go#L379-L390",
           "symbol": "CollectionTTLFieldKey and CollectionTTLConfigKey",
+          "edition": "3.0.6",
           "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
         }
       ],
       "edition": "3.0.6",
+      "targetEdition": "3.0.6",
       "from": "entity-ttl",
       "review": {
         "status": "reviewed against sources",
@@ -275,10 +1443,12 @@
           "type": "test",
           "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L1200-L1301",
           "symbol": "test_search_filter_expired_entity_data and test_search_without_filter_expired_entity_data",
+          "edition": "3.0.6",
           "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
         }
       ],
       "edition": "3.0.6",
+      "targetEdition": "3.0.6",
       "from": "entity-ttl",
       "review": {
         "status": "reviewed against sources",
@@ -290,9 +1460,7 @@
         "inverse": "Results affected by"
       },
       "targetAvailability": {
-        "status": "pending",
-        "title": "Search",
-        "upstream": "https://milvus.io/docs/single-vector-search.md"
+        "status": "published"
       }
     },
     {
@@ -309,10 +1477,12 @@
           "type": "test",
           "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L1156-L1197",
           "symbol": "test_query_filter_expired_entity_data",
+          "edition": "3.0.6",
           "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
         }
       ],
       "edition": "3.0.6",
+      "targetEdition": "3.0.6",
       "from": "entity-ttl",
       "review": {
         "status": "reviewed against sources",
@@ -324,9 +1494,7 @@
         "inverse": "Results affected by"
       },
       "targetAvailability": {
-        "status": "pending",
-        "title": "Query",
-        "upstream": "https://milvus.io/docs/get-and-scalar-query.md"
+        "status": "published"
       }
     },
     {
@@ -343,6 +1511,7 @@
           "type": "server",
           "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L360-L374",
           "symbol": "CreateCollectionTask.validateTTL",
+          "edition": "3.0.6",
           "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
         },
         {
@@ -351,6 +1520,7 @@
           "type": "test",
           "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L1765-L1790",
           "symbol": "test_alter_add_entity_ttl_with_existing_collection_ttl",
+          "edition": "3.0.6",
           "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
         },
         {
@@ -359,10 +1529,12 @@
           "type": "server",
           "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datanode/compactor/compactor_common.go#L568-L581",
           "symbol": "EntityFilter.isEntityExpired",
+          "edition": "3.0.6",
           "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
         }
       ],
       "edition": "3.0.6",
+      "targetEdition": "3.0.6",
       "from": "entity-ttl",
       "review": {
         "status": "reviewed against sources",
@@ -374,9 +1546,7 @@
         "inverse": "Mutually exclusive with"
       },
       "targetAvailability": {
-        "status": "pending",
-        "title": "Collection-level TTL",
-        "upstream": "https://milvus.io/docs/set-collection-ttl.md"
+        "status": "published"
       }
     },
     {
@@ -393,6 +1563,7 @@
           "type": "server",
           "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datanode/compactor/mix_compactor.go#L337-L390",
           "symbol": "mixCompactionTask.writeSegment",
+          "edition": "3.0.6",
           "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
         },
         {
@@ -401,10 +1572,12 @@
           "type": "test",
           "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L1341-L1386",
           "symbol": "test_entity_ttl_compaction_reclaims_space",
+          "edition": "3.0.6",
           "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
         }
       ],
       "edition": "3.0.6",
+      "targetEdition": "3.0.6",
       "from": "entity-ttl",
       "review": {
         "status": "reviewed against sources",
@@ -416,9 +1589,648 @@
         "inverse": "Reclaims data expired by"
       },
       "targetAvailability": {
-        "status": "pending",
-        "title": "Compaction",
-        "upstream": "https://milvus.io/api-reference/pymilvus/v3.0.x/MilvusClient/Management/compact.md"
+        "status": "published"
+      }
+    },
+    {
+      "id": "delete-uses-primary-key",
+      "predicate": "uses_key",
+      "target": "primary-key",
+      "explanation": "Delete marks the matching keys for removal.",
+      "condition": "A primary-key equality or membership filter can use the direct path.",
+      "scope": "Released 3.0.6 managed collections.",
+      "evidence": [
+        {
+          "id": "delete-simple",
+          "label": "Released primary-key Delete paths",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_delete.go#L702-L757",
+          "symbol": "simpleDelete and getPrimaryKeysFromPlan",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "delete",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "labels": {
+        "forward": "Uses",
+        "inverse": "Identifies rows for"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "delete-filter-requires-load",
+      "predicate": "requires",
+      "target": "load-collection",
+      "explanation": "Delete reads the collection to identify keys for a general filter.",
+      "condition": "Direct primary-key deletes can proceed without that read.",
+      "scope": "Released 3.0.6 Delete.",
+      "evidence": [
+        {
+          "id": "delete-dispatch",
+          "label": "Released Delete dispatch",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_delete.go#L470-L487",
+          "symbol": "DeleteRunner.Run",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "delete-reads",
+          "label": "Released expression Delete read path",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_delete.go#L643-L699",
+          "symbol": "DeleteRunner.complexDelete",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "delete-simple",
+          "label": "Released primary-key Delete paths",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_delete.go#L702-L757",
+          "symbol": "simpleDelete and getPrimaryKeysFromPlan",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "delete",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "labels": {
+        "forward": "Requires",
+        "inverse": "Used by"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "delete-reclaimed-by-compaction",
+      "predicate": "reclaimed_by",
+      "target": "compaction",
+      "explanation": "A later segment rewrite can leave deleted rows out of the replacement.",
+      "condition": "The rewrite processes the affected data.",
+      "scope": "Segment storage after a Delete.",
+      "evidence": [
+        {
+          "id": "compaction-filter",
+          "label": "Released compaction row filter",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/compaction/entity_filter.go#L50-L67",
+          "symbol": "EntityFilterImpl.Filtered",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "ttl-compaction-rewrite",
+          "label": "Released segment rewrite",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datanode/compactor/mix_compactor.go#L337-L390",
+          "symbol": "mixCompactionTask.writeSegment",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "delete",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "labels": {
+        "forward": "Reclaimed by",
+        "inverse": "Reclaims data expired by"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "get-uses-primary-key",
+      "predicate": "uses_key",
+      "target": "primary-key",
+      "explanation": "The request supplies the keys to retrieve.",
+      "condition": "Use the type of the collection’s primary field.",
+      "scope": "Get requests.",
+      "evidence": [
+        {
+          "id": "get-fields",
+          "label": "Released Get projection test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L4714-L4750",
+          "symbol": "test_milvus_client_get_output_fields",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "pk-validation",
+          "label": "Released primary-field validation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L766-L798",
+          "symbol": "validatePrimaryKey",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "get",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "labels": {
+        "forward": "Uses",
+        "inverse": "Identifies rows for"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "get-requires-load",
+      "predicate": "requires",
+      "target": "load-collection",
+      "explanation": "Get reads the requested entities through Query.",
+      "condition": "The target data must be loaded in this release.",
+      "scope": "Released 3.0.6 point lookups.",
+      "evidence": [
+        {
+          "id": "get-query",
+          "label": "Released Get delegation to Query",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/milvusclient/read.go#L427-L429",
+          "symbol": "Client.Get",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "query-unloaded",
+          "label": "Released unloaded Query test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L4416-L4444",
+          "symbol": "test_milvus_client_query_without_loading",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "get",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "labels": {
+        "forward": "Requires",
+        "inverse": "Used by"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "insert-uses-primary-key",
+      "predicate": "uses_key",
+      "target": "primary-key",
+      "explanation": "Each new row has a primary key.",
+      "condition": "By default Milvus supplies it when AutoID is enabled.",
+      "scope": "Managed collection Insert.",
+      "evidence": [
+        {
+          "id": "insert-auto-id",
+          "label": "Released Insert AutoID test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_insert.py#L2014-L2051",
+          "symbol": "test_insert_auto_id_true_with_provided_pk",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "pk-validation",
+          "label": "Released primary-field validation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L766-L798",
+          "symbol": "validatePrimaryKey",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "insert",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "labels": {
+        "forward": "Uses",
+        "inverse": "Identifies rows for"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "query-requires-load",
+      "predicate": "requires",
+      "target": "load-collection",
+      "explanation": "Query reads matching rows and their requested fields.",
+      "condition": "Filter and output fields must be available in the loaded scope.",
+      "scope": "Released 3.0.6 Query.",
+      "evidence": [
+        {
+          "id": "query-unloaded",
+          "label": "Released unloaded Query test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L4416-L4444",
+          "symbol": "test_milvus_client_query_without_loading",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "load-fields",
+          "label": "Released selective-loading validation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/metacache/meta_cache.go#L295-L329",
+          "symbol": "SchemaInfo.validateLoadFields",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "query",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "labels": {
+        "forward": "Requires",
+        "inverse": "Used by"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "search-requires-load",
+      "predicate": "requires",
+      "target": "load-collection",
+      "explanation": "A vector Search reads from loaded segments.",
+      "condition": "Load the indexed vector field and any fields used by the request.",
+      "scope": "Released 3.0.6 Search.",
+      "evidence": [
+        {
+          "id": "search-unloaded",
+          "label": "Released Search loading test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_search_load.py#L79-L122",
+          "symbol": "TestSearchLoadIndependent._do_search",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "load-indexes",
+          "label": "Released load and index requirements",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L3248-L3298",
+          "symbol": "LoadCollectionTask.Execute",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "search",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "labels": {
+        "forward": "Requires",
+        "inverse": "Used by"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "search-targets-float-vector",
+      "predicate": "can_target",
+      "target": "float-vector",
+      "explanation": "Search compares the input against dense float32 vectors.",
+      "condition": "The requested field is FLOAT_VECTOR and the input matches its dimension.",
+      "scope": "Search on a FLOAT_VECTOR field.",
+      "evidence": [
+        {
+          "id": "search-dim",
+          "label": "Released Search dimension-mismatch test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_search.py#L480-L496",
+          "symbol": "test_search_param_invalid_dim",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "vector-representation",
+          "label": "Released FloatVector representation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/vectors.go#L30-L42",
+          "symbol": "FloatVector",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "search",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "labels": {
+        "forward": "Can search",
+        "inverse": "Searchable by"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "upsert-uses-primary-key",
+      "predicate": "uses_key",
+      "target": "primary-key",
+      "explanation": "The supplied key identifies which entity to update.",
+      "condition": "With AutoID, the released server preserves an existing key and allocates one for an eligible missing row.",
+      "scope": "Full or partial Upsert in Milvus 3.0.6.",
+      "evidence": [
+        {
+          "id": "upsert-full-auto-id",
+          "label": "Released full AutoID key test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert_test.go#L2932-L2966",
+          "symbol": "TestFullAutoIDUpsertInsertsMissingTarget",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "upsert-partial-auto-id",
+          "label": "Released partial AutoID merge test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert_test.go#L2874-L2929",
+          "symbol": "TestPartialUpdateAutoIDPreservesOmittedFields",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "upsert-partial-missing",
+          "label": "Released partial Upsert missing-key handling",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert.go#L655-L688",
+          "symbol": "UpsertTask.queryPreExecute",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "upsert",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "labels": {
+        "forward": "Uses",
+        "inverse": "Identifies rows for"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "upsert-requires-load",
+      "predicate": "requires",
+      "target": "load-collection",
+      "explanation": "Milvus reads existing entities in full AutoID and partial Upsert.",
+      "condition": "An ordinary full Upsert with AutoID off can proceed unloaded.",
+      "scope": "Released 3.0.6 managed collections.",
+      "evidence": [
+        {
+          "id": "upsert-prep",
+          "label": "Released Upsert mode routing",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert.go#L317-L373",
+          "symbol": "UpsertTask.prepareUpsert",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "upsert",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "labels": {
+        "forward": "Requires",
+        "inverse": "Used by"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "preview-auto-load-changes-load",
+      "predicate": "changes_loading_for",
+      "target": "load-collection",
+      "explanation": "Read-dependent writes can bring an unloaded collection to readiness.",
+      "condition": "Set proxy.enableAutoLoad on the reviewed master revision.",
+      "scope": "Preview master compared with Milvus 3.0.6.",
+      "evidence": [
+        {
+          "id": "preview-config",
+          "label": "Master auto-load setting",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/20746425a1e56f7b12709dc64a4b871cb8be338d/configs/milvus.yaml#L483-L487",
+          "symbol": "proxy.enableAutoLoad",
+          "edition": "preview",
+          "revision": "20746425a1e56f7b12709dc64a4b871cb8be338d"
+        },
+        {
+          "id": "preview-tests",
+          "label": "Master public-handler auto-load tests",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/20746425a1e56f7b12709dc64a4b871cb8be338d/internal/proxy/dml_auto_load_test.go#L153-L238",
+          "symbol": "TestDMLReadLoadsUnloadedCollection, TestDMLReadRetriesAfterRelease, TestDMLWithoutReadDoesNotLoad, TestDMLReadWithAutoLoadDisabled",
+          "edition": "preview",
+          "revision": "20746425a1e56f7b12709dc64a4b871cb8be338d"
+        },
+        {
+          "id": "load-indexes",
+          "label": "Released load and index requirements",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L3248-L3298",
+          "symbol": "LoadCollectionTask.Execute",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "targetEdition": "3.0.6",
+      "editionLabel": "Released 3.0.6",
+      "edition": "preview",
+      "from": "write-auto-load",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "20746425a1e56f7b12709dc64a4b871cb8be338d"
+      },
+      "labels": {
+        "forward": "Changes loading for",
+        "inverse": "Loading changes in"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "preview-auto-load-changes-upsert",
+      "predicate": "changes_loading_for",
+      "target": "upsert",
+      "explanation": "Partial and full AutoID Upsert can automatically load during their read stage.",
+      "condition": "Enable proxy.enableAutoLoad. Ordinary full Upsert with AutoID off still has no read stage.",
+      "scope": "Preview master compared with Milvus 3.0.6.",
+      "evidence": [
+        {
+          "id": "preview-upsert",
+          "label": "Master Upsert read retry",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/20746425a1e56f7b12709dc64a4b871cb8be338d/internal/proxy/dml/task_upsert.go#L250-L283",
+          "symbol": "UpsertTask retrieve path",
+          "edition": "preview",
+          "revision": "20746425a1e56f7b12709dc64a4b871cb8be338d"
+        },
+        {
+          "id": "preview-tests",
+          "label": "Master public-handler auto-load tests",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/20746425a1e56f7b12709dc64a4b871cb8be338d/internal/proxy/dml_auto_load_test.go#L153-L238",
+          "symbol": "TestDMLReadLoadsUnloadedCollection, TestDMLReadRetriesAfterRelease, TestDMLWithoutReadDoesNotLoad, TestDMLReadWithAutoLoadDisabled",
+          "edition": "preview",
+          "revision": "20746425a1e56f7b12709dc64a4b871cb8be338d"
+        },
+        {
+          "id": "upsert-prep",
+          "label": "Released Upsert mode routing",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert.go#L317-L373",
+          "symbol": "UpsertTask.prepareUpsert",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "targetEdition": "3.0.6",
+      "editionLabel": "Released 3.0.6",
+      "edition": "preview",
+      "from": "write-auto-load",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "20746425a1e56f7b12709dc64a4b871cb8be338d"
+      },
+      "labels": {
+        "forward": "Changes loading for",
+        "inverse": "Loading changes in"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "preview-auto-load-changes-delete",
+      "predicate": "changes_loading_for",
+      "target": "delete",
+      "explanation": "A Delete whose expression needs a read can automatically load before the write.",
+      "condition": "Enable proxy.enableAutoLoad. Direct primary-key Delete remains load-free.",
+      "scope": "Preview master compared with Milvus 3.0.6.",
+      "evidence": [
+        {
+          "id": "preview-delete",
+          "label": "Master Delete read retry",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/20746425a1e56f7b12709dc64a4b871cb8be338d/internal/proxy/dml/task_delete.go#L813-L854",
+          "symbol": "DeleteRunner.complexDelete",
+          "edition": "preview",
+          "revision": "20746425a1e56f7b12709dc64a4b871cb8be338d"
+        },
+        {
+          "id": "preview-tests",
+          "label": "Master public-handler auto-load tests",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/20746425a1e56f7b12709dc64a4b871cb8be338d/internal/proxy/dml_auto_load_test.go#L153-L238",
+          "symbol": "TestDMLReadLoadsUnloadedCollection, TestDMLReadRetriesAfterRelease, TestDMLWithoutReadDoesNotLoad, TestDMLReadWithAutoLoadDisabled",
+          "edition": "preview",
+          "revision": "20746425a1e56f7b12709dc64a4b871cb8be338d"
+        },
+        {
+          "id": "delete-simple",
+          "label": "Released primary-key Delete paths",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_delete.go#L702-L757",
+          "symbol": "simpleDelete and getPrimaryKeysFromPlan",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "delete-reads",
+          "label": "Released expression Delete read path",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_delete.go#L643-L699",
+          "symbol": "DeleteRunner.complexDelete",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "targetEdition": "3.0.6",
+      "editionLabel": "Released 3.0.6",
+      "edition": "preview",
+      "from": "write-auto-load",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "20746425a1e56f7b12709dc64a4b871cb8be338d"
+      },
+      "labels": {
+        "forward": "Changes loading for",
+        "inverse": "Loading changes in"
+      },
+      "targetAvailability": {
+        "status": "published"
       }
     }
   ]

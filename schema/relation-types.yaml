@@ -10,3 +10,12 @@ exclusive_with:
 reclaimed_by:
   forward: Reclaimed by
   inverse: Reclaims data expired by
+uses_key:
+  forward: Uses
+  inverse: Identifies rows for
+can_target:
+  forward: Can search
+  inverse: Searchable by
+changes_loading_for:
+  forward: Changes loading for
+  inverse: Loading changes in

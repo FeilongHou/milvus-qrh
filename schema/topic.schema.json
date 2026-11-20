@@ -32,11 +32,14 @@
           "id": {"$ref": "#/definitions/id"},
           "predicate": {"type": "string", "pattern": "^[a-z_]+$"},
           "target": {"$ref": "#/definitions/id"},
+          "targetEdition": {"$ref": "#/definitions/text"},
+          "editionLabel": {"$ref": "#/definitions/text"},
           "explanation": {"$ref": "#/definitions/text"},
           "condition": {"$ref": "#/definitions/text"},
           "scope": {"$ref": "#/definitions/text"},
           "evidence": {"$ref": "#/definitions/sources"}
-        }
+        },
+        "dependencies": {"targetEdition": ["editionLabel"], "editionLabel": ["targetEdition"]}
       }
     }
   },

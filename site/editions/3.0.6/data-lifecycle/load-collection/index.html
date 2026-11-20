@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="sharp">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="theme-color" content="#dfdedb">
+  <meta name="description" content="Makes collection indexes and fields available for reads.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Load collection">
+  <meta property="og:description" content="Makes collection indexes and fields available for reads.">
+  <title>Load collection · Milvus QRH</title>
+  <link rel="icon" type="image/png" href="../../../../assets/favicon.png">
+  <link rel="stylesheet" href="../../../../assets/qrh.css">
+  <script src="../../../../assets/search-data.js" defer></script>
+  <script src="../../../../assets/qrh.js" defer></script>
+  <link rel="stylesheet" href="../../../../assets/feature-visuals.css">
+</head>
+<body data-edition="3.0.6">
+<!-- Developer handbook. Stone-blueprint, Instrument Sans, DM Mono, sharp geometry. -->
+<header class="masthead">
+  <div class="wrap masthead-inner">
+    <a href="#main" class="skip-link">Skip to content</a>
+    <a class="wordmark" href="../../../../index.html"><span class="mark" aria-hidden="true"></span>Milvus QRH</a>
+    <form class="feature-search" role="search" action="../../a-z/index.html" hidden>
+      <label for="feature-search">Find a feature</label>
+      <input id="feature-search" type="search" placeholder="Name or alias…" autocomplete="off" aria-controls="search-results">
+      <div id="search-results" class="search-results" hidden>
+        <p id="search-status" role="status"></p>
+        <ul role="list"></ul>
+      </div>
+    </form>
+    <nav class="masthead-nav" aria-label="Handbook">
+      <a class="link az-link" href="../../a-z/index.html">A–Z</a>
+      <span class="edition-switch">
+        <span class="edition-label">Released 3.0.6</span>
+        <a class="link" href="../../../../preview/index.html">Preview index</a>
+      </span>
+    </nav>
+  </div>
+</header>
+<main class="wrap" id="main" tabindex="-1">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><ol role="list"><li><a class="link" href="../../../../index.html">Milvus</a></li><li><a class="link" href="../index.html">Data lifecycle</a></li><li aria-current="page">Load collection</li></ol></nav>
+  <article class="reading feature-article">
+    <header class="leaf-header">
+      <p class="edition-label">Released 3.0.6</p>
+      <div class="leaf-title">
+        <h1 id="page-heading" tabindex="-1"><span class="node-label" style="view-transition-name: feature-load-collection">Load collection</span></h1>
+        <a class="link raw-link" href="../../../../raw/editions/3.0.6/data-lifecycle/load-collection.md">Read Markdown <span aria-hidden="true">↗</span></a>
+      </div>
+      <p class="definition">Makes collection indexes and fields available for reads.</p>
+    </header>
+    <div class="feature-overview">
+      <section class="feature-visual scenario-visual" aria-labelledby="example">
+    <header class="diagram-heading"><h2 id="example">Example</h2></header>
+    <p>A collection has one embedding field and a category used by filters.</p>
+<table>
+<thead>
+<tr>
+<th>Load selection</th>
+<th>What you can do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Primary key, embedding and category</td>
+<td>Search with a category filter</td>
+</tr>
+<tr>
+<td>Primary key and embedding</td>
+<td>Search by vector. Include category in the loaded scope for category filtering</td>
+</tr>
+</tbody>
+</table>
+
+  </section>
+      <aside class="feature-limits" aria-labelledby="limits"><h2 id="limits">Limits</h2>
+<ul role="list">
+<li><strong>Index first.</strong> The release checks that loaded vector fields have indexes.</li>
+<li><strong>Selective loading.</strong> A nonempty <code>load_fields</code> selection must include the primary field, at least one vector field and any partition or clustering key. Load fields that readers need to filter or return.</li>
+<li><strong>Readiness.</strong> Wait for a loaded state before sending reads. A common unloaded-collection error indicates a readiness problem.</li>
+</ul>
+</aside>
+    </div>
+    <div class="feature-details"><h2 id="connections">Connections</h2>
+<ul role="list">
+<li>
+<p><strong>Used by →</strong> <a href="../../operations/delete/index.html" class="link">Delete</a></p>
+<p>Delete reads the collection to identify keys for a general filter. Direct primary-key deletes can proceed without that read.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_delete.go#L470-L487" class="link">Released Delete dispatch</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_delete.go#L643-L699" class="link">Released expression Delete read path</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_delete.go#L702-L757" class="link">Released primary-key Delete paths</a></p>
+</li>
+<li>
+<p><strong>Used by →</strong> <a href="../../operations/get/index.html" class="link">Get</a></p>
+<p>Get reads the requested entities through Query. The target data must be loaded in this release.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/milvusclient/read.go#L427-L429" class="link">Released Get delegation to Query</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L4416-L4444" class="link">Released unloaded Query test</a></p>
+</li>
+<li>
+<p><strong>Used by →</strong> <a href="../../operations/query/index.html" class="link">Query</a></p>
+<p>Query reads matching rows and their requested fields. Filter and output fields must be available in the loaded scope.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L4416-L4444" class="link">Released unloaded Query test</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/metacache/meta_cache.go#L295-L329" class="link">Released selective-loading validation</a></p>
+</li>
+<li>
+<p><strong>Used by →</strong> <a href="../../operations/search/index.html" class="link">Search</a></p>
+<p>A vector Search reads from loaded segments. Load the indexed vector field and any fields used by the request.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_search_load.py#L79-L122" class="link">Released Search loading test</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L3248-L3298" class="link">Released load and index requirements</a></p>
+</li>
+<li>
+<p><strong>Used by →</strong> <a href="../../operations/upsert/index.html" class="link">Upsert</a></p>
+<p>Milvus reads existing entities in full AutoID and partial Upsert. An ordinary full Upsert with AutoID off can proceed unloaded.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert.go#L317-L373" class="link">Released Upsert mode routing</a></p>
+</li>
+<li>
+<p><strong>Loading changes in →</strong> <a href="../../../../preview/operations/write-auto-load/index.html" class="link">Auto-load for read-dependent writes · Preview · master</a></p>
+<p>Read-dependent writes can bring an unloaded collection to readiness. Set proxy.enableAutoLoad on the reviewed master revision.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/20746425a1e56f7b12709dc64a4b871cb8be338d/configs/milvus.yaml#L483-L487" class="link">Master auto-load setting</a> · <a href="https://github.com/milvus-io/milvus/blob/20746425a1e56f7b12709dc64a4b871cb8be338d/internal/proxy/dml_auto_load_test.go#L153-L238" class="link">Master public-handler auto-load tests</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L3248-L3298" class="link">Released load and index requirements</a></p>
+</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<p>Reviewed against Milvus 3.0.6 sources on 2026-11-20.</p>
+<ul role="list">
+<li><a href="https://milvus.io/docs/load-and-release.md" class="link">Load and release guide</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L3248-L3298" class="link">Released load and index requirements</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/metacache/meta_cache.go#L295-L329" class="link">Released selective-loading validation</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L4416-L4444" class="link">Released unloaded Query test</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_search_load.py#L79-L122" class="link">Released Search loading test</a></li>
+</ul>
+</div>
+  </article>
+</main>
+<footer class="wrap footer">
+  <a class="link" href="../../../../catalog.json">Catalog</a>
+  <a class="link" href="https://github.com/milvus-io/milvus/releases/tag/v3.0.6">Milvus 3.0.6 release</a>
+</footer>
+</body>
+</html>

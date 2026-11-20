@@ -1,21 +1,19 @@
 # Milvus QRH — Quick Reference Handbook
 
-The review demo covers TIMESTAMPTZ and Entity-level TTL in Milvus 3.0.6. Open Data types → TIMESTAMPTZ and change the read time zone to compare the displayed value with the stored instant. On the TTL page, use the three stages to compare Search and Query visibility with segment storage.
+A code-free reference for Milvus engineers and AI agents. The first edition covers 13 features reviewed against Milvus 3.0.6 and one separately evidenced master preview.
 
-- [Open the site](site/index.html)
-- [Browse the released Markdown tree](handbook/editions/3.0.6/README.md)
-- [Read TIMESTAMPTZ](handbook/editions/3.0.6/data-types/timestamptz.md)
-- [Read Entity-level TTL](handbook/editions/3.0.6/data-lifecycle/retention/entity-ttl.md)
-- [Read the machine catalog](site/catalog.json)
-- [Review the remaining pilot inventory](inventory/coverage.yaml)
-- [Read the demo verification notes](REVIEW.md)
+- [Open the released site](site/index.html) · [Released A–Z](site/editions/3.0.6/a-z/index.html)
+- [Read TIMESTAMPTZ](site/editions/3.0.6/data-types/timestamptz/index.html) · [Trace Entity-level TTL](site/editions/3.0.6/data-lifecycle/retention/entity-ttl/index.html)
+- [Browse Operations](site/editions/3.0.6/operations/index.html) · [Open the master preview](site/preview/index.html)
+- [Released Markdown tree](handbook/editions/3.0.6/README.md) · [Preview Markdown tree](handbook/preview/README.md) · [Published catalog](site/catalog.json)
+- [Coverage and source findings](inventory/README.md) · [Pilot acceptance review](REVIEW.md)
 
 ## Local viewing
 
-Open `site/index.html` in a browser. Page navigation, search, fonts and A–Z work from disk. To see the shared-element transition in a supporting browser, run `python3 -m http.server 8000 --bind 127.0.0.1 --directory site` from the repository root and open [the local site](http://127.0.0.1:8000/index.html).
+Open `site/index.html` in a browser. Navigation, search, A–Z, the timestamp controls and the expiry walkthrough work directly from disk. To see the shared-element zoom in a supporting browser, serve the site from the repository root with `python3 -m http.server 8000 --bind 127.0.0.1 --directory site`, then [open the local site](http://127.0.0.1:8000/index.html).
 
 ## Authoring and checks
 
-Use Node 22 or later. Run `npm ci` to install the locked dependencies, `npm run build` to regenerate Markdown and the site, and `npm run check` to detect drift. Edit the front matter and prose in `handbook/`. The build creates the introduction, branch lists, source lists and both directions of each reviewed relationship. Edit the relationship once on its originating topic.
+Use Node 22 or later. Run `npm ci` to install the locked dependencies, `npm run build` to regenerate Markdown and the site, `npm run check` to detect output drift, and `npm test` to exercise the pilot content and validation rules.
 
-Keep released source links pinned through [the edition register](inventory/editions.yaml) and [the source register](inventory/sources.yaml). The review date records a source inspection. The upstream server tests were read for this demo. Four connection targets currently open upstream guides. Their QRH articles and the master preview are listed in the pilot inventory for the next stage.
+Edit the front matter and prose in `handbook/`. The build generates the introduction, branch links, citations and both directions of each reviewed relationship. Author a relationship once on its originating topic. Use the edition pins and source register to distinguish released source, released tests and preview evidence. Paths in the machine catalog resolve relative to `site/catalog.json`. [Edition pins](inventory/editions.yaml) · [Source register](inventory/sources.yaml)

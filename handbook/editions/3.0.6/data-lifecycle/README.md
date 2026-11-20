@@ -16,5 +16,7 @@ Control how long entities stay visible.
 <!-- qrh:intro:end -->
 
 <!-- qrh:children:start -->
+- [Compaction](compaction.md) — Rewrites selected segments to improve storage layout and remove eligible obsolete rows.
+- [Load collection](load-collection.md) — Makes collection indexes and fields available for reads.
 - [Retention](retention/README.md) — Set a deadline for each row or a duration for a collection.
 <!-- qrh:children:end -->

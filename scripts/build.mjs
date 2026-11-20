@@ -4,21 +4,25 @@ import Ajv from 'ajv';
 import MarkdownIt from 'markdown-it';
 import { parse as yaml } from 'yaml';
 import { documentPage, treePage, leafPage, indexPage, movedPage, relative } from '../src/templates/pages.mjs';
-import { featureVisual, visualExamples } from '../src/templates/feature-visuals.mjs';
+import { featureVisual, scenarioVisual, visualExamples } from '../src/templates/feature-visuals.mjs';
 
 const check = process.argv.includes('--check');
 const read = filename => readFile(filename, 'utf8');
 const readYaml = async filename => yaml(await read(filename));
-const { released: edition, previousAddresses = [] } = await readYaml('inventory/editions.yaml');
-const { pending } = await readYaml('inventory/coverage.yaml');
+const { released, preview, previousAddresses = [] } = await readYaml('inventory/editions.yaml');
+const editions = [released, preview];
+const editionById = new Map(editions.map(edition => [edition.id, edition]));
+const editionDirectory = edition => edition === preview ? 'preview' : `editions/${edition.id}`;
+const indexFor = edition => path.join(editionDirectory(edition), 'a-z', 'index.html');
 const sourceConfigs = await readYaml('inventory/sources.yaml');
 const predicates = await readYaml('schema/relation-types.yaml');
 const validate = new Ajv({ allErrors: true }).compile(JSON.parse(await read('schema/topic.schema.json')));
-const rootDir = `handbook/editions/${edition.id}`;
 const topics = new Map();
 const edges = new Map();
 const outputs = new Map();
 const canonical = new Map();
+const key = (edition, id) => `${edition}:${id}`;
+const getTopic = (edition, id) => topics.get(key(edition, id));
 
 function demand(condition, message) {
   if (!condition) throw new Error(message);
@@ -26,45 +30,51 @@ function demand(condition, message) {
 
 const sources = Object.fromEntries(Object.entries(sourceConfigs).map(([id, config]) => {
   const { label, type, symbol, path: file, lines } = config;
+  const evidenceEdition = editionById.get(config.edition ?? released.id);
+  demand(evidenceEdition, `Unknown source edition: ${id}`);
   if (type !== 'guide') {
     demand(['server', 'test', 'design'].includes(type) && file && /^L\d+(?:-L\d+)?$/.test(lines) && symbol,
       `Invalid pinned source: ${id}`);
   }
   const url = type === 'guide' ? config.url
-    : `https://github.com/milvus-io/milvus/blob/${edition.serverRevision}/${file}#${lines}`;
+    : `https://github.com/milvus-io/milvus/blob/${evidenceEdition.serverRevision}/${file}#${lines}`;
   demand(URL.canParse(url) && new URL(url).protocol === 'https:', `Invalid source URL: ${id}`);
-  return [id, { id, label, type, url, ...(symbol ? { symbol, revision: edition.serverRevision } : {}) }];
+  return [id, { id, label, type, url, ...(symbol ? { symbol, edition: evidenceEdition.id, revision: evidenceEdition.serverRevision } : {}) }];
 }));
 
-const files = (await readdir(rootDir, { recursive: true })).filter(file => file.endsWith('.md')).sort();
-for (const file of files) {
-  const filename = path.join(rootDir, file);
-  const original = await read(filename);
-  const parts = /^---\n([\s\S]+?)\n---\n+([\s\S]+)$/.exec(original);
-  demand(parts, `Missing front matter: ${filename}`);
-  const [, front, body] = parts;
-  const topic = yaml(front);
-  demand(validate(topic), `${filename}: ${JSON.stringify(validate.errors)}`);
-  demand(topic.edition === edition.id, `Edition mismatch: ${filename}`);
-  demand(!topics.has(topic.id), `Duplicate topic: ${topic.id}`);
-  const isBranch = topic.kind === 'branch';
-  demand((path.basename(file) === 'README.md') === isBranch, `Unexpected topic file: ${file}`);
-  if (topic.parent) {
-    const slug = isBranch ? path.basename(path.dirname(file)) : path.basename(file, '.md');
-    demand(slug === topic.id, `Topic ID and filename differ: ${file}`);
+for (const edition of editions) {
+  const namespace = editionDirectory(edition);
+  const rootDir = path.join('handbook', namespace);
+  const files = (await readdir(rootDir, { recursive: true })).filter(file => file.endsWith('.md')).sort();
+  for (const file of files) {
+    const filename = path.join(rootDir, file);
+    const original = await read(filename);
+    const parts = /^---\n([\s\S]+?)\n---\n+([\s\S]+)$/.exec(original);
+    demand(parts, `Missing front matter: ${filename}`);
+    const [, front, body] = parts;
+    const topic = yaml(front);
+    demand(validate(topic), `${filename}: ${JSON.stringify(validate.errors)}`);
+    demand(topic.edition === edition.id, `Edition mismatch: ${filename}`);
+    demand(!getTopic(edition.id, topic.id), `Duplicate topic: ${topic.id}`);
+    const isBranch = topic.kind === 'branch';
+    demand((path.basename(file) === 'README.md') === isBranch, `Unexpected topic file: ${file}`);
+    if (topic.parent) {
+      const slug = isBranch ? path.basename(path.dirname(file)) : path.basename(file, '.md');
+      demand(slug === topic.id, `Topic ID and filename differ: ${file}`);
+    }
+    const directory = isBranch ? path.dirname(file) : file.slice(0, -3);
+    const html = topic.parent ? path.join(namespace, directory, 'index.html') : edition === preview ? 'preview/index.html' : 'index.html';
+    const markdown = path.join('raw', namespace, file);
+    topics.set(key(edition.id, topic.id), { ...topic, file, filename, original, front, body, html, markdown, incoming: [] });
   }
-  const directory = isBranch ? path.dirname(file) : file.slice(0, -3);
-  const html = topic.parent ? path.join('editions', edition.id, directory, 'index.html') : 'index.html';
-  const markdown = path.join('raw', 'editions', edition.id, file);
-  topics.set(topic.id, { ...topic, file, filename, original, front, body, html, markdown, incoming: [] });
+  const root = getTopic(edition.id, 'milvus');
+  demand(root && !root.parent && root.kind === 'branch', `Missing Milvus root: ${edition.id}`);
 }
 
-const root = topics.get('milvus');
-demand(root && !root.parent && root.kind === 'branch', 'Missing Milvus root');
 function lineage(topic) {
   const sequence = [topic];
   while (topic.parent) {
-    const parent = topics.get(topic.parent);
+    const parent = getTopic(topic.edition, topic.parent);
     demand(parent?.kind === 'branch', `Missing parent branch: ${topic.parent}`);
     demand(!sequence.includes(parent), `Parent cycle at ${parent.id}`);
     demand(path.dirname(topic.file) === path.dirname(parent.file) ||
@@ -73,31 +83,36 @@ function lineage(topic) {
     sequence.unshift(parent);
     topic = parent;
   }
-  demand(topic === root, `Orphan: ${sequence.at(-1).id}`);
+  demand(topic === getTopic(topic.edition, 'milvus'), `Orphan: ${sequence.at(-1).id}`);
   return sequence;
 }
 
 for (const topic of topics.values()) {
   topic.lineage = lineage(topic);
   topic.trail = topic.lineage.map(ancestor => ancestor.title);
-  for (const id of topic.sources ?? []) demand(sources[id], `Unknown source: ${id}`);
+  for (const id of topic.sources ?? []) demand(Object.hasOwn(sources, id), `Unknown source: ${id}`);
   for (const relation of topic.relationships ?? []) {
-    const { id, target, predicate, evidence } = relation;
+    const { id, target, targetEdition = topic.edition, editionLabel, predicate, evidence } = relation;
+    const destination = getTopic(targetEdition, target);
+    const crossing = targetEdition !== topic.edition;
     demand(!edges.has(id), `Duplicate relationship: ${id}`);
-    demand(target !== topic.id && (topics.has(target) || sources[pending[target]?.source]), `Unknown relationship target: ${target}`);
+    demand(destination && destination !== topic, `Unknown relationship target: ${targetEdition}/${target}`);
+    demand(crossing ? editionLabel === editionById.get(targetEdition).label : !editionLabel,
+      `Unlabeled or mismatched edition crossing: ${id}`);
     demand(Object.hasOwn(predicates, predicate), `Invalid predicate: ${predicate}`);
-    demand(evidence.every(id => sources[id]), `Unknown relationship citation: ${id}`);
-    demand(evidence.some(id => ['server', 'test'].includes(sources[id].type)), `Missing release evidence: ${id}`);
+    demand(evidence.every(id => Object.hasOwn(sources, id)), `Unknown relationship citation: ${id}`);
+    demand(evidence.some(id => sources[id].edition === topic.edition && ['server', 'test'].includes(sources[id].type)),
+      `Missing edition-pinned evidence: ${id}`);
     const edge = {
-      ...relation, edition: edition.id, from: topic.id,
-      review: { ...topic.review, revision: edition.serverRevision },
+      ...relation, edition: topic.edition, targetEdition, from: topic.id,
+      review: { ...topic.review, revision: editionById.get(topic.edition).serverRevision },
     };
     edges.set(id, edge);
-    topics.get(target)?.incoming.push(edge);
+    destination.incoming.push(edge);
   }
 }
 
-const md = new MarkdownIt({ html: false });
+const md = new MarkdownIt({ html: true });
 md.renderer.rules.heading_open = (tokens, index, options, env, renderer) => {
   const slug = tokens[index + 1].content.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-$/, '');
   tokens[index].attrSet('id', slug);
@@ -109,15 +124,18 @@ md.renderer.rules.bullet_list_open = (tokens, index, options, env, renderer) => 
 };
 const defaultLink = md.renderer.rules.link_open ?? ((tokens, index, options, env, renderer) =>
   renderer.renderToken(tokens, index, options));
-const htmlByMarkdown = new Map([...topics.values()].map(topic => [topic.file, topic.html]));
+const topicByMarkdown = new Map([...topics.values()].map(topic => [topic.filename, topic]));
 md.renderer.rules.link_open = (tokens, index, options, env, renderer) => {
   const href = tokens[index].attrGet('href');
   tokens[index].attrJoin('class', 'link');
   if (!href.startsWith('https://')) {
     const [local, fragment] = href.split('#');
-    const target = local ? htmlByMarkdown.get(path.normalize(path.join(path.dirname(env.file), local))) : env.html;
-    demand(target, `Broken Markdown link in ${env.file}: ${href}`);
-    tokens[index].attrSet('href', (local ? relative(env.html, target) : '') + (fragment ? `#${fragment}` : ''));
+    const target = local ? topicByMarkdown.get(path.normalize(path.join(path.dirname(env.filename), local))) : env;
+    demand(target, `Broken Markdown link in ${env.filename}: ${href}`);
+    const linkText = tokens[index + 1].content;
+    demand(target.edition === env.edition || linkText.includes(editionById.get(target.edition).label),
+      `Unlabeled Markdown edition crossing in ${env.filename}: ${href}`);
+    tokens[index].attrSet('href', (local ? relative(env.html, target.html) : '') + (fragment ? `#${fragment}` : ''));
   }
   return defaultLink(tokens, index, options, env, renderer);
 };
@@ -139,36 +157,58 @@ function sourceLink(id) {
 
 function relationMarkdown(topic, edge, direction) {
   const id = direction === 'forward' ? edge.target : edge.from;
-  const other = topics.get(id);
-  const title = other?.title ?? pending[id].title;
-  const link = other ? relative(topic.file, other.file) : sources[pending[id].source].url;
-  return `- **${predicates[edge.predicate][direction]} →** [${title}${other ? '' : ' · upstream'}](${link})\n\n` +
+  const other = getTopic(direction === 'forward' ? edge.targetEdition : edge.edition, id);
+  const title = other.title + (other.edition === topic.edition ? '' : ` · ${editionById.get(other.edition).label}`);
+  const link = relative(topic.filename, other.filename);
+  return `- **${predicates[edge.predicate][direction]} →** [${title}](${link})\n\n` +
     `  ${edge.explanation} ${edge.condition}\n\n  ${edge.evidence.map(sourceLink).join(' · ')}`;
 }
 
 function renderLeaf(topic, tokens) {
   const render = part => md.renderer.render(part, md.options, topic);
-  if (!Object.hasOwn(visualExamples, topic.id)) return { article: render(tokens) };
-
+  const exampleHeading = Object.hasOwn(visualExamples, topic.id) ? visualExamples[topic.id] : 'Example';
   const example = tokens.findIndex((token, i) =>
-    token.type === 'heading_open' && tokens[i + 1].content === visualExamples[topic.id]);
+    token.type === 'heading_open' && tokens[i + 1].content === exampleHeading);
   const end = tokens.findIndex((token, i) => i > example && token.type === 'heading_open' && token.tag === 'h2');
   demand(example > 0 && end > example, `Missing walkthrough section in ${topic.file}`);
+  const interactive = Object.hasOwn(visualExamples, topic.id);
+  const transcript = render(tokens.slice(example + 3, end));
+
   return {
     limits: render(tokens.slice(0, example)),
-    visual: featureVisual(topic.id, render(tokens.slice(example + 3, end))),
+    visual: interactive ? featureVisual(topic.id, transcript) : scenarioVisual(transcript),
+    interactive,
     article: render(tokens.slice(end)),
   };
 }
 
 const branchOrder = ['data-types', 'collections-schema', 'operations', 'indexes-retrieval', 'data-lifecycle', 'deploy-operate', 'tools-integrations'];
 const leaves = [...topics.values()].filter(topic => topic.kind === 'leaf');
-const index = path.join('editions', edition.id, 'a-z', 'index.html');
+const operationsOrder = ['insert', 'upsert', 'delete', 'get', 'search', 'query'];
+const question = {
+  title: 'Can a timestamp determine when an individual row disappears from search?',
+  links: [
+    { topic: getTopic(released.id, 'timestamptz'), label: 'See the time-zone diagram' },
+    { topic: getTopic(released.id, 'entity-ttl'), label: 'Trace row expiry' },
+  ],
+};
+function switchFor(edition, id) {
+  const other = edition === released ? preview : released;
+  const match = id && id !== 'milvus' ? getTopic(other.id, id) : null;
+  return {
+    page: match?.html ?? getTopic(other.id, 'milvus').html,
+    label: match ? other.label : other === preview ? 'Preview index' : 'Released index',
+  };
+}
+
 for (const topic of topics.values()) {
+  const edition = editionById.get(topic.edition);
+  const root = getTopic(edition.id, 'milvus');
   const introduction = `# ${topic.title}\n\n${edition.label}\n\n${topic.summary}`;
   let body = block(topic.body, 'intro', introduction);
-  const children = [...topics.values()].filter(child => child.parent === topic.id);
-  if (topic === root) children.sort((a, b) => branchOrder.indexOf(a.id) - branchOrder.indexOf(b.id));
+  const children = [...topics.values()].filter(child => child.edition === topic.edition && child.parent === topic.id);
+  const ordering = topic === root ? branchOrder : topic.id === 'operations' ? operationsOrder : null;
+  if (ordering) children.sort((a, b) => ordering.indexOf(a.id) - ordering.indexOf(b.id));
   if (topic.kind === 'branch') {
     demand(children.length, `Empty branch: ${topic.id}`);
     const links = children.map(child => `- [${child.title}](${relative(topic.file, child.file)}) — ${child.summary}`);
@@ -179,8 +219,10 @@ for (const topic of topics.values()) {
       ...topic.incoming.map(edge => relationMarkdown(topic, edge, 'inverse')),
     ];
     body = block(body, 'connections', `## Connections\n\n${relationships.join('\n\n')}`);
-    body = block(body, 'sources', `## Sources\n\nReviewed against Milvus ${edition.id} sources on ${topic.review.date}.\n\n` +
-      topic.sources.map(id => `- ${sourceLink(id)}`).join('\n'));
+    const review = edition === preview
+      ? `Reviewed against master revision [${edition.serverRevision}](${edition.upstream}) on ${topic.review.date}.`
+      : `Reviewed against Milvus ${edition.id} sources on ${topic.review.date}.`;
+    body = block(body, 'sources', `## Sources\n\n${review}\n\n` + topic.sources.map(id => `- ${sourceLink(id)}`).join('\n'));
   }
   const materialized = `---\n${topic.front}\n---\n\n${body}`;
   canonical.set(topic.filename, materialized);
@@ -190,24 +232,19 @@ for (const topic of topics.values()) {
   const tokens = md.parse(article, topic);
   const parsed = tokens.flatMap(token => [token, ...(token.children ?? [])]);
   for (const token of parsed) {
-    demand(!['fence', 'code_block'].includes(token.type), `Executable snippet in ${topic.file}`);
+    demand(!['fence', 'code_block', 'html_inline', 'html_block'].includes(token.type), `Executable snippet or raw HTML in ${topic.file}`);
     if (token.type === 'code_inline') {
       demand(/^[a-z_][a-z0-9_.-]*$/i.test(token.content), `Expected an identifier in ${topic.file}`);
     }
   }
   const leaf = topic.kind === 'leaf' ? renderLeaf(topic, tokens) : null;
   const pageBody = topic.kind === 'branch'
-    ? treePage(topic, children, topic.lineage, {
-      title: 'Can a timestamp determine when an individual row disappears from search?',
-      links: [
-        { topic: topics.get('timestamptz'), label: 'See the time-zone diagram' },
-        { topic: topics.get('entity-ttl'), label: 'Trace row expiry' },
-      ],
-    })
+    ? treePage(topic, children, topic.lineage, edition === released ? question : null)
     : leafPage(topic, topic.lineage, edition, leaf);
   outputs.set(topic.html, documentPage({
-    page: topic.html, title: topic.parent ? topic.title : 'Quick Reference Handbook',
-    summary: topic.summary, body: pageBody, edition, home: root.html, index, hasVisual: Boolean(leaf?.visual),
+    page: topic.html, title: topic.parent || edition === preview ? topic.title : 'Quick Reference Handbook',
+    summary: topic.summary, body: pageBody, edition, home: root.html, index: indexFor(edition),
+    switchEdition: switchFor(edition, topic.id), hasVisual: Boolean(leaf?.visual), interactive: leaf?.interactive,
   }));
 }
 
@@ -217,7 +254,7 @@ const entries = [...topics.values()].map(topic => ({
   html: topic.html, markdown: topic.markdown,
   ...(topic.review ? {
     applicability: topic.applicability,
-    verification: { ...topic.review, revision: edition.serverRevision },
+    verification: { ...topic.review, revision: editionById.get(topic.edition).serverRevision },
     sources: topic.sources.map(id => sources[id]),
     outgoing: topic.relationships.map(edge => edge.id),
     incoming: topic.incoming.map(edge => edge.id),
@@ -225,22 +262,33 @@ const entries = [...topics.values()].map(topic => ({
 }));
 const relationships = [...edges.values()].map(edge => ({
   ...edge, labels: predicates[edge.predicate], evidence: edge.evidence.map(id => sources[id]),
-  targetAvailability: topics.has(edge.target)
-    ? { status: 'published' }
-    : { status: 'pending', title: pending[edge.target].title, upstream: sources[pending[edge.target].source].url },
+  targetAvailability: { status: 'published' },
 }));
-outputs.set('catalog.json', JSON.stringify({ schemaVersion: 1, editions: [edition], topics: entries, relationships }, null, 2) + '\n');
-outputs.set('assets/search-data.js', `window.qrhSearch = ${JSON.stringify(entries.filter(topic => topic.kind === 'leaf'))};\n`);
-outputs.set(index, documentPage({
-  page: index, title: 'A–Z', summary: 'Milvus 3.0.6 features by name.',
-  body: indexPage(index, root, leaves.sort((a, b) => a.title.localeCompare(b.title, 'en'))),
-  edition, home: root.html, index,
+const editionEntries = editions.map(edition => ({
+  ...edition, html: getTopic(edition.id, 'milvus').html, markdown: getTopic(edition.id, 'milvus').markdown,
+  index: indexFor(edition),
 }));
+outputs.set('catalog.json', JSON.stringify({ schemaVersion: 1, editions: editionEntries, topics: entries, relationships }, null, 2) + '\n');
+const searchEntries = entries.filter(topic => topic.kind === 'leaf').map(topic => ({
+  title: topic.title, definition: topic.definition, aliases: topic.aliases, trail: topic.trail,
+  edition: topic.edition, editionLabel: editionById.get(topic.edition).label, html: topic.html,
+}));
+outputs.set('assets/search-data.js', `window.qrhSearch = ${JSON.stringify(searchEntries)};\n`);
+for (const edition of editions) {
+  const root = getTopic(edition.id, 'milvus');
+  const index = indexFor(edition);
+  const topicsInEdition = leaves.filter(topic => topic.edition === edition.id)
+    .sort((a, b) => a.title.localeCompare(b.title, 'en'));
+  outputs.set(index, documentPage({
+    page: index, title: 'A–Z', summary: `${edition.label} features by name.`,
+    body: indexPage(index, root, topicsInEdition), edition, home: root.html, index, switchEdition: switchFor(edition),
+  }));
+}
 for (const { file, id } of previousAddresses) {
   demand(typeof file === 'string' && file.endsWith('.md') && !file.startsWith('.') &&
     !path.isAbsolute(file) && path.normalize(file) === file, `Invalid previous file: ${file}`);
-  const topic = topics.get(id);
-  const directory = path.join('editions', edition.id);
+  const topic = getTopic(released.id, id);
+  const directory = editionDirectory(released);
   const page = path.join(directory, file.endsWith('/README.md') ? path.dirname(file) : file.slice(0, -3), 'index.html');
   const markdown = path.join('raw', directory, file);
   demand(topic && !outputs.has(page) && !outputs.has(markdown), `Invalid previous address: ${file}`);
@@ -270,6 +318,27 @@ for (const [filename, content] of [...outputs].filter(([filename]) => filename.e
 for (const topic of entries) {
   demand(outputs.has(topic.html) && outputs.has(topic.markdown), `Broken catalog link: ${topic.id}`);
 }
+for (const [filename, content] of outputs) {
+  if (!filename.endsWith('.md')) continue;
+  const body = content.replace(/^---\n[\s\S]+?\n---\n/, '');
+  for (const token of md.parse(body).flatMap(token => token.children ?? [])) {
+    if (token.type !== 'link_open') continue;
+    const href = token.attrGet('href');
+    if (href.startsWith('https://')) continue;
+    const [file] = href.split('#');
+    const target = file ? path.normalize(path.join(path.dirname(filename), file)) : filename;
+    demand(outputs.has(target), `Broken raw link in ${filename}: ${href}`);
+  }
+}
+
+if (check) {
+  const siteFiles = await readdir('site', { recursive: true, withFileTypes: true });
+  for (const entry of siteFiles.filter(entry => entry.isFile())) {
+    const file = path.relative('site', path.join(entry.parentPath, entry.name));
+    if (file.split('/').includes('.taste-skill') || entry.name === '.DS_Store') continue;
+    demand(outputs.has(file), `Unexpected generated file: site/${file}`);
+  }
+}
 
 const generated = new Map([...canonical, ...[...outputs].map(([file, content]) => [`site/${file}`, content])]);
 for (const [file, content] of generated) {
@@ -282,4 +351,4 @@ for (const [file, content] of generated) {
     await writeFile(file, bytes);
   }
 }
-console.log(`${check ? 'Checked' : 'Built'} ${leaves.length} released leaves, ${topics.size - leaves.length} branches, and ${edges.size} relationships.`);
+console.log(`${check ? 'Checked' : 'Built'} ${leaves.filter(topic => topic.edition === released.id).length} released leaves, ${leaves.filter(topic => topic.edition === preview.id).length} preview leaves, ${topics.size - leaves.length} branches, and ${edges.size} relationships.`);

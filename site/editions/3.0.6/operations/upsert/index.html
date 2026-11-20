@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="sharp">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="theme-color" content="#dfdedb">
+  <meta name="description" content="Inserts a row or updates the entity identified by its primary key.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Upsert">
+  <meta property="og:description" content="Inserts a row or updates the entity identified by its primary key.">
+  <title>Upsert · Milvus QRH</title>
+  <link rel="icon" type="image/png" href="../../../../assets/favicon.png">
+  <link rel="stylesheet" href="../../../../assets/qrh.css">
+  <script src="../../../../assets/search-data.js" defer></script>
+  <script src="../../../../assets/qrh.js" defer></script>
+  <link rel="stylesheet" href="../../../../assets/feature-visuals.css">
+</head>
+<body data-edition="3.0.6">
+<!-- Developer handbook. Stone-blueprint, Instrument Sans, DM Mono, sharp geometry. -->
+<header class="masthead">
+  <div class="wrap masthead-inner">
+    <a href="#main" class="skip-link">Skip to content</a>
+    <a class="wordmark" href="../../../../index.html"><span class="mark" aria-hidden="true"></span>Milvus QRH</a>
+    <form class="feature-search" role="search" action="../../a-z/index.html" hidden>
+      <label for="feature-search">Find a feature</label>
+      <input id="feature-search" type="search" placeholder="Name or alias…" autocomplete="off" aria-controls="search-results">
+      <div id="search-results" class="search-results" hidden>
+        <p id="search-status" role="status"></p>
+        <ul role="list"></ul>
+      </div>
+    </form>
+    <nav class="masthead-nav" aria-label="Handbook">
+      <a class="link az-link" href="../../a-z/index.html">A–Z</a>
+      <span class="edition-switch">
+        <span class="edition-label">Released 3.0.6</span>
+        <a class="link" href="../../../../preview/index.html">Preview index</a>
+      </span>
+    </nav>
+  </div>
+</header>
+<main class="wrap" id="main" tabindex="-1">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><ol role="list"><li><a class="link" href="../../../../index.html">Milvus</a></li><li><a class="link" href="../index.html">Operations</a></li><li aria-current="page">Upsert</li></ol></nav>
+  <article class="reading feature-article">
+    <header class="leaf-header">
+      <p class="edition-label">Released 3.0.6</p>
+      <div class="leaf-title">
+        <h1 id="page-heading" tabindex="-1"><span class="node-label" style="view-transition-name: feature-upsert">Upsert</span></h1>
+        <a class="link raw-link" href="../../../../raw/editions/3.0.6/operations/upsert.md">Read Markdown <span aria-hidden="true">↗</span></a>
+      </div>
+      <p class="definition">Inserts a row or updates the entity identified by its primary key.</p>
+    </header>
+    <div class="feature-overview">
+      <section class="feature-visual scenario-visual" aria-labelledby="example">
+    <header class="diagram-heading"><h2 id="example">Example</h2></header>
+    <p>An existing product has a title, price and embedding. Only its price changes.</p>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Full Upsert</td>
+<td>Send the replacement title, price and embedding</td>
+</tr>
+<tr>
+<td>Partial Upsert</td>
+<td>Send the existing key and the new price. The omitted title and embedding are retained</td>
+</tr>
+</tbody>
+</table>
+
+  </section>
+      <aside class="feature-limits" aria-labelledby="limits"><h2 id="limits">Limits</h2>
+<ul role="list">
+<li><strong>Full Upsert.</strong> Send the replacement fields. Omitted fields follow insertion defaults or validation rules.</li>
+<li><strong>Partial Upsert.</strong> Use <code>partial_update</code> for a field-level change. Milvus reads the existing row and keeps omitted values. A missing row needs a complete insertable payload, and field-path replacement requires existing keys.</li>
+<li><strong>AutoID in 3.0.6.</strong> The release tests preserve existing keys in both modes. An insertable missing row receives an allocated key. Check the returned IDs.</li>
+<li><strong>Load state.</strong> Load before using partial Upsert or full Upsert with <code>autoID</code> enabled. Full Upsert with AutoID off can write without the lookup.</li>
+</ul>
+</aside>
+    </div>
+    <div class="feature-details"><h2 id="connections">Connections</h2>
+<ul role="list">
+<li>
+<p><strong>Uses →</strong> <a href="../../collections-schema/identity/primary-key/index.html" class="link">Primary key</a></p>
+<p>The supplied key identifies which entity to update. With AutoID, the released server preserves an existing key and allocates one for an eligible missing row.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert_test.go#L2932-L2966" class="link">Released full AutoID key test</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert_test.go#L2874-L2929" class="link">Released partial AutoID merge test</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert.go#L655-L688" class="link">Released partial Upsert missing-key handling</a></p>
+</li>
+<li>
+<p><strong>Requires →</strong> <a href="../../data-lifecycle/load-collection/index.html" class="link">Load collection</a></p>
+<p>Milvus reads existing entities in full AutoID and partial Upsert. An ordinary full Upsert with AutoID off can proceed unloaded.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert.go#L317-L373" class="link">Released Upsert mode routing</a></p>
+</li>
+<li>
+<p><strong>Loading changes in →</strong> <a href="../../../../preview/operations/write-auto-load/index.html" class="link">Auto-load for read-dependent writes · Preview · master</a></p>
+<p>Partial and full AutoID Upsert can automatically load during their read stage. Enable proxy.enableAutoLoad. Ordinary full Upsert with AutoID off still has no read stage.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/20746425a1e56f7b12709dc64a4b871cb8be338d/internal/proxy/dml/task_upsert.go#L250-L283" class="link">Master Upsert read retry</a> · <a href="https://github.com/milvus-io/milvus/blob/20746425a1e56f7b12709dc64a4b871cb8be338d/internal/proxy/dml_auto_load_test.go#L153-L238" class="link">Master public-handler auto-load tests</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert.go#L317-L373" class="link">Released Upsert mode routing</a></p>
+</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<p>Reviewed against Milvus 3.0.6 sources on 2026-11-20.</p>
+<ul role="list">
+<li><a href="https://milvus.io/docs/upsert-entities.md" class="link">Upsert guide</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert.go#L317-L373" class="link">Released Upsert mode routing</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert_test.go#L2932-L2966" class="link">Released full AutoID key test</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert_test.go#L2874-L2929" class="link">Released partial AutoID merge test</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert.go#L655-L688" class="link">Released partial Upsert missing-key handling</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert_test.go#L4076-L4118" class="link">Released partial AutoID insertion test</a></li>
+</ul>
+</div>
+  </article>
+</main>
+<footer class="wrap footer">
+  <a class="link" href="../../../../catalog.json">Catalog</a>
+  <a class="link" href="https://github.com/milvus-io/milvus/releases/tag/v3.0.6">Milvus 3.0.6 release</a>
+</footer>
+</body>
+</html>

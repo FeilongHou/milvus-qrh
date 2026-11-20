@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="sharp">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="theme-color" content="#dfdedb">
+  <meta name="description" content="Rewrites selected segments to improve storage layout and remove eligible obsolete rows.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Compaction">
+  <meta property="og:description" content="Rewrites selected segments to improve storage layout and remove eligible obsolete rows.">
+  <title>Compaction · Milvus QRH</title>
+  <link rel="icon" type="image/png" href="../../../../assets/favicon.png">
+  <link rel="stylesheet" href="../../../../assets/qrh.css">
+  <script src="../../../../assets/search-data.js" defer></script>
+  <script src="../../../../assets/qrh.js" defer></script>
+  <link rel="stylesheet" href="../../../../assets/feature-visuals.css">
+</head>
+<body data-edition="3.0.6">
+<!-- Developer handbook. Stone-blueprint, Instrument Sans, DM Mono, sharp geometry. -->
+<header class="masthead">
+  <div class="wrap masthead-inner">
+    <a href="#main" class="skip-link">Skip to content</a>
+    <a class="wordmark" href="../../../../index.html"><span class="mark" aria-hidden="true"></span>Milvus QRH</a>
+    <form class="feature-search" role="search" action="../../a-z/index.html" hidden>
+      <label for="feature-search">Find a feature</label>
+      <input id="feature-search" type="search" placeholder="Name or alias…" autocomplete="off" aria-controls="search-results">
+      <div id="search-results" class="search-results" hidden>
+        <p id="search-status" role="status"></p>
+        <ul role="list"></ul>
+      </div>
+    </form>
+    <nav class="masthead-nav" aria-label="Handbook">
+      <a class="link az-link" href="../../a-z/index.html">A–Z</a>
+      <span class="edition-switch">
+        <span class="edition-label">Released 3.0.6</span>
+        <a class="link" href="../../../../preview/index.html">Preview index</a>
+      </span>
+    </nav>
+  </div>
+</header>
+<main class="wrap" id="main" tabindex="-1">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><ol role="list"><li><a class="link" href="../../../../index.html">Milvus</a></li><li><a class="link" href="../index.html">Data lifecycle</a></li><li aria-current="page">Compaction</li></ol></nav>
+  <article class="reading feature-article">
+    <header class="leaf-header">
+      <p class="edition-label">Released 3.0.6</p>
+      <div class="leaf-title">
+        <h1 id="page-heading" tabindex="-1"><span class="node-label" style="view-transition-name: feature-compaction">Compaction</span></h1>
+        <a class="link raw-link" href="../../../../raw/editions/3.0.6/data-lifecycle/compaction.md">Read Markdown <span aria-hidden="true">↗</span></a>
+      </div>
+      <p class="definition">Rewrites selected segments to improve storage layout and remove eligible obsolete rows.</p>
+    </header>
+    <div class="feature-overview">
+      <section class="feature-visual scenario-visual" aria-labelledby="example">
+    <header class="diagram-heading"><h2 id="example">Example</h2></header>
+    <p>Two eligible segments hold active, deleted and expired rows.</p>
+<table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>What changes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Before rewrite</td>
+<td>The old segments can still contain rows filtered out on read</td>
+</tr>
+<tr>
+<td>MixCompaction</td>
+<td>Selected segments are replaced. Eligible obsolete rows can be omitted</td>
+</tr>
+<tr>
+<td>Afterwards</td>
+<td>The active rows remain available and unselected segments stay active</td>
+</tr>
+</tbody>
+</table>
+
+  </section>
+      <aside class="feature-limits" aria-labelledby="limits"><h2 id="limits">Limits</h2>
+<ul role="list">
+<li><strong>Selection.</strong> A compaction job works on eligible segments. The released MixCompaction test waits for source indexes and checks selected and unselected segments separately.</li>
+<li><strong>Read versus storage.</strong> Delete and TTL can change visibility before a rewrite happens.</li>
+<li><strong>Completion.</strong> A manual request identifies a job. Inspect its completion and the rewritten segments when checking storage effects.</li>
+</ul>
+</aside>
+    </div>
+    <div class="feature-details"><h2 id="connections">Connections</h2>
+<ul role="list">
+<li>
+<p><strong>Reclaims data expired by →</strong> <a href="../retention/collection-ttl/index.html" class="link">Collection-level TTL</a></p>
+<p>A later rewrite can omit rows past the shared retention interval. The compaction must process the affected segments.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/compaction/entity_filter.go#L104-L121" class="link">Released compaction age calculation</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datanode/compactor/mix_compactor.go#L337-L390" class="link">Released segment rewrite</a></p>
+</li>
+<li>
+<p><strong>Reclaims data expired by →</strong> <a href="../retention/entity-ttl/index.html" class="link">Entity-level TTL</a></p>
+<p>Compaction omits expired rows from the rewritten segments. The rewrite must process the affected segments.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datanode/compactor/mix_compactor.go#L337-L390" class="link">Released segment rewrite</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L1341-L1386" class="link">Released compaction test</a></p>
+</li>
+<li>
+<p><strong>Reclaims data expired by →</strong> <a href="../../operations/delete/index.html" class="link">Delete</a></p>
+<p>A later segment rewrite can leave deleted rows out of the replacement. The rewrite processes the affected data.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/compaction/entity_filter.go#L50-L67" class="link">Released compaction row filter</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datanode/compactor/mix_compactor.go#L337-L390" class="link">Released segment rewrite</a></p>
+</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<p>Reviewed against Milvus 3.0.6 sources on 2026-11-20.</p>
+<ul role="list">
+<li><a href="https://milvus.io/api-reference/pymilvus/v3.0.x/MilvusClient/Management/compact.md" class="link">Compaction reference</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_compact.py#L240-L298" class="link">Released MixCompaction replacement test</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/compaction/entity_filter.go#L50-L67" class="link">Released compaction row filter</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datanode/compactor/mix_compactor.go#L337-L390" class="link">Released segment rewrite</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L1341-L1386" class="link">Released compaction test</a></li>
+</ul>
+</div>
+  </article>
+</main>
+<footer class="wrap footer">
+  <a class="link" href="../../../../catalog.json">Catalog</a>
+  <a class="link" href="https://github.com/milvus-io/milvus/releases/tag/v3.0.6">Milvus 3.0.6 release</a>
+</footer>
+</body>
+</html>

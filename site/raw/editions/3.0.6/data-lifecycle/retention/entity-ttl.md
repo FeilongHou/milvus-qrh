@@ -76,25 +76,25 @@ Expires rows at individually stored deadlines.
 
   [Released field validation](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L342-L358) · [Released property names](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/common/common.go#L379-L390)
 
-- **Changes results of →** [Search · upstream](https://milvus.io/docs/single-vector-search.md)
+- **Changes results of →** [Search](../../operations/search.md)
 
   Vector Search excludes expired rows with or without a user-supplied filter. The row has a deadline and the read evaluates it after expiry.
 
   [Released Search tests](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L1200-L1301)
 
-- **Changes results of →** [Query · upstream](https://milvus.io/docs/get-and-scalar-query.md)
+- **Changes results of →** [Query](../../operations/query.md)
 
   Query skips expired rows even when they match its filter. The row has a deadline and the read evaluates it after expiry.
 
   [Released Query test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L1156-L1197)
 
-- **Mutually exclusive with →** [Collection-level TTL · upstream](https://milvus.io/docs/set-collection-ttl.md)
+- **Mutually exclusive with →** [Collection-level TTL](collection-ttl.md)
 
   Collection-level TTL applies a common duration from each row’s insertion time. Milvus rejects `ttl_field` and `collection.ttl.seconds` together on the same collection.
 
   [Released creation check](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L360-L374) · [Released alteration test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L1765-L1790) · [Released duration check](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datanode/compactor/compactor_common.go#L568-L581)
 
-- **Reclaimed by →** [Compaction · upstream](https://milvus.io/api-reference/pymilvus/v3.0.x/MilvusClient/Management/compact.md)
+- **Reclaimed by →** [Compaction](../compaction.md)
 
   Compaction omits expired rows from the rewritten segments. The rewrite must process the affected segments.
 

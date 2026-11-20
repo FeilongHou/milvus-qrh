@@ -79,3 +79,10 @@ function ttlDiagram(transcript) {
 export function featureVisual(id, transcript) {
   return id === 'timestamptz' ? timestampDiagram(transcript) : ttlDiagram(transcript);
 }
+
+export function scenarioVisual(content) {
+  return `<section class="feature-visual scenario-visual" aria-labelledby="example">
+    <header class="diagram-heading"><h2 id="example">Example</h2></header>
+    ${content}
+  </section>`;
+}

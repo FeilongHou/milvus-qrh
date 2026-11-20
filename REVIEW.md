@@ -1,4 +1,27 @@
-# Timestamp and TTL demo reviews
+# Milvus QRH pilot review
+
+Reviewed November 20, 2026. The local pilot publishes thirteen released leaves, one master preview, nine branch pages and twenty-two sourced relationships. See the inventory for per-branch coverage, the two pinned revisions and the remaining source work. [Editorial inventory](inventory/README.md) · [Edition pins](inventory/editions.yaml)
+
+## Section 7 acceptance
+
+| Check | Observed result |
+| --- | --- |
+| Row expiry | In Chrome, Milvus → Data types → TIMESTAMPTZ → Entity-level TTL followed the inverse of the `requires` relationship. The `row-level TTL` alias also found the page. The article identifies `ttl_field`, explains the collection-level conflict, and links directly to Search, Query and Compaction. The interactive trace illustrated read filtering before physical cleanup and a retained row with a null deadline. |
+| Search or Query | Milvus → Operations exposed Insert, Upsert, Delete, Get, Search and Query in that order. Chrome started the shared-element transition and focused the Operations heading. The descriptions identified vector ranking and filter matching. Back restored the link and scroll position from both leaves. Forward, refresh and opening Search in a new tab also worked. |
+| Agent reading | Checked the canonical Markdown, published raw mirrors and catalog together. The timestamp requirement has a direction, condition, scope, inverse label and release-pinned evidence. The exclusivity edge is confined to one collection. The preview uses the explicit master SHA, and its three cross-edition links are labeled in both directions. Preview search and A–Z use their own scope. |
+| Reproducible output | Installed the lockfile in a clean staged checkout, checked committed-format output, rebuilt, and checked again. `npm test` verified cross-format consistency, inventory dispositions and all 22 relationships. The validator rejected 14 intentionally invalid inputs, including broken links, missing sources, missing pinned evidence, unlabeled edition crossings and raw HTML or fenced code. |
+| External evidence | Reopened the eleven public guides and preview PR separately from the build. Checked 49 published pinned source URLs across 27 files and 365 pinned inventory URLs against the local Git objects. Verified the release tag and preview merge revision. Upstream server tests were inspected as source evidence. |
+| Browser and accessibility | Checked the tree, Operations, timestamp, TTL, search and long preview title at 1440, 1024, 820, 768, 390 and 320 px. No horizontal overflow. Verified the skip link, visible focus, keyboard search, 44 px mobile relationship target, reduced motion, static diagrams and A–Z with scripts disabled, file URLs, subpath hosting and the TTL print layout. A tagged A4 PDF included the scenario transcript, connections and sources. Chrome emitted a cancelled-transition diagnostic when opening raw Markdown from disk. The Markdown loaded successfully. |
+
+## Design Taste Frontend
+
+`GATE: FAIL 24 (round 2 of 3)`
+
+Copy lint reported zero failures and warnings across 27 HTML pages. The home performance check passed at 1440 and 390 px. Browser captures at desktop and mobile widths were inspected for the tree, Operations, both interactive leaves, long preview title, scoped search and the representative Upsert leaf. The final layout preserves the V3 interactive diagrams and gives the added leaves scenario panels generated from their Markdown tables. Tablet testing led to a two-row masthead, and mobile checks led to larger connection and citation targets.
+
+The explorer gate tested an application landing-page profile. Its open findings concern full-screen section heights, a neighboring heading and footer, dedicated CTA and animation sections, wrapper alignment and the composition of the branch rows. Upsert has a compact example panel next to the limits on desktop and a stacked layout on mobile. The representative check flagged the split alignment and mobile fold placement. It passed tap size, contrast, focus, keyboard labeling and the narrow viewport overflow check. The handbook uses natural document flow and each feature row is a single navigable link. No gate waivers were applied.
+
+## Demo history
 
 ## Third demo
 

@@ -31,8 +31,11 @@
       </div>
     </form>
     <nav class="masthead-nav" aria-label="Handbook">
-      <a class="link" href="../a-z/index.html">A–Z</a>
-      <span class="edition-label">Released 3.0.6</span>
+      <a class="link az-link" href="../a-z/index.html">A–Z</a>
+      <span class="edition-switch">
+        <span class="edition-label">Released 3.0.6</span>
+        <a class="link" href="../../../preview/index.html">Preview index</a>
+      </span>
     </nav>
   </div>
 </header>
@@ -45,6 +48,16 @@
       </div>
       <nav class="tree-children" aria-label="Data lifecycle features">
         <ul class="feature-list" role="list">
+    <li><a class="feature-row" href="compaction/index.html">
+      <span class="node-label" style="view-transition-name: feature-compaction">Compaction</span>
+      <span class="feature-description">Rewrites selected segments to improve storage layout and remove eligible obsolete rows.</span>
+      <span class="row-arrow" aria-hidden="true">↗</span>
+    </a></li>
+    <li><a class="feature-row" href="load-collection/index.html">
+      <span class="node-label" style="view-transition-name: feature-load-collection">Load collection</span>
+      <span class="feature-description">Makes collection indexes and fields available for reads.</span>
+      <span class="row-arrow" aria-hidden="true">↗</span>
+    </a></li>
     <li><a class="feature-row" href="retention/index.html">
       <span class="node-label" style="view-transition-name: feature-retention">Retention</span>
       <span class="feature-description">Set a deadline for each row or a duration for a collection.</span>

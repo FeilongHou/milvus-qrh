@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="sharp">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="theme-color" content="#dfdedb">
+  <meta name="description" content="Identifies rows for lookup, deletion and upsert.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Primary key">
+  <meta property="og:description" content="Identifies rows for lookup, deletion and upsert.">
+  <title>Primary key · Milvus QRH</title>
+  <link rel="icon" type="image/png" href="../../../../../assets/favicon.png">
+  <link rel="stylesheet" href="../../../../../assets/qrh.css">
+  <script src="../../../../../assets/search-data.js" defer></script>
+  <script src="../../../../../assets/qrh.js" defer></script>
+  <link rel="stylesheet" href="../../../../../assets/feature-visuals.css">
+</head>
+<body data-edition="3.0.6">
+<!-- Developer handbook. Stone-blueprint, Instrument Sans, DM Mono, sharp geometry. -->
+<header class="masthead">
+  <div class="wrap masthead-inner">
+    <a href="#main" class="skip-link">Skip to content</a>
+    <a class="wordmark" href="../../../../../index.html"><span class="mark" aria-hidden="true"></span>Milvus QRH</a>
+    <form class="feature-search" role="search" action="../../../a-z/index.html" hidden>
+      <label for="feature-search">Find a feature</label>
+      <input id="feature-search" type="search" placeholder="Name or alias…" autocomplete="off" aria-controls="search-results">
+      <div id="search-results" class="search-results" hidden>
+        <p id="search-status" role="status"></p>
+        <ul role="list"></ul>
+      </div>
+    </form>
+    <nav class="masthead-nav" aria-label="Handbook">
+      <a class="link az-link" href="../../../a-z/index.html">A–Z</a>
+      <span class="edition-switch">
+        <span class="edition-label">Released 3.0.6</span>
+        <a class="link" href="../../../../../preview/index.html">Preview index</a>
+      </span>
+    </nav>
+  </div>
+</header>
+<main class="wrap" id="main" tabindex="-1">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><ol role="list"><li><a class="link" href="../../../../../index.html">Milvus</a></li><li><a class="link" href="../../index.html">Collections &amp; schema</a></li><li><a class="link" href="../index.html">Identity</a></li><li aria-current="page">Primary key</li></ol></nav>
+  <article class="reading feature-article">
+    <header class="leaf-header">
+      <p class="edition-label">Released 3.0.6</p>
+      <div class="leaf-title">
+        <h1 id="page-heading" tabindex="-1"><span class="node-label" style="view-transition-name: feature-primary-key">Primary key</span></h1>
+        <a class="link raw-link" href="../../../../../raw/editions/3.0.6/collections-schema/identity/primary-key.md">Read Markdown <span aria-hidden="true">↗</span></a>
+      </div>
+      <p class="definition">Identifies rows for lookup, deletion and upsert.</p>
+    </header>
+    <div class="feature-overview">
+      <section class="feature-visual scenario-visual" aria-labelledby="example">
+    <header class="diagram-heading"><h2 id="example">Example</h2></header>
+    <p>An application keeps product identifiers from another system.</p>
+<table>
+<thead>
+<tr>
+<th>Key strategy</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Supply product IDs</td>
+<td>The source ID can be used directly for Get</td>
+</tr>
+<tr>
+<td>Generate IDs with AutoID</td>
+<td>Save the returned IDs for later key-based operations</td>
+</tr>
+</tbody>
+</table>
+
+  </section>
+      <aside class="feature-limits" aria-labelledby="limits"><h2 id="limits">Limits</h2>
+<ul role="list">
+<li><strong>Field type.</strong> Use exactly one <code>INT64</code> or <code>VARCHAR</code> primary field in a managed collection.</li>
+<li><strong>Key source.</strong> With <code>autoID</code> off, the application supplies IDs. With it on, ordinary Insert uses generated IDs. Migration settings such as <code>allow_insert_auto_id</code> can change which input IDs Milvus accepts.</li>
+<li><strong>Uniqueness.</strong> Standard Insert permits repeated keys. Design an update path around Upsert and account for any existing duplicates.</li>
+</ul>
+</aside>
+    </div>
+    <div class="feature-details"><h2 id="connections">Connections</h2>
+<ul role="list">
+<li>
+<p><strong>Identifies rows for →</strong> <a href="../../../operations/delete/index.html" class="link">Delete</a></p>
+<p>Delete marks the matching keys for removal. A primary-key equality or membership filter can use the direct path.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_delete.go#L702-L757" class="link">Released primary-key Delete paths</a></p>
+</li>
+<li>
+<p><strong>Identifies rows for →</strong> <a href="../../../operations/get/index.html" class="link">Get</a></p>
+<p>The request supplies the keys to retrieve. Use the type of the collection’s primary field.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L4714-L4750" class="link">Released Get projection test</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L766-L798" class="link">Released primary-field validation</a></p>
+</li>
+<li>
+<p><strong>Identifies rows for →</strong> <a href="../../../operations/insert/index.html" class="link">Insert</a></p>
+<p>Each new row has a primary key. By default Milvus supplies it when AutoID is enabled.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_insert.py#L2014-L2051" class="link">Released Insert AutoID test</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L766-L798" class="link">Released primary-field validation</a></p>
+</li>
+<li>
+<p><strong>Identifies rows for →</strong> <a href="../../../operations/upsert/index.html" class="link">Upsert</a></p>
+<p>The supplied key identifies which entity to update. With AutoID, the released server preserves an existing key and allocates one for an eligible missing row.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert_test.go#L2932-L2966" class="link">Released full AutoID key test</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert_test.go#L2874-L2929" class="link">Released partial AutoID merge test</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert.go#L655-L688" class="link">Released partial Upsert missing-key handling</a></p>
+</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<p>Reviewed against Milvus 3.0.6 sources on 2026-11-20.</p>
+<ul role="list">
+<li><a href="https://milvus.io/docs/primary-field.md" class="link">Primary field and AutoID guide</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L766-L798" class="link">Released primary-field validation</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_insert.py#L2014-L2051" class="link">Released Insert AutoID test</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L6007-L6055" class="link">Released duplicate-key and deletion test</a></li>
+</ul>
+</div>
+  </article>
+</main>
+<footer class="wrap footer">
+  <a class="link" href="../../../../../catalog.json">Catalog</a>
+  <a class="link" href="https://github.com/milvus-io/milvus/releases/tag/v3.0.6">Milvus 3.0.6 release</a>
+</footer>
+</body>
+</html>

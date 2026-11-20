@@ -42,13 +42,13 @@ export function treePage(topic, children, trail, question) {
   return `${breadcrumbs(topic.html, trail)}
   <div class="tree-hero">${isHome ? `
     <header class="tree-intro">
-      <h1 id="page-heading" tabindex="-1">Quick Reference Handbook</h1>
+      <h1 id="page-heading" tabindex="-1">${topic.edition === 'preview' ? escape(topic.title) : 'Quick Reference Handbook'}</h1>
       <p>${escape(topic.summary)}</p>
     </header>` : ''}
     <div class="tree">
       <div class="tree-parent">
         ${isHome
-          ? `<p class="tree-title">${node(topic)}</p>`
+          ? `<p class="tree-title">${node(topic, 'Milvus')}</p>`
           : `<h1 id="page-heading" tabindex="-1">${node(topic)}</h1>`}
       </div>
       <nav class="tree-children" aria-label="${escape(topic.title)} features">
@@ -109,7 +109,7 @@ export function movedPage(page, topic) {
 `;
 }
 
-export function documentPage({ page, title, summary, body, edition, home, index, hasVisual }) {
+export function documentPage({ page, title, summary, body, edition, home, index, switchEdition, hasVisual, interactive }) {
   const href = target => relative(page, target);
   return `<!doctype html>
 <html lang="en" data-type="software" data-radius="sharp">
@@ -128,7 +128,7 @@ export function documentPage({ page, title, summary, body, edition, home, index,
   <link rel="stylesheet" href="${href('assets/qrh.css')}">
   <script src="${href('assets/search-data.js')}" defer></script>
   <script src="${href('assets/qrh.js')}" defer></script>${hasVisual ? `
-  <link rel="stylesheet" href="${href('assets/feature-visuals.css')}">
+  <link rel="stylesheet" href="${href('assets/feature-visuals.css')}">` : ''}${interactive ? `
   <script src="${href('assets/feature-visuals.js')}" defer></script>` : ''}
 </head>
 <body data-edition="${escape(edition.id)}">
@@ -146,8 +146,11 @@ export function documentPage({ page, title, summary, body, edition, home, index,
       </div>
     </form>
     <nav class="masthead-nav" aria-label="Handbook">
-      <a class="link" href="${href(index)}">A–Z</a>
-      <span class="edition-label">${escape(edition.label)}</span>
+      <a class="link az-link" href="${href(index)}">A–Z</a>
+      <span class="edition-switch">
+        <span class="edition-label">${escape(edition.label)}</span>
+        <a class="link" href="${href(switchEdition.page)}">${escape(switchEdition.label)}</a>
+      </span>
     </nav>
   </div>
 </header>
@@ -156,7 +159,7 @@ ${body}
 </main>
 <footer class="wrap footer">
   <a class="link" href="${href('catalog.json')}">Catalog</a>
-  <a class="link" href="${escape(edition.upstream)}">Milvus 3.0.6 release</a>
+  <a class="link" href="${escape(edition.upstream)}">${edition.id === 'preview' ? 'Merged master revision' : `Milvus ${escape(edition.id)} release`}</a>
 </footer>
 </body>
 </html>

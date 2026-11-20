@@ -154,6 +154,8 @@ a:focus-visible, input:focus-visible, button:focus-visible { outline: 2px solid 
   border: 1px solid var(--rule);
 }
 
+.edition-switch { display: flex; align-items: center; gap: 12px; }
+
 .feature-search {
   position: relative;
   display: grid;
@@ -367,13 +369,21 @@ a:focus-visible, input:focus-visible, button:focus-visible { outline: 2px solid 
 ::view-transition-old(root),
 ::view-transition-new(root) { animation-duration: 0ms; }
 
-@media (max-width: 740px) {
+@media (max-width: 840px) {
   .masthead-inner { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; min-height: 62px; }
   .masthead-inner:has(.feature-search:not([hidden])) { padding-block: 8px 12px; }
   .masthead-nav { grid-column: 2; grid-row: 1; gap: 12px; }
   .feature-search { grid-column: 1 / -1; grid-row: 2; }
+}
+
+@media (max-width: 540px) {
+  .masthead-nav { grid-column: 1 / -1; grid-row: 2; justify-content: space-between; gap: 12px; }
+  .feature-search { grid-column: 1 / -1; grid-row: 3; }
   .wordmark { font-size: 20px; gap: 7px; }
   .masthead-nav .edition-label { padding-inline: 5px; }
+}
+
+@media (max-width: 740px) {
   .breadcrumbs { margin-block: 6px 16px; }
   .breadcrumbs li, .breadcrumbs a { min-height: 44px; }
   .tree-intro { margin-bottom: 32px; }
@@ -393,10 +403,15 @@ a:focus-visible, input:focus-visible, button:focus-visible { outline: 2px solid 
   .leaf-header { margin-top: 24px; padding-bottom: 20px; }
   .leaf-title { display: block; }
   .leaf-title .raw-link { margin-bottom: 4px; }
+  .reading #connections + ul :is(p:first-child, p:last-child) a,
+  .reading .feature-details #sources + p + ul a { display: inline-block; min-height: 44px; padding-block: 10px; }
+  .reading #sources + p { text-wrap: pretty; max-width: 34ch; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  @view-transition { navigation: none; }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) { animation-duration: 0ms !important; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .feature-row:hover .row-arrow { translate: none; }
 }

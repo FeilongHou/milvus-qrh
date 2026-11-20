@@ -36,7 +36,8 @@
       link.href = new URL(topic.html, base);
       link.className = 'link';
       link.textContent = topic.title;
-      detail.textContent = topic.trail.slice(0, -1).join(' / ') + ' · Released ' + topic.edition;
+      const parents = topic.trail.slice(0, -1).filter(parent => parent !== topic.editionLabel);
+      detail.textContent = [...parents, topic.editionLabel].join(' · ');
       link.append(detail);
       row.append(link);
       list.append(row);
@@ -69,8 +70,8 @@
   }
 
   // A navigation can interrupt the animation while the destination still loads.
-  window.addEventListener('pageswap', event => {
-    event.viewTransition?.ready.catch(() => {});
+  window.addEventListener('pageswap', ({ viewTransition }) => {
+    viewTransition?.ready.catch(() => {});
   });
   window.addEventListener('pagereveal', event => {
     if (!event.viewTransition) return;

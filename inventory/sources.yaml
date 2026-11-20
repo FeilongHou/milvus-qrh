@@ -120,3 +120,240 @@ timestamp-output:
   path: internal/proxy/dql/util_dql.go
   lines: L540-L576
   symbol: timestamptzUTC2IsoStr
+dense-guide:
+  label: "Dense-vector guide"
+  type: guide
+  url: https://milvus.io/docs/dense-vector.md
+pk-guide:
+  label: "Primary field and AutoID guide"
+  type: guide
+  url: https://milvus.io/docs/primary-field.md
+insert-guide:
+  label: "Insert guide"
+  type: guide
+  url: https://milvus.io/docs/insert-update-delete.md
+upsert-guide:
+  label: "Upsert guide"
+  type: guide
+  url: https://milvus.io/docs/upsert-entities.md
+delete-guide:
+  label: "Delete guide"
+  type: guide
+  url: https://milvus.io/docs/delete-entities.md
+load-guide:
+  label: "Load and release guide"
+  type: guide
+  url: https://milvus.io/docs/load-and-release.md
+preview-pr:
+  label: "PR 55392 and validation scope"
+  type: guide
+  url: https://github.com/milvus-io/milvus/pull/55392
+vector-representation:
+  label: "Released FloatVector representation"
+  type: server
+  path: client/entity/vectors.go
+  lines: L30-L42
+  symbol: "FloatVector"
+vector-dim:
+  label: "Released dimension validation"
+  type: server
+  path: internal/proxy/ddl/util_ddl.go
+  lines: L240-L284
+  symbol: "validateDimension"
+vector-max:
+  label: "Released maximum dimension setting"
+  type: server
+  path: configs/milvus.yaml
+  lines: L432-L437
+  symbol: "proxy.maxDimension"
+pk-validation:
+  label: "Released primary-field validation"
+  type: server
+  path: internal/proxy/ddl/util_ddl.go
+  lines: L766-L798
+  symbol: "validatePrimaryKey"
+insert-auto-id:
+  label: "Released Insert AutoID test"
+  type: test
+  path: tests/python_client/milvus_client/test_milvus_client_insert.py
+  lines: L2014-L2051
+  symbol: "test_insert_auto_id_true_with_provided_pk"
+insert-omissions:
+  label: "Released Insert default-value test"
+  type: test
+  path: tests/python_client/milvus_client/test_milvus_client_insert.py
+  lines: L2421-L2496
+  symbol: "test_insert_one_field_using_default_value"
+duplicate-pk:
+  label: "Released duplicate-key and deletion test"
+  type: test
+  path: tests/python_client/milvus_client/test_milvus_client_query.py
+  lines: L6007-L6055
+  symbol: "test_milvus_client_count_duplicate_ids"
+upsert-prep:
+  label: "Released Upsert mode routing"
+  type: server
+  path: internal/proxy/dml/task_upsert.go
+  lines: L317-L373
+  symbol: "UpsertTask.prepareUpsert"
+upsert-full-auto-id:
+  label: "Released full AutoID key test"
+  type: test
+  path: internal/proxy/dml/task_upsert_test.go
+  lines: L2932-L2966
+  symbol: "TestFullAutoIDUpsertInsertsMissingTarget"
+upsert-partial-auto-id:
+  label: "Released partial AutoID merge test"
+  type: test
+  path: internal/proxy/dml/task_upsert_test.go
+  lines: L2874-L2929
+  symbol: "TestPartialUpdateAutoIDPreservesOmittedFields"
+upsert-partial-missing:
+  label: "Released partial Upsert missing-key handling"
+  type: server
+  path: internal/proxy/dml/task_upsert.go
+  lines: L655-L688
+  symbol: "UpsertTask.queryPreExecute"
+upsert-partial-retry:
+  label: "Released partial AutoID insertion test"
+  type: test
+  path: internal/proxy/dml/task_upsert_test.go
+  lines: L4076-L4118
+  symbol: "TestPartialUpdateAutoIDInsertAndRetry"
+delete-dispatch:
+  label: "Released Delete dispatch"
+  type: server
+  path: internal/proxy/dml/task_delete.go
+  lines: L470-L487
+  symbol: "DeleteRunner.Run"
+delete-simple:
+  label: "Released primary-key Delete paths"
+  type: server
+  path: internal/proxy/dml/task_delete.go
+  lines: L702-L757
+  symbol: "simpleDelete and getPrimaryKeysFromPlan"
+delete-reads:
+  label: "Released expression Delete read path"
+  type: server
+  path: internal/proxy/dml/task_delete.go
+  lines: L643-L699
+  symbol: "DeleteRunner.complexDelete"
+load-indexes:
+  label: "Released load and index requirements"
+  type: server
+  path: internal/proxy/ddl/task.go
+  lines: L3248-L3298
+  symbol: "LoadCollectionTask.Execute"
+load-fields:
+  label: "Released selective-loading validation"
+  type: server
+  path: internal/proxy/metacache/meta_cache.go
+  lines: L295-L329
+  symbol: "SchemaInfo.validateLoadFields"
+query-unloaded:
+  label: "Released unloaded Query test"
+  type: test
+  path: tests/python_client/milvus_client/test_milvus_client_query.py
+  lines: L4416-L4444
+  symbol: "test_milvus_client_query_without_loading"
+query-scalars:
+  label: "Released scalar-filter Query test"
+  type: test
+  path: tests/python_client/milvus_client/test_milvus_client_query.py
+  lines: L1608-L1660
+  symbol: "test_milvus_client_query_expr_non_primary_fields"
+get-fields:
+  label: "Released Get projection test"
+  type: test
+  path: tests/python_client/milvus_client/test_milvus_client_query.py
+  lines: L4714-L4750
+  symbol: "test_milvus_client_get_output_fields"
+get-query:
+  label: "Released Get delegation to Query"
+  type: server
+  path: client/milvusclient/read.go
+  lines: L427-L429
+  symbol: "Client.Get"
+search-unloaded:
+  label: "Released Search loading test"
+  type: test
+  path: tests/python_client/milvus_client/test_milvus_client_search_load.py
+  lines: L79-L122
+  symbol: "TestSearchLoadIndependent._do_search"
+search-dim:
+  label: "Released Search dimension-mismatch test"
+  type: test
+  path: tests/python_client/milvus_client/test_milvus_client_search.py
+  lines: L480-L496
+  symbol: "test_search_param_invalid_dim"
+search-metric:
+  label: "Released Search metric-mismatch test"
+  type: test
+  path: tests/python_client/milvus_client/test_milvus_client_search.py
+  lines: L545-L561
+  symbol: "test_search_param_metric_type_not_match"
+collection-ttl-limits:
+  label: "Released collection TTL property validation"
+  type: server
+  path: internal/proxy/ddl/task.go
+  lines: L326-L340
+  symbol: "validateCollectionTTL"
+collection-ttl-reads:
+  label: "Released collection TTL visibility test"
+  type: test
+  path: tests/python_client/milvus_client/test_milvus_client_ttl.py
+  lines: L86-L135
+  symbol: "test_milvus_client_ttl_default"
+compaction-filter:
+  label: "Released compaction row filter"
+  type: server
+  path: internal/compaction/entity_filter.go
+  lines: L50-L67
+  symbol: "EntityFilterImpl.Filtered"
+compaction-age:
+  label: "Released compaction age calculation"
+  type: server
+  path: internal/compaction/entity_filter.go
+  lines: L104-L121
+  symbol: "EntityFilterImpl.isEntityExpired"
+compaction-mix:
+  label: "Released MixCompaction replacement test"
+  type: test
+  path: tests/python_client/milvus_client/test_milvus_client_compact.py
+  lines: L240-L298
+  symbol: "test_milvus_client_compact_mix_preserves_topology_and_data"
+preview-config:
+  label: "Master auto-load setting"
+  type: server
+  path: configs/milvus.yaml
+  lines: L483-L487
+  symbol: "proxy.enableAutoLoad"
+  edition: preview
+preview-delete:
+  label: "Master Delete read retry"
+  type: server
+  path: internal/proxy/dml/task_delete.go
+  lines: L813-L854
+  symbol: "DeleteRunner.complexDelete"
+  edition: preview
+preview-upsert:
+  label: "Master Upsert read retry"
+  type: server
+  path: internal/proxy/dml/task_upsert.go
+  lines: L250-L283
+  symbol: "UpsertTask retrieve path"
+  edition: preview
+preview-tests:
+  label: "Master public-handler auto-load tests"
+  type: test
+  path: internal/proxy/dml_auto_load_test.go
+  lines: L153-L238
+  symbol: "TestDMLReadLoadsUnloadedCollection, TestDMLReadRetriesAfterRelease, TestDMLWithoutReadDoesNotLoad, TestDMLReadWithAutoLoadDisabled"
+  edition: preview
+preview-design:
+  label: "Master query-client design"
+  type: design
+  path: docs/design-docs/design_docs/qviews/query/query_client.md
+  lines: L154-L171
+  symbol: "Read-dependent DML rationale"
+  edition: preview

@@ -17,5 +17,7 @@ Feature reference for Milvus 3.0.6.
 
 <!-- qrh:children:start -->
 - [Data types](data-types/README.md) — Field types and their limits.
+- [Collections & schema](collections-schema/README.md) — Model collections and identify their rows.
+- [Operations](operations/README.md) — Write rows, fetch known keys, filter records or rank vectors.
 - [Data lifecycle](data-lifecycle/README.md) — Control how long entities stay visible.
 <!-- qrh:children:end -->
