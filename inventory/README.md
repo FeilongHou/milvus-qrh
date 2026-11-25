@@ -1,6 +1,6 @@
 # Editorial inventory
 
-Reviewed November 20, 2026. The pilot publishes the original 14 leaves. The Data types review adds 18 more for Milvus 3.0.6 and closes the public field-type inventory for the selected release.
+Updated November 25, 2026. The released edition covers all 20 public field types. The Compaction review adds released mode and status details and a dedicated master preview.
 
 | Branch | 3.0.6 reviewed | 3.0.6 queued | Master preview reviewed |
 | --- | ---: | ---: | ---: |
@@ -8,12 +8,12 @@ Reviewed November 20, 2026. The pilot publishes the original 14 leaves. The Data
 | Collections & schema | 1 | 18 | 0 |
 | Operations | 6 | 0 | 1 |
 | Indexes & retrieval | 0 | 127 | 0 |
-| Data lifecycle | 4 | 16 | 0 |
+| Data lifecycle | 4 | 16 | 1 |
 | Deploy & operate | 0 | 79 | 0 |
 | Tools & integrations | 0 | 137 | 0 |
-| **Total** | **31** | **377** | **1** |
+| **Total** | **31** | **377** | **2** |
 
-Counts are distinct capability IDs within each edition and owner branch, limited to `reviewed` and `queued` rows. The released inventory currently scopes 408 capabilities. A queued row records an editorial candidate. Availability at the release pin, grouping under a canonical ID, and the need for a dedicated leaf are decisions for the branch review. Preview coverage counts the reviewed change only.
+Counts are distinct capability IDs within each edition and owner branch, limited to `reviewed` and `queued` rows. The released inventory currently scopes 408 capabilities. A queued row records an editorial candidate. Availability at the release pin, grouping under a canonical ID, and the need for a dedicated leaf are decisions for the branch review. Preview coverage counts the two reviewed topics at the master pin.
 
 ## Source coverage
 
@@ -24,7 +24,7 @@ Counts are distinct capability IDs within each edition and owner branch, limited
 | Public API surface | Go client and REST v2 router at the server tag | 130 exported Go Client methods and 113 REST v2 registrations. The operation rows map to the pilot leaf. Other surface variants carry a provisional owner. |
 | Public feature designs | Markdown under the pinned server design directory | 100 source rows filed as design references. Release code or tests establish implementation. |
 | Release notes | GitHub tag and versioned docs | 3.0.6 has a placeholder body on GitHub. The public docs page starts at 3.0.5. |
-| Preview | PR #55392 and master merge | One reviewed capability. The preview page links to the merged implementation, config, tests and design. |
+| Preview | Master snapshot at `07efc619dc9942bdd9263e5a3cfdad90405aa170` | Read-dependent write auto-load and compaction changes, with source and test links at that revision. |
 
 The [coverage register](coverage.yaml) records source identity, edition, feature ID, owner, status, evidence and the reason for any deferral or exclusion. Duplicate capability IDs across source rows let one page own a capability. `reference` retains cross-cutting docs, examples, SDK and REST variants, navigation groups and design intent. `excluded` marks orientation and project information. Defaults, nullable fields, AutoID, Load and Release, Get and Query, the two TTL modes, and dense vector representations have separate ownership rows.
 
@@ -32,6 +32,7 @@ The API inventory covers the Go client and server REST v2 registrations at the s
 
 ## Source findings
 
+- **Target-based compaction.** The early design lists target-aware status outside its scope. The reviewed implementation can report an active target as `Executing` even before it has plans. The current snapshot test also keeps a target active while one of its matching segments is protected. [Base design](https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/docs/design-docs/design_docs/20260603-target-basecompaction.md#L141-L148) · [Status test](https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datacoord/compaction/inspector_test.go#L253-L275) · [Snapshot protection test](https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datacoord/compaction/targets/reconciler_test.go#L303-L337)
 - **Sparse empty input.** The sparse-vector guide says embeddings need a nonzero value. The tagged SINDI IP tests accept an empty query and return no hits. The type sheet scopes this exception to the tested search path. [Sparse vector guide](https://milvus.io/docs/sparse_vector.md) · [Released SINDI tests](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_sparse_inverted_index.py#L312-L332)
 - **Type versus storage.** The StructArray schema, write and limits guides map to a single type page. JSON shredding remains in the Data lifecycle inventory as a storage optimization. [StructArray limits](https://milvus.io/docs/structarray-limits.md) · [JSON shredding](https://milvus.io/docs/json-shredding.md)
 - **Upsert with AutoID.** The live guide describes allocating a new ID on full Upsert and rejecting a missing key in partial Upsert. In the pinned 3.0.6 tests, existing keys survive and insertable missing rows receive a new key. The handbook follows the tag. The guide also describes loading as a general prerequisite. The 3.0.6 implementation skips the read stage for full Upsert with AutoID off. [Live Upsert guide](https://milvus.io/docs/upsert-entities.md) · [Released full AutoID test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert_test.go#L2932-L2966) · [Released partial AutoID test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert_test.go#L4076-L4118) · [Released mode routing](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert.go#L317-L373)

@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="sharp">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="theme-color" content="#dfdedb">
+  <meta name="description" content="Adds durable manual rewrite targets and time-based clustering to the reviewed master revision.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Compaction changes">
+  <meta property="og:description" content="Adds durable manual rewrite targets and time-based clustering to the reviewed master revision.">
+  <title>Compaction changes · Milvus QRH</title>
+  <link rel="icon" type="image/png" href="../../../assets/favicon.png">
+  <link rel="stylesheet" href="../../../assets/qrh.css">
+  <script src="../../../assets/search-data.js" defer></script>
+  <script src="../../../assets/qrh.js" defer></script>
+  <link rel="stylesheet" href="../../../assets/feature-visuals.css">
+</head>
+<body data-edition="preview">
+<!-- Developer handbook. Stone-blueprint, Instrument Sans, DM Mono, sharp geometry. -->
+<header class="masthead">
+  <div class="wrap masthead-inner">
+    <a href="#main" class="skip-link">Skip to content</a>
+    <a class="wordmark" href="../../index.html"><span class="mark" aria-hidden="true"></span>Milvus QRH</a>
+    <form class="feature-search" role="search" action="../../a-z/index.html" hidden>
+      <label for="feature-search">Find a feature</label>
+      <input id="feature-search" type="search" placeholder="Name or alias…" autocomplete="off" aria-controls="search-results">
+      <div id="search-results" class="search-results" hidden>
+        <p id="search-status" role="status"></p>
+        <ul role="list"></ul>
+      </div>
+    </form>
+    <nav class="masthead-nav" aria-label="Handbook">
+      <a class="link az-link" href="../../a-z/index.html">A–Z</a>
+      <span class="edition-switch">
+        <span class="edition-label">Preview · master</span>
+        <a class="link" href="../../../editions/3.0.6/data-lifecycle/compaction/index.html">Released 3.0.6</a>
+      </span>
+    </nav>
+  </div>
+</header>
+<main class="wrap" id="main" tabindex="-1">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><ol role="list"><li><a class="link" href="../../index.html">Preview · master</a></li><li><a class="link" href="../index.html">Data lifecycle</a></li><li aria-current="page">Compaction changes</li></ol></nav>
+  <article class="reading feature-article">
+    <header class="leaf-header">
+      <p class="edition-label">Preview · master</p>
+      <div class="leaf-title">
+        <h1 id="page-heading" tabindex="-1"><span class="node-label" style="view-transition-name: feature-compaction">Compaction changes</span></h1>
+        <a class="link raw-link" href="../../../raw/preview/data-lifecycle/compaction.md">Read Markdown <span aria-hidden="true">↗</span></a>
+      </div>
+      <p class="definition">Adds durable manual rewrite targets and time-based clustering to the reviewed master revision.</p>
+    </header>
+    <div class="feature-overview">
+      <section class="feature-visual scenario-visual" aria-labelledby="example">
+    <header class="diagram-heading"><h2 id="example">Example</h2></header>
+    <p>A plain manual request arrives with target-based compaction enabled.</p>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>What an operator sees</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Request accepted</td>
+<td>A target ID and zero plans</td>
+</tr>
+<tr>
+<td>A matching segment is protected</td>
+<td>The target stays active while the segment is protected</td>
+</tr>
+<tr>
+<td>Matching work is drained</td>
+<td>The target becomes inactive. Status can report Completed once its tasks stop running</td>
+</tr>
+</tbody>
+</table>
+
+  </section>
+      <aside class="feature-limits" aria-labelledby="limits"><h2 id="limits">Limits</h2>
+<ul role="list">
+<li><strong>Target opt-in.</strong> <code>dataCoord.compaction.enableTargetBasedCompaction</code> defaults to false. It applies to a plain manual rewrite. L0, clustering and force merge use their existing request paths.</li>
+<li><strong>Scope.</strong> A target covers eligible segments for one managed collection up to the request timestamp, with optional segment IDs. The target path rejects partition and channel filters.</li>
+<li><strong>Progress.</strong> DataCoord saves the target before creating plans and can resume it after restart. A pending snapshot can block submission. Protection added later can keep the target active until matching work can resume.</li>
+<li><strong>Status.</strong> <code>get_compaction_state</code> can report <code>Executing</code> while zero plans are running. Reconciliation determines when a target is satisfied.</li>
+</ul>
+</aside>
+    </div>
+    <div class="feature-details"><h2 id="planning-and-storage-changes">Planning and storage changes</h2>
+<ul role="list">
+<li><strong>Reconciliation and backlog.</strong> <code>dataCoord.compaction.target.maxEventsPerReconcile</code> defaults to 100. <code>dataCoord.compaction.maxTaskNum</code> separately caps pending plus running work for background scheduling. Its default of zero leaves the soft cap unlimited. The cap can pause target reconciliation. Immediate manual compaction is exempt.</li>
+<li><strong>Clustering.</strong> A <code>TIMESTAMPTZ</code> clustering key groups rows by absolute time. <code>queryNode.enableSegmentPrune</code> defaults to false. When enabled, compatible time-range filters can skip segments using their range statistics.</li>
+<li><strong>Bloom filters.</strong> <code>dataNode.compaction.enableDeferredBloomFilter</code> defaults to false. For Mix plans expected to produce multiple outputs, it sizes each output's primary-key Bloom filter from the actual row count.</li>
+<li><strong>Worker placement.</strong> DataCoord uses estimated memory to select eligible DataNodes and CPU to rank them. An idle worker can run one task alone when the estimate exceeds available memory.</li>
+<li><strong>Storage default.</strong> <code>common.storage.useLoonFFI</code> defaults to true on the reviewed master. <code>dataCoord.compaction.storageVersion.enabled</code> controls version rewrites of existing segments.</li>
+<li><strong>Planner allocations.</strong> The November 24 change reduces DataCoord allocations in compaction planning.</li>
+</ul>
+<h2 id="connections">Connections</h2>
+<ul role="list">
+<li>
+<p><strong>Changes behavior of →</strong> <a href="../../../editions/3.0.6/data-lifecycle/compaction/index.html" class="link">Compaction · Released 3.0.6</a></p>
+<p>Plain manual compaction can persist a finite rewrite target and return its ID before any plans exist. Enable dataCoord.compaction.enableTargetBasedCompaction and submit a plain manual request without a target size, L0, or clustering.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datacoord/services.go#L1488-L1526" class="link">Master durable target response</a> · <a href="https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datacoord/compaction/inspector_test.go#L253-L275" class="link">Master target state tests</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/services.go#L1375-L1407" class="link">Released manual request and no-plan result</a></p>
+</li>
+<li>
+<p><strong>Can cluster by →</strong> <a href="../../../editions/3.0.6/data-types/timestamptz/index.html" class="link">TIMESTAMPTZ · Released 3.0.6</a></p>
+<p>Master can cluster segments by the absolute instants in a TIMESTAMPTZ field. Designate the field as the clustering key on master. Segment pruning for compatible time-range filters also requires queryNode.enableSegmentPrune.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/pkg/util/typeutil/schema.go#L737-L751" class="link">Master clustering-key whitelist</a> · <a href="https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datanode/compactor/clustering_compactor_test.go#L1287-L1300" class="link">Master timestamp clustering order test</a> · <a href="https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/docs/design-docs/design_docs/20261016-timestamptz-clustering-key.md#L11-L30" class="link">Master timestamp clustering design</a> · <a href="https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/configs/milvus.yaml#L840-L844" class="link">Master segment pruning default</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/schema.go#L712-L724" class="link">Released clustering-key whitelist</a></p>
+</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<p>Reviewed against master revision <a href="https://github.com/milvus-io/milvus/commit/07efc619dc9942bdd9263e5a3cfdad90405aa170" class="link">07efc619dc9942bdd9263e5a3cfdad90405aa170</a> on 2026-11-25.</p>
+<ul role="list">
+<li><a href="https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/docs/design-docs/design_docs/20260603-target-basecompaction.md#L12-L38" class="link">Master target-based compaction design</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/configs/milvus.yaml#L921-L939" class="link">Master target and backlog controls</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datacoord/services.go#L1488-L1526" class="link">Master durable target response</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datacoord/compaction/trigger_v2.go#L337-L373" class="link">Master target request restrictions and persistence</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datacoord/compaction/targets/target.go#L344-L371" class="link">Master target timestamp scope</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datacoord/compaction/targets/reconciler_test.go#L303-L337" class="link">Master test for a protected segment</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datacoord/compaction/inspector_test.go#L253-L275" class="link">Master target state tests</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/pkg/util/typeutil/schema.go#L737-L751" class="link">Master clustering-key whitelist</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datanode/compactor/clustering_compactor_test.go#L1287-L1300" class="link">Master timestamp clustering order test</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/docs/design-docs/design_docs/20261016-timestamptz-clustering-key.md#L11-L30" class="link">Master timestamp clustering design</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/configs/milvus.yaml#L840-L844" class="link">Master segment pruning default</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datanode/compactor/mix_compactor.go#L167-L179" class="link">Master deferred Bloom-filter sizing</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/configs/milvus.yaml#L1160-L1166" class="link">Master deferred sizing default and scope</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/configs/milvus.yaml#L1347-L1350" class="link">Master Storage V3 default</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datacoord/compaction/policy/storage_version.go#L179-L197" class="link">Master storage version rewrite eligibility</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/docs/design-docs/design_docs/20260827-datanode-cpu-memory-slots.md#L62-L76" class="link">Master DataNode worker placement design</a></li>
+<li><a href="https://github.com/milvus-io/milvus/pull/55768" class="link">Master compaction planner allocation change</a></li>
+</ul>
+</div>
+  </article>
+</main>
+<footer class="wrap footer">
+  <a class="link" href="../../../catalog.json">Catalog</a>
+  <a class="link" href="https://github.com/milvus-io/milvus/commit/07efc619dc9942bdd9263e5a3cfdad90405aa170">Merged master revision</a>
+</footer>
+</body>
+</html>

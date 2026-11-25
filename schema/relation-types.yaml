@@ -10,6 +10,15 @@ exclusive_with:
 reclaimed_by:
   forward: Reclaimed by
   inverse: Reclaims data expired by
+deleted_rows_reclaimed_by:
+  forward: Reclaimed by
+  inverse: Reclaims rows deleted by
+changes_compaction_for:
+  forward: Changes behavior of
+  inverse: Changes in
+can_cluster_by:
+  forward: Can cluster by
+  inverse: Clustering support in
 uses_key:
   forward: Uses
   inverse: Identifies rows for

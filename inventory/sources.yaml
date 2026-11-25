@@ -662,3 +662,207 @@ type-bfloat-search:
   path: tests/python_client/milvus_client/test_milvus_client_search_v2.py
   lines: L203-L234
   symbol: test_search_bfloat16_vectors
+
+compaction-plans-guide:
+  label: PyMilvus per-job compaction plans
+  type: guide
+  url: https://milvus.io/api-reference/pymilvus/v3.0.x/MilvusClient/Management/get_compaction_plans.md
+compaction-list-guide:
+  label: PyMilvus compaction tasks by collection
+  type: guide
+  url: https://milvus.io/api-reference/pymilvus/v3.0.x/MilvusClient/Management/list_compaction_tasks.md
+compaction-modes:
+  label: Released manual compaction routing
+  type: server
+  path: internal/datacoord/compaction/trigger_v2.go
+  lines: L230-L263
+  symbol: CompactionTriggerManager.ManualTrigger
+compaction-force-size:
+  label: Released force-merge size check
+  type: server
+  path: internal/datacoord/compaction/policy/forcemerge.go
+  lines: L66-L86
+  symbol: ForceMergeCompactionPolicy.TriggerOneCollection
+compaction-request:
+  label: Released manual request and no-plan result
+  type: server
+  path: internal/datacoord/services.go
+  lines: L1375-L1407
+  symbol: Server.ManualCompaction
+compaction-state:
+  label: Released aggregate and per-plan outcomes
+  type: server
+  path: internal/datacoord/compaction/policy/helpers.go
+  lines: L43-L110
+  symbol: SummaryCompactionState
+compaction-selection:
+  label: Released Mix segment eligibility
+  type: server
+  path: internal/datacoord/compaction/policy/helpers.go
+  lines: L128-L138
+  symbol: IsNormalManualCompactionCandidate
+compaction-index-gate:
+  label: Released index readiness filter
+  type: server
+  path: internal/datacoord/compaction/trigger.go
+  lines: L340-L356
+  symbol: compactionTrigger.handleSignal
+compaction-auto-config:
+  label: Released collection automatic-compaction override
+  type: server
+  path: internal/datacoord/compaction/policy/helpers.go
+  lines: L140-L171
+  symbol: GetCollectionAutoCompactionEnabled
+compaction-tier-settings:
+  label: Released two-tier planner settings
+  type: server
+  path: pkg/util/paramtable/component_param.go
+  lines: L6577-L6593
+  symbol: "dataCoord.compaction.maxFragmentsPerGroup and dataCoord.compaction.twoTierCompaction"
+compaction-full-tier:
+  label: Released full-tier packing
+  type: server
+  path: internal/datacoord/compaction/trigger.go
+  lines: L484-L508
+  symbol: compactionTrigger.generatePlansTwoTier
+compaction-fragments:
+  label: Released fragment-tier threshold
+  type: server
+  path: internal/datacoord/compaction/trigger.go
+  lines: L523-L555
+  symbol: compactionTrigger.generatePlansTwoTier
+compaction-l0-test:
+  label: Released L0 delete propagation test
+  type: test
+  path: tests/integration/compaction/l0_compaction_test.go
+  lines: L390-L409
+  symbol: TestL0CompactionDeltaLogOnV3Segment
+compaction-released-clustering-type:
+  label: Released clustering-key whitelist
+  type: server
+  path: pkg/util/typeutil/schema.go
+  lines: L712-L724
+  symbol: IsClusteringKeyType
+
+preview-compaction-target-design:
+  label: Master target-based compaction design
+  type: design
+  path: docs/design-docs/design_docs/20260603-target-basecompaction.md
+  lines: L12-L38
+  symbol: "Finite rewrite and reconciliation"
+  edition: preview
+preview-compaction-controls:
+  label: Master target and backlog controls
+  type: server
+  path: configs/milvus.yaml
+  lines: L921-L939
+  symbol: dataCoord.compaction
+  edition: preview
+preview-compaction-request:
+  label: Master durable target response
+  type: server
+  path: internal/datacoord/services.go
+  lines: L1488-L1526
+  symbol: Server.ManualCompaction
+  edition: preview
+preview-compaction-target:
+  label: Master target request restrictions and persistence
+  type: server
+  path: internal/datacoord/compaction/trigger_v2.go
+  lines: L337-L373
+  symbol: saveManualRewriteCompactionTarget
+  edition: preview
+preview-compaction-scope:
+  label: Master target timestamp scope
+  type: server
+  path: internal/datacoord/compaction/targets/target.go
+  lines: L344-L371
+  symbol: baseCompactionTarget.MatchFilters
+  edition: preview
+preview-compaction-target-snapshot:
+  label: Master test for a protected segment
+  type: test
+  path: internal/datacoord/compaction/targets/reconciler_test.go
+  lines: L303-L337
+  symbol: TestCompactionTargetReconcilerWaitsForSnapshotCreatedAfterTarget
+  edition: preview
+preview-compaction-status-test:
+  label: Master target state tests
+  type: test
+  path: internal/datacoord/compaction/inspector_test.go
+  lines: L253-L275
+  symbol: TestGetCompactionInfoUsesTargetRuntimeState
+  edition: preview
+preview-compaction-type:
+  label: Master clustering-key whitelist
+  type: server
+  path: pkg/util/typeutil/schema.go
+  lines: L737-L751
+  symbol: IsClusteringKeyType
+  edition: preview
+preview-compaction-time-test:
+  label: Master timestamp clustering order test
+  type: test
+  path: internal/datanode/compactor/clustering_compactor_test.go
+  lines: L1287-L1300
+  symbol: TestClusteringSplitTimestamptzKeysInTimeOrder
+  edition: preview
+preview-compaction-time-design:
+  label: Master timestamp clustering design
+  type: design
+  path: docs/design-docs/design_docs/20261016-timestamptz-clustering-key.md
+  lines: L11-L30
+  symbol: "Timestamp clustering and min-max pruning"
+  edition: preview
+preview-compaction-prune:
+  label: Master segment pruning default
+  type: server
+  path: configs/milvus.yaml
+  lines: L840-L844
+  symbol: queryNode.enableSegmentPrune
+  edition: preview
+preview-compaction-bloom:
+  label: Master deferred Bloom-filter sizing
+  type: server
+  path: internal/datanode/compactor/mix_compactor.go
+  lines: L167-L179
+  symbol: mixCompactionTask.buildWriterOptions
+  edition: preview
+preview-compaction-bloom-config:
+  label: Master deferred sizing default and scope
+  type: server
+  path: configs/milvus.yaml
+  lines: L1160-L1166
+  symbol: dataNode.compaction.enableDeferredBloomFilter
+  edition: preview
+preview-compaction-v3:
+  label: Master Storage V3 default
+  type: server
+  path: configs/milvus.yaml
+  lines: L1347-L1350
+  symbol: common.storage.useLoonFFI
+  edition: preview
+preview-compaction-storage-policy:
+  label: Master storage version rewrite eligibility
+  type: server
+  path: internal/datacoord/compaction/policy/storage_version.go
+  lines: L179-L197
+  symbol: StorageVersionUpgradePolicy segment selection
+  edition: preview
+preview-compaction-placement:
+  label: Master DataNode worker placement design
+  type: design
+  path: docs/design-docs/design_docs/20260827-datanode-cpu-memory-slots.md
+  lines: L62-L76
+  symbol: CPU and memory placement
+  edition: preview
+preview-compaction-plan-allocations:
+  label: Master compaction planner allocation change
+  type: guide
+  url: https://github.com/milvus-io/milvus/pull/55768
+compaction-auto-loop:
+  label: Released periodic Mix startup guard
+  type: server
+  path: internal/datacoord/compaction/trigger.go
+  lines: L171-L194
+  symbol: compactionTrigger.schedule

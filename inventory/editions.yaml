@@ -8,10 +8,8 @@ released:
 preview:
   id: preview
   label: Preview · master
-  serverRevision: 20746425a1e56f7b12709dc64a4b871cb8be338d
-  upstream: https://github.com/milvus-io/milvus/commit/20746425a1e56f7b12709dc64a4b871cb8be338d
-  pullRequest: https://github.com/milvus-io/milvus/pull/55392
-  mergedOn: "2026-11-19"
+  serverRevision: 07efc619dc9942bdd9263e5a3cfdad90405aa170
+  upstream: https://github.com/milvus-io/milvus/commit/07efc619dc9942bdd9263e5a3cfdad90405aa170
 previousAddresses:
   - {file: data-types/time/README.md, id: data-types}
   - {file: data-types/time/timestamptz.md, id: timestamptz}

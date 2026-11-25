@@ -1,9 +1,10 @@
 # Milvus QRH — Quick Reference Handbook
 
-A code-free reference for Milvus engineers and AI agents. The first edition covers 31 features reviewed against Milvus 3.0.6, including all 20 public field types, and one separately evidenced master preview.
+A code-free reference for Milvus engineers and AI agents. The handbook covers 31 features reviewed against Milvus 3.0.6, including all 20 public field types, and two topics reviewed against the pinned master snapshot.
 
 - [Open the released site](site/index.html) · [Released A–Z](site/editions/3.0.6/a-z/index.html)
 - [Browse Data types](site/editions/3.0.6/data-types/index.html)
+- [Read Compaction](site/editions/3.0.6/data-lifecycle/compaction/index.html) · [Compaction changes on master](site/preview/data-lifecycle/compaction/index.html)
 - [Read TIMESTAMPTZ](site/editions/3.0.6/data-types/timestamptz/index.html) · [Trace Entity-level TTL](site/editions/3.0.6/data-lifecycle/retention/entity-ttl/index.html)
 - [Browse Operations](site/editions/3.0.6/operations/index.html) · [Open the master preview](site/preview/index.html)
 - [Released Markdown tree](handbook/editions/3.0.6/README.md) · [Preview Markdown tree](handbook/preview/README.md) · [Published catalog](site/catalog.json)

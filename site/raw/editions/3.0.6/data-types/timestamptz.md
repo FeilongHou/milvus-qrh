@@ -37,6 +37,12 @@ On 1 May 2025, 04:00 UTC and 12:00 in Shanghai represent the same stored instant
   Its value is the row’s absolute deadline. Applies when the managed collection’s `ttl_field` names this field.
 
   [Released field validation](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L342-L358) · [Released property names](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/common/common.go#L379-L390)
+
+- **Clustering support in →** [Compaction changes · Preview · master](../../../preview/data-lifecycle/compaction.md)
+
+  Master can cluster segments by the absolute instants in a TIMESTAMPTZ field. Designate the field as the clustering key on master. Segment pruning for compatible time-range filters also requires queryNode.enableSegmentPrune.
+
+  [Master clustering-key whitelist](https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/pkg/util/typeutil/schema.go#L737-L751) · [Master timestamp clustering order test](https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datanode/compactor/clustering_compactor_test.go#L1287-L1300) · [Master timestamp clustering design](https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/docs/design-docs/design_docs/20261016-timestamptz-clustering-key.md#L11-L30) · [Master segment pruning default](https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/configs/milvus.yaml#L840-L844) · [Released clustering-key whitelist](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/schema.go#L712-L724)
 <!-- qrh:connections:end -->
 
 <!-- qrh:sources:start -->

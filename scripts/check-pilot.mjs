@@ -25,9 +25,20 @@ assert.deepEqual(topics.filter(topic => topic.edition === '3.0.6' && topic.paren
 assert.deepEqual(rows.filter(row => row.source === 'public-type' && row.status === 'reviewed')
   .map(row => row.feature).sort(), [...dataTypeIds].sort());
 assert.ok(!rows.some(row => row.branch === 'Data types' && row.status === 'queued'));
-assert.deepEqual(leafIds('preview'), ['write-auto-load']);
+assert.deepEqual(leafIds('preview'), ['compaction', 'write-auto-load']);
 assert.deepEqual(find('3.0.6', 'timestamptz').trail, ['Milvus', 'Data types', 'TIMESTAMPTZ']);
-assert.equal(editions.find(edition => edition.id === 'preview').serverRevision, '20746425a1e56f7b12709dc64a4b871cb8be338d');
+const previewRevision = '07efc619dc9942bdd9263e5a3cfdad90405aa170';
+assert.equal(editions.find(edition => edition.id === 'preview').serverRevision, previewRevision);
+
+const releaseCompaction = find('3.0.6', 'compaction');
+const previewCompaction = find('preview', 'compaction');
+assert.equal(releaseCompaction.html, 'editions/3.0.6/data-lifecycle/compaction/index.html');
+assert.equal(previewCompaction.html, 'preview/data-lifecycle/compaction/index.html');
+const targetCompaction = relationships.find(edge => edge.id === 'preview-target-changes-compaction');
+assert.equal(targetCompaction.edition, 'preview');
+assert.equal(targetCompaction.targetEdition, '3.0.6');
+assert.equal(targetCompaction.review.revision, previewRevision);
+assert.match(targetCompaction.condition, /enableTargetBasedCompaction/);
 
 for (const topic of topics) {
   const raw = await read('site/' + topic.markdown);

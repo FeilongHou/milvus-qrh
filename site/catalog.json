@@ -15,10 +15,8 @@
     {
       "id": "preview",
       "label": "Preview · master",
-      "serverRevision": "20746425a1e56f7b12709dc64a4b871cb8be338d",
-      "upstream": "https://github.com/milvus-io/milvus/commit/20746425a1e56f7b12709dc64a4b871cb8be338d",
-      "pullRequest": "https://github.com/milvus-io/milvus/pull/55392",
-      "mergedOn": "2026-11-19",
+      "serverRevision": "07efc619dc9942bdd9263e5a3cfdad90405aa170",
+      "upstream": "https://github.com/milvus-io/milvus/commit/07efc619dc9942bdd9263e5a3cfdad90405aa170",
       "html": "preview/index.html",
       "markdown": "raw/preview/README.md",
       "index": "preview/a-z/index.html"
@@ -147,7 +145,7 @@
       "parent": "milvus",
       "kind": "branch",
       "title": "Data lifecycle",
-      "definition": "Control how long entities stay visible.",
+      "definition": "Load data, set retention, and reclaim segment storage.",
       "edition": "3.0.6",
       "aliases": [],
       "trail": [
@@ -162,13 +160,19 @@
       "parent": "data-lifecycle",
       "kind": "leaf",
       "title": "Compaction",
-      "definition": "Rewrites selected segments to improve storage layout and remove eligible obsolete rows.",
+      "definition": "Manages segment layout, propagates deletes, and reclaims eligible obsolete rows.",
       "edition": "3.0.6",
       "aliases": [
         "compact",
         "merge segments",
         "storage cleanup",
-        "reclaim deleted rows"
+        "reclaim deleted rows",
+        "mix compaction",
+        "L0 compaction",
+        "force merge",
+        "clustering compaction",
+        "two-tier compaction",
+        "compaction state"
       ],
       "trail": [
         "Milvus",
@@ -180,7 +184,7 @@
       "applicability": "Managed segments eligible for automatic or requested compaction.",
       "verification": {
         "status": "reviewed against sources",
-        "date": "2026-11-20",
+        "date": "2026-11-25",
         "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
       },
       "sources": [
@@ -189,6 +193,126 @@
           "label": "Compaction reference",
           "type": "guide",
           "url": "https://milvus.io/api-reference/pymilvus/v3.0.x/MilvusClient/Management/compact.md"
+        },
+        {
+          "id": "compaction-plans-guide",
+          "label": "PyMilvus per-job compaction plans",
+          "type": "guide",
+          "url": "https://milvus.io/api-reference/pymilvus/v3.0.x/MilvusClient/Management/get_compaction_plans.md"
+        },
+        {
+          "id": "compaction-list-guide",
+          "label": "PyMilvus compaction tasks by collection",
+          "type": "guide",
+          "url": "https://milvus.io/api-reference/pymilvus/v3.0.x/MilvusClient/Management/list_compaction_tasks.md"
+        },
+        {
+          "id": "compaction-modes",
+          "label": "Released manual compaction routing",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/compaction/trigger_v2.go#L230-L263",
+          "symbol": "CompactionTriggerManager.ManualTrigger",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "compaction-force-size",
+          "label": "Released force-merge size check",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/compaction/policy/forcemerge.go#L66-L86",
+          "symbol": "ForceMergeCompactionPolicy.TriggerOneCollection",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "compaction-request",
+          "label": "Released manual request and no-plan result",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/services.go#L1375-L1407",
+          "symbol": "Server.ManualCompaction",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "compaction-state",
+          "label": "Released aggregate and per-plan outcomes",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/compaction/policy/helpers.go#L43-L110",
+          "symbol": "SummaryCompactionState",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "compaction-selection",
+          "label": "Released Mix segment eligibility",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/compaction/policy/helpers.go#L128-L138",
+          "symbol": "IsNormalManualCompactionCandidate",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "compaction-index-gate",
+          "label": "Released index readiness filter",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/compaction/trigger.go#L340-L356",
+          "symbol": "compactionTrigger.handleSignal",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "compaction-auto-config",
+          "label": "Released collection automatic-compaction override",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/compaction/policy/helpers.go#L140-L171",
+          "symbol": "GetCollectionAutoCompactionEnabled",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "compaction-auto-loop",
+          "label": "Released periodic Mix startup guard",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/compaction/trigger.go#L171-L194",
+          "symbol": "compactionTrigger.schedule",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "compaction-tier-settings",
+          "label": "Released two-tier planner settings",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/paramtable/component_param.go#L6577-L6593",
+          "symbol": "dataCoord.compaction.maxFragmentsPerGroup and dataCoord.compaction.twoTierCompaction",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "compaction-full-tier",
+          "label": "Released full-tier packing",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/compaction/trigger.go#L484-L508",
+          "symbol": "compactionTrigger.generatePlansTwoTier",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "compaction-fragments",
+          "label": "Released fragment-tier threshold",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/compaction/trigger.go#L523-L555",
+          "symbol": "compactionTrigger.generatePlansTwoTier",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "compaction-l0-test",
+          "label": "Released L0 delete propagation test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/integration/compaction/l0_compaction_test.go#L390-L409",
+          "symbol": "TestL0CompactionDeltaLogOnV3Segment",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
         },
         {
           "id": "compaction-mix",
@@ -231,7 +355,8 @@
       "incoming": [
         "collection-ttl-reclaimed-by-compaction",
         "entity-ttl-reclaimed-by-compaction",
-        "delete-reclaimed-by-compaction"
+        "delete-reclaimed-by-compaction",
+        "preview-target-changes-compaction"
       ]
     },
     {
@@ -2057,7 +2182,8 @@
       ],
       "outgoing": [],
       "incoming": [
-        "entity-ttl-requires-timestamptz"
+        "entity-ttl-requires-timestamptz",
+        "preview-compaction-can-cluster-by-timestamptz"
       ]
     },
     {
@@ -2648,6 +2774,208 @@
       "markdown": "raw/preview/README.md"
     },
     {
+      "id": "data-lifecycle",
+      "parent": "milvus",
+      "kind": "branch",
+      "title": "Data lifecycle",
+      "definition": "Review changes to segment rewrites and background work on master.",
+      "edition": "preview",
+      "aliases": [],
+      "trail": [
+        "Preview · master",
+        "Data lifecycle"
+      ],
+      "html": "preview/data-lifecycle/index.html",
+      "markdown": "raw/preview/data-lifecycle/README.md"
+    },
+    {
+      "id": "compaction",
+      "parent": "data-lifecycle",
+      "kind": "leaf",
+      "title": "Compaction changes",
+      "definition": "Adds durable manual rewrite targets and time-based clustering to the reviewed master revision.",
+      "edition": "preview",
+      "aliases": [
+        "compaction",
+        "target-based compaction",
+        "manual rewrite target",
+        "compaction backlog",
+        "deferred bloom filter",
+        "timestamp clustering",
+        "Storage V3 compaction"
+      ],
+      "trail": [
+        "Preview · master",
+        "Data lifecycle",
+        "Compaction changes"
+      ],
+      "html": "preview/data-lifecycle/compaction/index.html",
+      "markdown": "raw/preview/data-lifecycle/compaction.md",
+      "applicability": "Reviewed master snapshot. The target rewrite path, backlog cap, deferred Bloom-filter sizing and segment pruning have separate controls.",
+      "verification": {
+        "status": "reviewed against sources",
+        "date": "2026-11-25",
+        "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
+      },
+      "sources": [
+        {
+          "id": "preview-compaction-target-design",
+          "label": "Master target-based compaction design",
+          "type": "design",
+          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/docs/design-docs/design_docs/20260603-target-basecompaction.md#L12-L38",
+          "symbol": "Finite rewrite and reconciliation",
+          "edition": "preview",
+          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
+        },
+        {
+          "id": "preview-compaction-controls",
+          "label": "Master target and backlog controls",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/configs/milvus.yaml#L921-L939",
+          "symbol": "dataCoord.compaction",
+          "edition": "preview",
+          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
+        },
+        {
+          "id": "preview-compaction-request",
+          "label": "Master durable target response",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datacoord/services.go#L1488-L1526",
+          "symbol": "Server.ManualCompaction",
+          "edition": "preview",
+          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
+        },
+        {
+          "id": "preview-compaction-target",
+          "label": "Master target request restrictions and persistence",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datacoord/compaction/trigger_v2.go#L337-L373",
+          "symbol": "saveManualRewriteCompactionTarget",
+          "edition": "preview",
+          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
+        },
+        {
+          "id": "preview-compaction-scope",
+          "label": "Master target timestamp scope",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datacoord/compaction/targets/target.go#L344-L371",
+          "symbol": "baseCompactionTarget.MatchFilters",
+          "edition": "preview",
+          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
+        },
+        {
+          "id": "preview-compaction-target-snapshot",
+          "label": "Master test for a protected segment",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datacoord/compaction/targets/reconciler_test.go#L303-L337",
+          "symbol": "TestCompactionTargetReconcilerWaitsForSnapshotCreatedAfterTarget",
+          "edition": "preview",
+          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
+        },
+        {
+          "id": "preview-compaction-status-test",
+          "label": "Master target state tests",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datacoord/compaction/inspector_test.go#L253-L275",
+          "symbol": "TestGetCompactionInfoUsesTargetRuntimeState",
+          "edition": "preview",
+          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
+        },
+        {
+          "id": "preview-compaction-type",
+          "label": "Master clustering-key whitelist",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/pkg/util/typeutil/schema.go#L737-L751",
+          "symbol": "IsClusteringKeyType",
+          "edition": "preview",
+          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
+        },
+        {
+          "id": "preview-compaction-time-test",
+          "label": "Master timestamp clustering order test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datanode/compactor/clustering_compactor_test.go#L1287-L1300",
+          "symbol": "TestClusteringSplitTimestamptzKeysInTimeOrder",
+          "edition": "preview",
+          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
+        },
+        {
+          "id": "preview-compaction-time-design",
+          "label": "Master timestamp clustering design",
+          "type": "design",
+          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/docs/design-docs/design_docs/20261016-timestamptz-clustering-key.md#L11-L30",
+          "symbol": "Timestamp clustering and min-max pruning",
+          "edition": "preview",
+          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
+        },
+        {
+          "id": "preview-compaction-prune",
+          "label": "Master segment pruning default",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/configs/milvus.yaml#L840-L844",
+          "symbol": "queryNode.enableSegmentPrune",
+          "edition": "preview",
+          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
+        },
+        {
+          "id": "preview-compaction-bloom",
+          "label": "Master deferred Bloom-filter sizing",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datanode/compactor/mix_compactor.go#L167-L179",
+          "symbol": "mixCompactionTask.buildWriterOptions",
+          "edition": "preview",
+          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
+        },
+        {
+          "id": "preview-compaction-bloom-config",
+          "label": "Master deferred sizing default and scope",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/configs/milvus.yaml#L1160-L1166",
+          "symbol": "dataNode.compaction.enableDeferredBloomFilter",
+          "edition": "preview",
+          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
+        },
+        {
+          "id": "preview-compaction-v3",
+          "label": "Master Storage V3 default",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/configs/milvus.yaml#L1347-L1350",
+          "symbol": "common.storage.useLoonFFI",
+          "edition": "preview",
+          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
+        },
+        {
+          "id": "preview-compaction-storage-policy",
+          "label": "Master storage version rewrite eligibility",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datacoord/compaction/policy/storage_version.go#L179-L197",
+          "symbol": "StorageVersionUpgradePolicy segment selection",
+          "edition": "preview",
+          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
+        },
+        {
+          "id": "preview-compaction-placement",
+          "label": "Master DataNode worker placement design",
+          "type": "design",
+          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/docs/design-docs/design_docs/20260827-datanode-cpu-memory-slots.md#L62-L76",
+          "symbol": "CPU and memory placement",
+          "edition": "preview",
+          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
+        },
+        {
+          "id": "preview-compaction-plan-allocations",
+          "label": "Master compaction planner allocation change",
+          "type": "guide",
+          "url": "https://github.com/milvus-io/milvus/pull/55768"
+        }
+      ],
+      "outgoing": [
+        "preview-target-changes-compaction",
+        "preview-compaction-can-cluster-by-timestamptz"
+      ],
+      "incoming": []
+    },
+    {
       "id": "operations",
       "parent": "milvus",
       "kind": "branch",
@@ -2686,8 +3014,8 @@
       "applicability": "Merged master preview with proxy.enableAutoLoad enabled, for expression deletes that need a read, partial upserts and full AutoID upserts.",
       "verification": {
         "status": "reviewed against sources",
-        "date": "2026-11-20",
-        "revision": "20746425a1e56f7b12709dc64a4b871cb8be338d"
+        "date": "2026-11-25",
+        "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
       },
       "sources": [
         {
@@ -2700,46 +3028,46 @@
           "id": "preview-config",
           "label": "Master auto-load setting",
           "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/20746425a1e56f7b12709dc64a4b871cb8be338d/configs/milvus.yaml#L483-L487",
+          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/configs/milvus.yaml#L483-L487",
           "symbol": "proxy.enableAutoLoad",
           "edition": "preview",
-          "revision": "20746425a1e56f7b12709dc64a4b871cb8be338d"
+          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
         },
         {
           "id": "preview-delete",
           "label": "Master Delete read retry",
           "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/20746425a1e56f7b12709dc64a4b871cb8be338d/internal/proxy/dml/task_delete.go#L813-L854",
+          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/proxy/dml/task_delete.go#L813-L854",
           "symbol": "DeleteRunner.complexDelete",
           "edition": "preview",
-          "revision": "20746425a1e56f7b12709dc64a4b871cb8be338d"
+          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
         },
         {
           "id": "preview-upsert",
           "label": "Master Upsert read retry",
           "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/20746425a1e56f7b12709dc64a4b871cb8be338d/internal/proxy/dml/task_upsert.go#L250-L283",
+          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/proxy/dml/task_upsert.go#L250-L283",
           "symbol": "UpsertTask retrieve path",
           "edition": "preview",
-          "revision": "20746425a1e56f7b12709dc64a4b871cb8be338d"
+          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
         },
         {
           "id": "preview-tests",
           "label": "Master public-handler auto-load tests",
           "type": "test",
-          "url": "https://github.com/milvus-io/milvus/blob/20746425a1e56f7b12709dc64a4b871cb8be338d/internal/proxy/dml_auto_load_test.go#L153-L238",
+          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/proxy/dml_auto_load_test.go#L153-L238",
           "symbol": "TestDMLReadLoadsUnloadedCollection, TestDMLReadRetriesAfterRelease, TestDMLWithoutReadDoesNotLoad, TestDMLReadWithAutoLoadDisabled",
           "edition": "preview",
-          "revision": "20746425a1e56f7b12709dc64a4b871cb8be338d"
+          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
         },
         {
           "id": "preview-design",
           "label": "Master query-client design",
           "type": "design",
-          "url": "https://github.com/milvus-io/milvus/blob/20746425a1e56f7b12709dc64a4b871cb8be338d/docs/design-docs/design_docs/qviews/query/query_client.md#L154-L171",
+          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/docs/design-docs/design_docs/qviews/query/query_client.md#L154-L171",
           "symbol": "Read-dependent DML rationale",
           "edition": "preview",
-          "revision": "20746425a1e56f7b12709dc64a4b871cb8be338d"
+          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
         },
         {
           "id": "upsert-prep",
@@ -3869,7 +4197,7 @@
     },
     {
       "id": "delete-reclaimed-by-compaction",
-      "predicate": "reclaimed_by",
+      "predicate": "deleted_rows_reclaimed_by",
       "target": "compaction",
       "explanation": "A later segment rewrite can leave deleted rows out of the replacement.",
       "condition": "The rewrite processes the affected data.",
@@ -3904,7 +4232,7 @@
       },
       "labels": {
         "forward": "Reclaimed by",
-        "inverse": "Reclaims data expired by"
+        "inverse": "Reclaims rows deleted by"
       },
       "targetAvailability": {
         "status": "published"
@@ -4531,6 +4859,130 @@
       }
     },
     {
+      "id": "preview-target-changes-compaction",
+      "predicate": "changes_compaction_for",
+      "target": "compaction",
+      "targetEdition": "3.0.6",
+      "editionLabel": "Released 3.0.6",
+      "explanation": "Plain manual compaction can persist a finite rewrite target and return its ID before any plans exist.",
+      "condition": "Enable dataCoord.compaction.enableTargetBasedCompaction and submit a plain manual request without a target size, L0, or clustering.",
+      "scope": "Managed collections at the reviewed master revision.",
+      "evidence": [
+        {
+          "id": "preview-compaction-request",
+          "label": "Master durable target response",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datacoord/services.go#L1488-L1526",
+          "symbol": "Server.ManualCompaction",
+          "edition": "preview",
+          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
+        },
+        {
+          "id": "preview-compaction-status-test",
+          "label": "Master target state tests",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datacoord/compaction/inspector_test.go#L253-L275",
+          "symbol": "TestGetCompactionInfoUsesTargetRuntimeState",
+          "edition": "preview",
+          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
+        },
+        {
+          "id": "compaction-request",
+          "label": "Released manual request and no-plan result",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/services.go#L1375-L1407",
+          "symbol": "Server.ManualCompaction",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "edition": "preview",
+      "from": "compaction",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-25",
+        "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
+      },
+      "labels": {
+        "forward": "Changes behavior of",
+        "inverse": "Changes in"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "preview-compaction-can-cluster-by-timestamptz",
+      "predicate": "can_cluster_by",
+      "target": "timestamptz",
+      "targetEdition": "3.0.6",
+      "editionLabel": "Released 3.0.6",
+      "explanation": "Master can cluster segments by the absolute instants in a TIMESTAMPTZ field.",
+      "condition": "Designate the field as the clustering key on master. Segment pruning for compatible time-range filters also requires queryNode.enableSegmentPrune.",
+      "scope": "Scalar clustering compaction on master. The 3.0.6 clustering-key whitelist excludes TIMESTAMPTZ.",
+      "evidence": [
+        {
+          "id": "preview-compaction-type",
+          "label": "Master clustering-key whitelist",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/pkg/util/typeutil/schema.go#L737-L751",
+          "symbol": "IsClusteringKeyType",
+          "edition": "preview",
+          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
+        },
+        {
+          "id": "preview-compaction-time-test",
+          "label": "Master timestamp clustering order test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datanode/compactor/clustering_compactor_test.go#L1287-L1300",
+          "symbol": "TestClusteringSplitTimestamptzKeysInTimeOrder",
+          "edition": "preview",
+          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
+        },
+        {
+          "id": "preview-compaction-time-design",
+          "label": "Master timestamp clustering design",
+          "type": "design",
+          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/docs/design-docs/design_docs/20261016-timestamptz-clustering-key.md#L11-L30",
+          "symbol": "Timestamp clustering and min-max pruning",
+          "edition": "preview",
+          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
+        },
+        {
+          "id": "preview-compaction-prune",
+          "label": "Master segment pruning default",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/configs/milvus.yaml#L840-L844",
+          "symbol": "queryNode.enableSegmentPrune",
+          "edition": "preview",
+          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
+        },
+        {
+          "id": "compaction-released-clustering-type",
+          "label": "Released clustering-key whitelist",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/schema.go#L712-L724",
+          "symbol": "IsClusteringKeyType",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "edition": "preview",
+      "from": "compaction",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-25",
+        "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
+      },
+      "labels": {
+        "forward": "Can cluster by",
+        "inverse": "Clustering support in"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
       "id": "preview-auto-load-changes-load",
       "predicate": "changes_loading_for",
       "target": "load-collection",
@@ -4542,19 +4994,19 @@
           "id": "preview-config",
           "label": "Master auto-load setting",
           "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/20746425a1e56f7b12709dc64a4b871cb8be338d/configs/milvus.yaml#L483-L487",
+          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/configs/milvus.yaml#L483-L487",
           "symbol": "proxy.enableAutoLoad",
           "edition": "preview",
-          "revision": "20746425a1e56f7b12709dc64a4b871cb8be338d"
+          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
         },
         {
           "id": "preview-tests",
           "label": "Master public-handler auto-load tests",
           "type": "test",
-          "url": "https://github.com/milvus-io/milvus/blob/20746425a1e56f7b12709dc64a4b871cb8be338d/internal/proxy/dml_auto_load_test.go#L153-L238",
+          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/proxy/dml_auto_load_test.go#L153-L238",
           "symbol": "TestDMLReadLoadsUnloadedCollection, TestDMLReadRetriesAfterRelease, TestDMLWithoutReadDoesNotLoad, TestDMLReadWithAutoLoadDisabled",
           "edition": "preview",
-          "revision": "20746425a1e56f7b12709dc64a4b871cb8be338d"
+          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
         },
         {
           "id": "load-indexes",
@@ -4572,8 +5024,8 @@
       "from": "write-auto-load",
       "review": {
         "status": "reviewed against sources",
-        "date": "2026-11-20",
-        "revision": "20746425a1e56f7b12709dc64a4b871cb8be338d"
+        "date": "2026-11-25",
+        "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
       },
       "labels": {
         "forward": "Changes loading for",
@@ -4595,19 +5047,19 @@
           "id": "preview-upsert",
           "label": "Master Upsert read retry",
           "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/20746425a1e56f7b12709dc64a4b871cb8be338d/internal/proxy/dml/task_upsert.go#L250-L283",
+          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/proxy/dml/task_upsert.go#L250-L283",
           "symbol": "UpsertTask retrieve path",
           "edition": "preview",
-          "revision": "20746425a1e56f7b12709dc64a4b871cb8be338d"
+          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
         },
         {
           "id": "preview-tests",
           "label": "Master public-handler auto-load tests",
           "type": "test",
-          "url": "https://github.com/milvus-io/milvus/blob/20746425a1e56f7b12709dc64a4b871cb8be338d/internal/proxy/dml_auto_load_test.go#L153-L238",
+          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/proxy/dml_auto_load_test.go#L153-L238",
           "symbol": "TestDMLReadLoadsUnloadedCollection, TestDMLReadRetriesAfterRelease, TestDMLWithoutReadDoesNotLoad, TestDMLReadWithAutoLoadDisabled",
           "edition": "preview",
-          "revision": "20746425a1e56f7b12709dc64a4b871cb8be338d"
+          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
         },
         {
           "id": "upsert-prep",
@@ -4625,8 +5077,8 @@
       "from": "write-auto-load",
       "review": {
         "status": "reviewed against sources",
-        "date": "2026-11-20",
-        "revision": "20746425a1e56f7b12709dc64a4b871cb8be338d"
+        "date": "2026-11-25",
+        "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
       },
       "labels": {
         "forward": "Changes loading for",
@@ -4648,19 +5100,19 @@
           "id": "preview-delete",
           "label": "Master Delete read retry",
           "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/20746425a1e56f7b12709dc64a4b871cb8be338d/internal/proxy/dml/task_delete.go#L813-L854",
+          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/proxy/dml/task_delete.go#L813-L854",
           "symbol": "DeleteRunner.complexDelete",
           "edition": "preview",
-          "revision": "20746425a1e56f7b12709dc64a4b871cb8be338d"
+          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
         },
         {
           "id": "preview-tests",
           "label": "Master public-handler auto-load tests",
           "type": "test",
-          "url": "https://github.com/milvus-io/milvus/blob/20746425a1e56f7b12709dc64a4b871cb8be338d/internal/proxy/dml_auto_load_test.go#L153-L238",
+          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/proxy/dml_auto_load_test.go#L153-L238",
           "symbol": "TestDMLReadLoadsUnloadedCollection, TestDMLReadRetriesAfterRelease, TestDMLWithoutReadDoesNotLoad, TestDMLReadWithAutoLoadDisabled",
           "edition": "preview",
-          "revision": "20746425a1e56f7b12709dc64a4b871cb8be338d"
+          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
         },
         {
           "id": "delete-simple",
@@ -4687,8 +5139,8 @@
       "from": "write-auto-load",
       "review": {
         "status": "reviewed against sources",
-        "date": "2026-11-20",
-        "revision": "20746425a1e56f7b12709dc64a4b871cb8be338d"
+        "date": "2026-11-25",
+        "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
       },
       "labels": {
         "forward": "Changes loading for",

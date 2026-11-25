@@ -2,6 +2,18 @@
 
 Reviewed November 20, 2026. The local pilot publishes thirteen released leaves, one master preview, nine branch pages and twenty-two sourced relationships. See the inventory for per-branch coverage, the two pinned revisions and the remaining source work. [Editorial inventory](inventory/README.md) · [Edition pins](inventory/editions.yaml)
 
+## Compaction review
+
+Reviewed November 25, 2026. The handbook has 31 released leaves, two master preview leaves and 47 sourced relationships. The released Compaction page now covers mode selection, L0 delete propagation, force-merge size and job status, plus automatic and two-tier planning. The preview explains target-based manual rewrites, TIMESTAMPTZ clustering, the background task cap, Bloom-filter sizing, worker placement and the Storage V3 default. [Released Compaction](site/editions/3.0.6/data-lifecycle/compaction/index.html) · [Master compaction changes](site/preview/data-lifecycle/compaction/index.html)
+
+The preview edition now follows the pulled master snapshot `07efc619dc9942bdd9263e5a3cfdad90405aa170`. The existing auto-load page and its address were retained. Its write paths, test file, design excerpt and configuration setting were rechecked against the new pin. The two Compaction pages share a feature ID so the edition control opens the corresponding page. The preview also links back to the released TIMESTAMPTZ page. [Edition pins](inventory/editions.yaml) · [Source findings](inventory/README.md#source-findings)
+
+- Verified both Git revisions against upstream and checked the pinned line ranges against Git objects. Read the upstream tests as source evidence.
+- Chrome followed Entity-level TTL to released Compaction, switched editions both directions, and followed the TIMESTAMPTZ relationship and backlink. Both Compaction leaves and their preview branch fit six widths from 320 to 1440 px. File-based search kept editions separate, and preview A–Z worked with scripting disabled.
+- The clean rebuild and handbook tests passed. The catalog check distinguishes the two Compaction records by edition and verifies that both directions of the new relationships retain their citations. Copy lint reported zero failures and warnings on both pages.
+
+The released page passed the Design Taste performance check. The finish gate reported `GATE: FAIL 19 (round 1 of 3)` on the reference layout. Its findings concern the example table, the limits column, alignment, and landing-page requirements for a hero, calls to action and full-screen sections. Both pages use the existing handbook layout. No waivers were applied.
+
 ## Data types review
 
 The Milvus 3.0.6 branch has 20 type sheets, 18 of them new. Visual groups keep related types together at one level. Each type has a direct browser URL, a canonical Markdown page, an offline search entry and a catalog record. The existing TIMESTAMPTZ and FLOAT_VECTOR addresses are preserved. The full handbook now has 31 released leaves, one master preview and 45 sourced relationships. [Data types](site/editions/3.0.6/data-types/index.html) · [Inventory](inventory/README.md)

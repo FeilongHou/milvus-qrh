@@ -25,7 +25,7 @@ relationships:
     scope: "Released 3.0.6 Delete."
     evidence: ["delete-dispatch", "delete-reads", "delete-simple"]
   - id: "delete-reclaimed-by-compaction"
-    predicate: "reclaimed_by"
+    predicate: "deleted_rows_reclaimed_by"
     target: "compaction"
     explanation: "A later segment rewrite can leave deleted rows out of the replacement."
     condition: "The rewrite processes the affected data."
@@ -82,7 +82,7 @@ A product is discontinued.
 
   A Delete whose expression needs a read can automatically load before the write. Enable proxy.enableAutoLoad. Direct primary-key Delete remains load-free.
 
-  [Master Delete read retry](https://github.com/milvus-io/milvus/blob/20746425a1e56f7b12709dc64a4b871cb8be338d/internal/proxy/dml/task_delete.go#L813-L854) · [Master public-handler auto-load tests](https://github.com/milvus-io/milvus/blob/20746425a1e56f7b12709dc64a4b871cb8be338d/internal/proxy/dml_auto_load_test.go#L153-L238) · [Released primary-key Delete paths](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_delete.go#L702-L757) · [Released expression Delete read path](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_delete.go#L643-L699)
+  [Master Delete read retry](https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/proxy/dml/task_delete.go#L813-L854) · [Master public-handler auto-load tests](https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/proxy/dml_auto_load_test.go#L153-L238) · [Released primary-key Delete paths](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_delete.go#L702-L757) · [Released expression Delete read path](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_delete.go#L643-L699)
 <!-- qrh:connections:end -->
 
 <!-- qrh:sources:start -->

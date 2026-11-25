@@ -6,10 +6,10 @@
   <meta name="page-type" content="software">
   <meta name="site-kind" content="software">
   <meta name="theme-color" content="#dfdedb">
-  <meta name="description" content="Rewrites selected segments to improve storage layout and remove eligible obsolete rows.">
+  <meta name="description" content="Manages segment layout, propagates deletes, and reclaims eligible obsolete rows.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Compaction">
-  <meta property="og:description" content="Rewrites selected segments to improve storage layout and remove eligible obsolete rows.">
+  <meta property="og:description" content="Manages segment layout, propagates deletes, and reclaims eligible obsolete rows.">
   <title>Compaction · Milvus QRH</title>
   <link rel="icon" type="image/png" href="../../../../assets/favicon.png">
   <link rel="stylesheet" href="../../../../assets/qrh.css">
@@ -35,7 +35,7 @@
       <a class="link az-link" href="../../a-z/index.html">A–Z</a>
       <span class="edition-switch">
         <span class="edition-label">Released 3.0.6</span>
-        <a class="link" href="../../../../preview/index.html">Preview index</a>
+        <a class="link" href="../../../../preview/data-lifecycle/compaction/index.html">Preview · master</a>
       </span>
     </nav>
   </div>
@@ -49,31 +49,35 @@
         <h1 id="page-heading" tabindex="-1"><span class="node-label" style="view-transition-name: feature-compaction">Compaction</span></h1>
         <a class="link raw-link" href="../../../../raw/editions/3.0.6/data-lifecycle/compaction.md">Read Markdown <span aria-hidden="true">↗</span></a>
       </div>
-      <p class="definition">Rewrites selected segments to improve storage layout and remove eligible obsolete rows.</p>
+      <p class="definition">Manages segment layout, propagates deletes, and reclaims eligible obsolete rows.</p>
     </header>
     <div class="feature-overview">
       <section class="feature-visual scenario-visual" aria-labelledby="example">
     <header class="diagram-heading"><h2 id="example">Example</h2></header>
-    <p>Two eligible segments hold active, deleted and expired rows.</p>
+    <p>An engineer chooses a manual compaction mode for a managed collection.</p>
 <table>
 <thead>
 <tr>
-<th>Phase</th>
-<th>What changes</th>
+<th>Request</th>
+<th>Effect</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Before rewrite</td>
-<td>The old segments can still contain rows filtered out on read</td>
+<td>Ordinary Mix</td>
+<td>Rewrite eligible data segments and omit eligible deleted or expired rows</td>
 </tr>
 <tr>
-<td>MixCompaction</td>
-<td>Selected segments are replaced. Eligible obsolete rows can be omitted</td>
+<td>L0 via <code>is_l0</code></td>
+<td>Apply L0 deletion records to existing data segments</td>
 </tr>
 <tr>
-<td>Afterwards</td>
-<td>The active rows remain available and unselected segments stay active</td>
+<td>Clustering via <code>is_clustering</code></td>
+<td>Reorganize data around the collection's clustering key</td>
+</tr>
+<tr>
+<td>Force merge via <code>target_size</code></td>
+<td>Plan new segments toward a specified size</td>
 </tr>
 </tbody>
 </table>
@@ -81,13 +85,17 @@
   </section>
       <aside class="feature-limits" aria-labelledby="limits"><h2 id="limits">Limits</h2>
 <ul role="list">
-<li><strong>Selection.</strong> A compaction job works on eligible segments. The released MixCompaction test waits for source indexes and checks selected and unselected segments separately.</li>
-<li><strong>Read versus storage.</strong> Delete and TTL can change visibility before a rewrite happens.</li>
-<li><strong>Completion.</strong> A manual request identifies a job. Inspect its completion and the rewritten segments when checking storage effects.</li>
+<li><strong>Eligibility.</strong> Ordinary Mix works on visible, sorted, flushed data segments. An importing, compacting, or snapshot-protected segment can be skipped. With index-based compaction, index readiness also affects selection.</li>
+<li><strong>Manual routing.</strong> A positive <code>target_size</code> selects force merge ahead of <code>is_l0</code> and <code>is_clustering</code>. The requested size must be at least the collection's effective segment size. It is a planning target, and output sizes can vary.</li>
+<li><strong>Completion.</strong> A manual request returns -1 when it schedules zero plans. A job's <code>Completed</code> state can include failed or timed-out plans. Use <code>get_compaction_plans</code> to inspect individual outcomes and resulting segment IDs.</li>
+<li><strong>Visibility.</strong> Delete and TTL can hide rows before storage is reclaimed. L0 propagates deletion records. A later rewrite of the affected data segments can omit the obsolete rows.</li>
 </ul>
 </aside>
     </div>
-    <div class="feature-details"><h2 id="connections">Connections</h2>
+    <div class="feature-details"><h2 id="automatic-planning">Automatic planning</h2>
+<p><code>dataCoord.enableCompaction</code> is the server switch. <code>dataCoord.compaction.enableAutoCompaction</code> gates the start of the periodic Mix loop. Within an automatic Mix pass, Milvus checks <code>collection.autocompaction.enabled</code> when set and falls back to the global automatic setting otherwise. Use <code>list_compaction_tasks</code> to inspect plans by collection.</p>
+<p><code>dataCoord.compaction.twoTierCompaction</code> defaults to false. When enabled, the automatic Mix planner tries to assemble near-full outputs first. It can also combine leftover fragments into smaller outputs once the fragment count in the same channel and partition exceeds <code>dataCoord.compaction.maxFragmentsPerGroup</code>, which defaults to eight.</p>
+<h2 id="connections">Connections</h2>
 <ul role="list">
 <li>
 <p><strong>Reclaims data expired by →</strong> <a href="../retention/collection-ttl/index.html" class="link">Collection-level TTL</a></p>
@@ -100,15 +108,34 @@
 <p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datanode/compactor/mix_compactor.go#L337-L390" class="link">Released segment rewrite</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L1341-L1386" class="link">Released compaction test</a></p>
 </li>
 <li>
-<p><strong>Reclaims data expired by →</strong> <a href="../../operations/delete/index.html" class="link">Delete</a></p>
+<p><strong>Reclaims rows deleted by →</strong> <a href="../../operations/delete/index.html" class="link">Delete</a></p>
 <p>A later segment rewrite can leave deleted rows out of the replacement. The rewrite processes the affected data.</p>
 <p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/compaction/entity_filter.go#L50-L67" class="link">Released compaction row filter</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datanode/compactor/mix_compactor.go#L337-L390" class="link">Released segment rewrite</a></p>
 </li>
+<li>
+<p><strong>Changes in →</strong> <a href="../../../../preview/data-lifecycle/compaction/index.html" class="link">Compaction changes · Preview · master</a></p>
+<p>Plain manual compaction can persist a finite rewrite target and return its ID before any plans exist. Enable dataCoord.compaction.enableTargetBasedCompaction and submit a plain manual request without a target size, L0, or clustering.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datacoord/services.go#L1488-L1526" class="link">Master durable target response</a> · <a href="https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datacoord/compaction/inspector_test.go#L253-L275" class="link">Master target state tests</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/services.go#L1375-L1407" class="link">Released manual request and no-plan result</a></p>
+</li>
 </ul>
 <h2 id="sources">Sources</h2>
-<p>Reviewed against Milvus 3.0.6 sources on 2026-11-20.</p>
+<p>Reviewed against Milvus 3.0.6 sources on 2026-11-25.</p>
 <ul role="list">
 <li><a href="https://milvus.io/api-reference/pymilvus/v3.0.x/MilvusClient/Management/compact.md" class="link">Compaction reference</a></li>
+<li><a href="https://milvus.io/api-reference/pymilvus/v3.0.x/MilvusClient/Management/get_compaction_plans.md" class="link">PyMilvus per-job compaction plans</a></li>
+<li><a href="https://milvus.io/api-reference/pymilvus/v3.0.x/MilvusClient/Management/list_compaction_tasks.md" class="link">PyMilvus compaction tasks by collection</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/compaction/trigger_v2.go#L230-L263" class="link">Released manual compaction routing</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/compaction/policy/forcemerge.go#L66-L86" class="link">Released force-merge size check</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/services.go#L1375-L1407" class="link">Released manual request and no-plan result</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/compaction/policy/helpers.go#L43-L110" class="link">Released aggregate and per-plan outcomes</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/compaction/policy/helpers.go#L128-L138" class="link">Released Mix segment eligibility</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/compaction/trigger.go#L340-L356" class="link">Released index readiness filter</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/compaction/policy/helpers.go#L140-L171" class="link">Released collection automatic-compaction override</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/compaction/trigger.go#L171-L194" class="link">Released periodic Mix startup guard</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/paramtable/component_param.go#L6577-L6593" class="link">Released two-tier planner settings</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/compaction/trigger.go#L484-L508" class="link">Released full-tier packing</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/compaction/trigger.go#L523-L555" class="link">Released fragment-tier threshold</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/integration/compaction/l0_compaction_test.go#L390-L409" class="link">Released L0 delete propagation test</a></li>
 <li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_compact.py#L240-L298" class="link">Released MixCompaction replacement test</a></li>
 <li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/compaction/entity_filter.go#L50-L67" class="link">Released compaction row filter</a></li>
 <li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datanode/compactor/mix_compactor.go#L337-L390" class="link">Released segment rewrite</a></li>

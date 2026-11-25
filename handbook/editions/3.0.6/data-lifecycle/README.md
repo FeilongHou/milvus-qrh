@@ -3,7 +3,7 @@ id: data-lifecycle
 parent: "milvus"
 kind: branch
 title: Data lifecycle
-summary: Control how long entities stay visible.
+summary: Load data, set retention, and reclaim segment storage.
 edition: "3.0.6"
 ---
 
@@ -12,11 +12,11 @@ edition: "3.0.6"
 
 Released 3.0.6
 
-Control how long entities stay visible.
+Load data, set retention, and reclaim segment storage.
 <!-- qrh:intro:end -->
 
 <!-- qrh:children:start -->
-- [Compaction](compaction.md) — Rewrites selected segments to improve storage layout and remove eligible obsolete rows.
+- [Compaction](compaction.md) — Manages segment layout, propagates deletes, and reclaims eligible obsolete rows.
 - [Load collection](load-collection.md) — Makes collection indexes and fields available for reads.
 - [Retention](retention/README.md) — Set a deadline for each row or a duration for a collection.
 <!-- qrh:children:end -->
