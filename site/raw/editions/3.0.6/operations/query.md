@@ -107,6 +107,12 @@ A dashboard needs all active products in a chosen category.
 
   [Released TEXT_MATCH setup test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_text_lob.py#L2295-L2327) · [Released TEXT filter guard](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/parser/planparserv2/parser_visitor.go#L101-L114)
 
+- **Can reuse filters through →** [Expression Cache](../deploy-operate/expression-result-cache.md)
+
+  A query can reuse predicate evaluation before it selects fields or counts matching rows. The expression and its bound values identify the same eligible filter on that segment.
+
+  [Expression identity and segment eligibility](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/expression/ExprCacheHelper.h#L66-L118) · [Filtered retrieval plan](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/query/PlanProto.cpp#L850-L866) · [Read-time visibility and deletes](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/operator/MvccNode.cpp#L101-L116)
+
 - **Compare with →** [Get](get.md)
 
   Get selects rows by known primary keys. Query can select them by a condition on another loaded field. Choose the operation based on whether you already know the keys.

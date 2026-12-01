@@ -1,6 +1,6 @@
 # Editorial inventory
 
-Updated December 1, 2026. The released handbook includes all 20 public field types. The BM25 function is the first reviewed feature under Indexes & retrieval.
+Updated December 1, 2026. The released handbook includes all 20 public field types. Deploy & operate now includes the QueryNode expression result cache.
 
 | Branch | 3.0.6 reviewed | 3.0.6 queued |
 | --- | ---: | ---: |
@@ -9,11 +9,11 @@ Updated December 1, 2026. The released handbook includes all 20 public field typ
 | Operations | 6 | 0 |
 | Indexes & retrieval | 1 | 126 |
 | Data lifecycle | 5 | 13 |
-| Deploy & operate | 0 | 79 |
+| Deploy & operate | 1 | 79 |
 | Tools & integrations | 0 | 137 |
-| **Total** | **33** | **373** |
+| **Total** | **34** | **373** |
 
-Counts are distinct capability IDs within each owner branch, limited to `reviewed` and `queued` rows. The released inventory covers 406 capabilities. A queued row records an editorial candidate whose availability, scope and limits still need verification at the release pin.
+Counts are distinct capability IDs within each owner branch, limited to `reviewed` and `queued` rows. The released inventory covers 407 capabilities. A queued row records an editorial candidate whose availability, scope and limits still need verification at the release pin.
 
 ## Source coverage
 
@@ -22,7 +22,7 @@ Counts are distinct capability IDs within each owner branch, limited to `reviewe
 | English docs and administration menu | 534 unique items at the docs revision in the edition register | 549 rows after splitting combined guides. All navigation, reference and exclusion entries have a disposition. |
 | Public field types | Go field enum at the server tag | All 20 supported field types have leaves. The server rejects the `None` placeholder and legacy `String` enum in collection schemas. The StructArray article covers `ARRAY_OF_STRUCT` and restricted vector-array subfields. |
 | Public API surface | Go client and REST v2 router at the server tag | 130 exported Go Client methods and 113 REST v2 registrations. The operation rows map to the pilot leaf. Other surface variants carry a provisional owner. |
-| Public feature designs | Markdown under the pinned server design directory | 100 source rows filed as design references. Release code or tests establish implementation. |
+| Public feature designs | Markdown under the pinned server design directory | 100 design source rows. The Expression Cache row links to its released article. Release code or tests establish implementation. |
 | Release notes | GitHub tag and versioned docs | 3.0.6 has a placeholder body on GitHub. The public docs page starts at 3.0.5. |
 
 The [coverage register](coverage.yaml) records source identity, edition, feature ID, owner, status, evidence and the reason for any deferral or exclusion. Duplicate capability IDs across source rows let one page own a capability. `reference` retains cross-cutting docs, examples, SDK and REST variants, navigation groups and design intent. `excluded` marks orientation and project information. Defaults, nullable fields, AutoID, Load and Release, Get and Query, the two TTL modes, and dense vector representations have separate ownership rows.

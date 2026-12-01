@@ -58,3 +58,12 @@ enables_text_search:
 backfilled_by:
   forward: Backfilled by
   inverse: Can backfill output for
+reuses_filters_for:
+  forward: Can reuse filters for
+  inverse: Can reuse filters through
+cache_reuse_scoped_by:
+  forward: Cache reuse affected by
+  inverse: Affects cache reuse in
+visibility_checked_after_cache:
+  forward: Cached matches can be hidden by
+  inverse: Affects row visibility after

@@ -95,6 +95,12 @@ A product is discontinued.
   A later segment rewrite can leave deleted rows out of the replacement. The rewrite processes the affected data.
 
   [Released compaction row filter](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/compaction/entity_filter.go#L50-L67) · [Released segment rewrite](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datanode/compactor/mix_compactor.go#L337-L390)
+
+- **Affects row visibility after →** [Expression Cache](../deploy-operate/expression-result-cache.md)
+
+  The read still checks deletions after evaluating the filter. A previously matching row disappears once its deletion is visible to the read. The read timestamp includes the delete.
+
+  [Read-time visibility and deletes](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/operator/MvccNode.cpp#L101-L116)
 <!-- qrh:connections:end -->
 
 <!-- qrh:sources:start -->

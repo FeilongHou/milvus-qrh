@@ -52,7 +52,7 @@
         <p>Standard Insert can leave two rows with the same application-supplied ID. Use <a href="../upsert/index.html" class="link">Upsert</a> to replace the row or update selected fields.</p>
         <div class="decision-links">
           <a class="link" href="#limits">Limits</a>
-          <a class="link" href="#connections">Connections (4)</a>
+          <a class="link" href="#connections">Connections (5)</a>
           <details><summary>Answer sources</summary>
             <ul><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L6007-L6055">Released duplicate-key and deletion test</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert.go#L317-L373">Released Upsert mode routing</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert_test.go#L2874-L2929">Released partial AutoID merge test</a></li></ul>
           </details>
@@ -107,6 +107,11 @@
 <p><strong>Captured after flush by →</strong> <a href="../../data-lifecycle/snapshot/index.html" class="link">Snapshot</a></p>
 <p>Recently inserted rows can still be waiting to reach storage when a snapshot starts. Pause writes and wait for a flush to finish before taking a snapshot that must include the latest rows.</p>
 <p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/handler.go#L759-L811" class="link">Released capture boundary</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/docs/design-docs/design_docs/20251114-snapshot_design.md#L37-L60" class="link">Released per-channel capture design</a></p>
+</li>
+<li>
+<p><strong>Affects cache reuse in →</strong> <a href="../../deploy-operate/expression-result-cache/index.html" class="link">Expression Cache</a></p>
+<p>An append can increase the active row count on a growing segment. The earlier bitmap covers only the previous rows. Growing-segment expression caching is eligible in 3.0.6 memory mode.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/expression/ExprCacheHelper.h#L66-L118" class="link">Expression identity and segment eligibility</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/expression/ExprCacheTest.cpp#L1581-L1614" class="link">Memory cache test with different row counts</a></p>
 </li>
 <li>
 <p><strong>Can supply text to →</strong> <a href="../../indexes-retrieval/bm25-function/index.html" class="link">BM25 function</a></p>

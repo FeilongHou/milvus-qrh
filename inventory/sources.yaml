@@ -926,3 +926,85 @@ function-backfill-gates:
   path: internal/proxy/ddl/task.go
   lines: L107-L132
   symbol: validateAddFunctionRequiresStorageV3
+expr-cache-config:
+  label: QueryNode cache settings and defaults
+  type: server
+  path: configs/milvus.yaml
+  lines: L750-L760
+  symbol: queryNode.exprCache
+expr-parse-config:
+  label: Expression parser cache settings
+  type: server
+  path: configs/milvus.yaml
+  lines: L419-L422
+  symbol: proxy.exprParseCache
+expr-cache-lookup:
+  label: Expression identity and segment eligibility
+  type: server
+  path: internal/core/src/exec/expression/ExprCacheHelper.h
+  lines: L66-L118
+  symbol: ExprCacheHelper::GetOrCompute
+expr-cache-snapshots:
+  label: Memory cache test with different row counts
+  type: test
+  path: internal/core/src/exec/expression/ExprCacheTest.cpp
+  lines: L1581-L1614
+  symbol: SameSignatureActiveCountCreatesDistinctSnapshots
+expr-cache-admission:
+  label: Memory and disk admission checks
+  type: server
+  path: internal/core/src/exec/expression/ExprCache.cpp
+  lines: L324-L382
+  symbol: ExprResCacheManager::Put
+expr-cache-search-plan:
+  label: Standard filtered vector search plan
+  type: server
+  path: internal/core/src/query/PlanProto.cpp
+  lines: L759-L801
+  symbol: FilterBitsNode, MvccNode and VectorSearchNode
+expr-cache-query-plan:
+  label: Filtered retrieval plan
+  type: server
+  path: internal/core/src/query/PlanProto.cpp
+  lines: L850-L866
+  symbol: RetrievePlanNode
+expr-cache-null:
+  label: Filter truth and null handling
+  type: server
+  path: internal/core/src/exec/operator/FilterBitsNode.cpp
+  lines: L58-L74
+  symbol: ConvertPredicateToFilteredBitset
+expr-cache-visibility:
+  label: Read-time visibility and deletes
+  type: server
+  path: internal/core/src/exec/operator/MvccNode.cpp
+  lines: L101-L116
+  symbol: PhyMvccNode::GetOutput
+expr-cache-ttl-key:
+  label: Entity expiry time in the whole-filter key
+  type: server
+  path: internal/core/src/exec/operator/FilterBitsNode.cpp
+  lines: L42-L54
+  symbol: BuildExprCacheKey
+expr-cache-whole-filter:
+  label: Sealed-segment whole-filter lookup
+  type: server
+  path: internal/core/src/exec/operator/FilterBitsNode.cpp
+  lines: L139-L164
+  symbol: PhyFilterBitsNode::GetOutput
+expr-cache-release:
+  label: Cache cleanup on full segment release
+  type: server
+  path: internal/querynodev2/segments/segment.go
+  lines: L1293-L1309
+  symbol: ExprResCacheEraseSegment
+expr-cache-design:
+  label: Cacheable expression paths and bitmap validity
+  type: design
+  path: docs/design-docs/design_docs/20260602-expression-result-cache.md
+  lines: L268-L297
+  symbol: Expression Integration
+expr-cache-sdk-tests:
+  label: Upstream SDK Expression Cache correctness tests (separate revision)
+  type: guide
+  url: https://github.com/milvus-io/milvus/blob/602701fa8c16eedf76083ac0d7b5b3780606ccec/tests/python_client/milvus_client/test_milvus_client_expr_cache.py

@@ -440,6 +440,7 @@
         "collection-ttl-reclaimed-by-compaction",
         "entity-ttl-reclaimed-by-compaction",
         "snapshot-can-delay-compaction",
+        "expr-cache-compaction",
         "bm25-function-compaction",
         "delete-reclaimed-by-compaction"
       ]
@@ -846,7 +847,8 @@
         "entity-ttl-reclaimed-by-compaction"
       ],
       "incoming": [
-        "snapshot-restore-observes-entity-ttl"
+        "snapshot-restore-observes-entity-ttl",
+        "expr-cache-entity-ttl"
       ]
     },
     {
@@ -3533,6 +3535,228 @@
       ]
     },
     {
+      "id": "deploy-operate",
+      "parent": "milvus",
+      "kind": "branch",
+      "title": "Deploy & operate",
+      "definition": "Configure Milvus and understand how runtime settings affect reads and resource use.",
+      "edition": "3.0.6",
+      "aliases": [],
+      "trail": [
+        "Milvus",
+        "Deploy & operate"
+      ],
+      "html": "editions/3.0.6/deploy-operate/index.html",
+      "markdown": "raw/editions/3.0.6/deploy-operate/README.md"
+    },
+    {
+      "id": "expression-result-cache",
+      "parent": "deploy-operate",
+      "kind": "leaf",
+      "title": "Expression Cache",
+      "definition": "A QueryNode can reuse a bitmap that records which rows in a segment satisfy a filter.",
+      "edition": "3.0.6",
+      "aliases": [
+        "expression result cache",
+        "expr cache",
+        "filter cache",
+        "predicate cache",
+        "filter bitmap cache"
+      ],
+      "trail": [
+        "Milvus",
+        "Deploy & operate",
+        "Expression Cache"
+      ],
+      "html": "editions/3.0.6/deploy-operate/expression-result-cache/index.html",
+      "markdown": "raw/editions/3.0.6/deploy-operate/expression-result-cache.md",
+      "applicability": "Repeated scalar filters in Query and filtered Search on Milvus 3.0.6.",
+      "decision": {
+        "question": "If I repeat a filter with a new query vector, what gets reused?",
+        "answer": "With the cache enabled, Milvus can reuse the matching rows for an eligible filter on the same segment. Search still ranks visible rows against the new vector, so the nearest IDs and scores can change.",
+        "relationships": [
+          "expr-cache-search"
+        ],
+        "evidence": [
+          {
+            "id": "expr-cache-lookup",
+            "label": "Expression identity and segment eligibility",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/expression/ExprCacheHelper.h#L66-L118",
+            "symbol": "ExprCacheHelper::GetOrCompute",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "expr-cache-search-plan",
+            "label": "Standard filtered vector search plan",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/query/PlanProto.cpp#L759-L801",
+            "symbol": "FilterBitsNode, MvccNode and VectorSearchNode",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "expr-cache-visibility",
+            "label": "Read-time visibility and deletes",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/operator/MvccNode.cpp#L101-L116",
+            "symbol": "PhyMvccNode::GetOutput",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          }
+        ]
+      },
+      "verification": {
+        "status": "reviewed against sources",
+        "date": "2026-12-01",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "sources": [
+        {
+          "id": "expr-cache-config",
+          "label": "QueryNode cache settings and defaults",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/configs/milvus.yaml#L750-L760",
+          "symbol": "queryNode.exprCache",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "expr-parse-config",
+          "label": "Expression parser cache settings",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/configs/milvus.yaml#L419-L422",
+          "symbol": "proxy.exprParseCache",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "expr-cache-lookup",
+          "label": "Expression identity and segment eligibility",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/expression/ExprCacheHelper.h#L66-L118",
+          "symbol": "ExprCacheHelper::GetOrCompute",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "expr-cache-snapshots",
+          "label": "Memory cache test with different row counts",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/expression/ExprCacheTest.cpp#L1581-L1614",
+          "symbol": "SameSignatureActiveCountCreatesDistinctSnapshots",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "expr-cache-admission",
+          "label": "Memory and disk admission checks",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/expression/ExprCache.cpp#L324-L382",
+          "symbol": "ExprResCacheManager::Put",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "expr-cache-search-plan",
+          "label": "Standard filtered vector search plan",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/query/PlanProto.cpp#L759-L801",
+          "symbol": "FilterBitsNode, MvccNode and VectorSearchNode",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "expr-cache-query-plan",
+          "label": "Filtered retrieval plan",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/query/PlanProto.cpp#L850-L866",
+          "symbol": "RetrievePlanNode",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "expr-cache-null",
+          "label": "Filter truth and null handling",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/operator/FilterBitsNode.cpp#L58-L74",
+          "symbol": "ConvertPredicateToFilteredBitset",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "expr-cache-visibility",
+          "label": "Read-time visibility and deletes",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/operator/MvccNode.cpp#L101-L116",
+          "symbol": "PhyMvccNode::GetOutput",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "expr-cache-ttl-key",
+          "label": "Entity expiry time in the whole-filter key",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/operator/FilterBitsNode.cpp#L42-L54",
+          "symbol": "BuildExprCacheKey",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "expr-cache-whole-filter",
+          "label": "Sealed-segment whole-filter lookup",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/operator/FilterBitsNode.cpp#L139-L164",
+          "symbol": "PhyFilterBitsNode::GetOutput",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "expr-cache-release",
+          "label": "Cache cleanup on full segment release",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/querynodev2/segments/segment.go#L1293-L1309",
+          "symbol": "ExprResCacheEraseSegment",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "expr-cache-design",
+          "label": "Cacheable expression paths and bitmap validity",
+          "type": "design",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/docs/design-docs/design_docs/20260602-expression-result-cache.md#L268-L297",
+          "symbol": "Expression Integration",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "compaction-mix",
+          "label": "Released MixCompaction replacement test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_compact.py#L240-L298",
+          "symbol": "test_milvus_client_compact_mix_preserves_topology_and_data",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "expr-cache-sdk-tests",
+          "label": "Upstream SDK Expression Cache correctness tests (separate revision)",
+          "type": "guide",
+          "url": "https://github.com/milvus-io/milvus/blob/602701fa8c16eedf76083ac0d7b5b3780606ccec/tests/python_client/milvus_client/test_milvus_client_expr_cache.py"
+        }
+      ],
+      "outgoing": [
+        "expr-cache-search",
+        "expr-cache-query",
+        "expr-cache-insert",
+        "expr-cache-compaction",
+        "expr-cache-delete",
+        "expr-cache-entity-ttl"
+      ],
+      "incoming": []
+    },
+    {
       "id": "indexes-retrieval",
       "parent": "milvus",
       "kind": "branch",
@@ -3861,7 +4085,9 @@
         "delete-filter-requires-load",
         "delete-reclaimed-by-compaction"
       ],
-      "incoming": []
+      "incoming": [
+        "expr-cache-delete"
+      ]
     },
     {
       "id": "get",
@@ -4115,6 +4341,7 @@
         "insert-snapshot-capture"
       ],
       "incoming": [
+        "expr-cache-insert",
         "bm25-function-insert"
       ]
     },
@@ -4271,6 +4498,7 @@
         "geometry-filters-query",
         "json-path-filters-query",
         "text-filters-query",
+        "expr-cache-query",
         "get-compares-query"
       ]
     },
@@ -4466,6 +4694,7 @@
         "collection-ttl-affects-search",
         "entity-ttl-affects-search",
         "array-filters-search",
+        "expr-cache-search",
         "bm25-function-search"
       ]
     },
@@ -5822,6 +6051,282 @@
       "labels": {
         "forward": "Can serve as",
         "inverse": "Accepts type"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "expr-cache-search",
+      "predicate": "reuses_filters_for",
+      "target": "search",
+      "explanation": "A filtered vector search can reuse which rows pass a predicate. It ranks the visible candidates against the current query vector.",
+      "condition": "The same eligible filter is evaluated on the same segment and row snapshot.",
+      "scope": "Standard filtered vector search.",
+      "evidence": [
+        {
+          "id": "expr-cache-lookup",
+          "label": "Expression identity and segment eligibility",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/expression/ExprCacheHelper.h#L66-L118",
+          "symbol": "ExprCacheHelper::GetOrCompute",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "expr-cache-search-plan",
+          "label": "Standard filtered vector search plan",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/query/PlanProto.cpp#L759-L801",
+          "symbol": "FilterBitsNode, MvccNode and VectorSearchNode",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-12-01",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "expression-result-cache",
+      "labels": {
+        "forward": "Can reuse filters for",
+        "inverse": "Can reuse filters through"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "expr-cache-query",
+      "predicate": "reuses_filters_for",
+      "target": "query",
+      "explanation": "A query can reuse predicate evaluation before it selects fields or counts matching rows.",
+      "condition": "The expression and its bound values identify the same eligible filter on that segment.",
+      "scope": "Filtered retrieval.",
+      "evidence": [
+        {
+          "id": "expr-cache-lookup",
+          "label": "Expression identity and segment eligibility",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/expression/ExprCacheHelper.h#L66-L118",
+          "symbol": "ExprCacheHelper::GetOrCompute",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "expr-cache-query-plan",
+          "label": "Filtered retrieval plan",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/query/PlanProto.cpp#L850-L866",
+          "symbol": "RetrievePlanNode",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "expr-cache-visibility",
+          "label": "Read-time visibility and deletes",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/operator/MvccNode.cpp#L101-L116",
+          "symbol": "PhyMvccNode::GetOutput",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-12-01",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "expression-result-cache",
+      "labels": {
+        "forward": "Can reuse filters for",
+        "inverse": "Can reuse filters through"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "expr-cache-insert",
+      "predicate": "cache_reuse_scoped_by",
+      "target": "insert",
+      "explanation": "An append can increase the active row count on a growing segment. The earlier bitmap covers only the previous rows.",
+      "condition": "Growing-segment expression caching is eligible in 3.0.6 memory mode.",
+      "scope": "Memory-mode expression entries on a growing segment.",
+      "evidence": [
+        {
+          "id": "expr-cache-lookup",
+          "label": "Expression identity and segment eligibility",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/expression/ExprCacheHelper.h#L66-L118",
+          "symbol": "ExprCacheHelper::GetOrCompute",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "expr-cache-snapshots",
+          "label": "Memory cache test with different row counts",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/expression/ExprCacheTest.cpp#L1581-L1614",
+          "symbol": "SameSignatureActiveCountCreatesDistinctSnapshots",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-12-01",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "expression-result-cache",
+      "labels": {
+        "forward": "Cache reuse affected by",
+        "inverse": "Affects cache reuse in"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "expr-cache-compaction",
+      "predicate": "cache_reuse_scoped_by",
+      "target": "compaction",
+      "explanation": "A replacement segment starts with its own cache identity. Full release of the source segment erases its entries when the cache is enabled.",
+      "condition": "Compaction rewrites source segments into a new segment.",
+      "scope": "Segment-rewriting compaction.",
+      "evidence": [
+        {
+          "id": "expr-cache-lookup",
+          "label": "Expression identity and segment eligibility",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/expression/ExprCacheHelper.h#L66-L118",
+          "symbol": "ExprCacheHelper::GetOrCompute",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "expr-cache-release",
+          "label": "Cache cleanup on full segment release",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/querynodev2/segments/segment.go#L1293-L1309",
+          "symbol": "ExprResCacheEraseSegment",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "compaction-mix",
+          "label": "Released MixCompaction replacement test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_compact.py#L240-L298",
+          "symbol": "test_milvus_client_compact_mix_preserves_topology_and_data",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-12-01",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "expression-result-cache",
+      "labels": {
+        "forward": "Cache reuse affected by",
+        "inverse": "Affects cache reuse in"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "expr-cache-delete",
+      "predicate": "visibility_checked_after_cache",
+      "target": "delete",
+      "explanation": "The read still checks deletions after evaluating the filter. A previously matching row disappears once its deletion is visible to the read.",
+      "condition": "The read timestamp includes the delete.",
+      "scope": "Filtered reads with a visible delete.",
+      "evidence": [
+        {
+          "id": "expr-cache-visibility",
+          "label": "Read-time visibility and deletes",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/operator/MvccNode.cpp#L101-L116",
+          "symbol": "PhyMvccNode::GetOutput",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-12-01",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "expression-result-cache",
+      "labels": {
+        "forward": "Cached matches can be hidden by",
+        "inverse": "Affects row visibility after"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "expr-cache-entity-ttl",
+      "predicate": "cache_reuse_scoped_by",
+      "target": "entity-ttl",
+      "explanation": "A whole-filter lookup includes the physical time used to evaluate row expiry. A different expiry evaluation time gets a different key.",
+      "condition": "The collection designates an entity TTL field and the read uses the sealed-segment whole-filter path.",
+      "scope": "Whole-filter caching for entity-level TTL.",
+      "evidence": [
+        {
+          "id": "expr-cache-whole-filter",
+          "label": "Sealed-segment whole-filter lookup",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/operator/FilterBitsNode.cpp#L139-L164",
+          "symbol": "PhyFilterBitsNode::GetOutput",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "expr-cache-ttl-key",
+          "label": "Entity expiry time in the whole-filter key",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/operator/FilterBitsNode.cpp#L42-L54",
+          "symbol": "BuildExprCacheKey",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "ttl-search",
+          "label": "Released Search tests",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L1200-L1301",
+          "symbol": "test_search_filter_expired_entity_data and test_search_without_filter_expired_entity_data",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-12-01",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "expression-result-cache",
+      "labels": {
+        "forward": "Cache reuse affected by",
+        "inverse": "Affects cache reuse in"
       },
       "targetAvailability": {
         "status": "published"

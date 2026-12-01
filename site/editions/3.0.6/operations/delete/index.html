@@ -52,7 +52,7 @@
         <p>A direct primary-key equality or membership delete can run unloaded. For a filter such as product status, <a href="../../data-lifecycle/load-collection/index.html" class="link">load the collection</a> first so Milvus can find the matching keys. A later <a href="../../data-lifecycle/compaction/index.html" class="link">compaction</a> can reclaim their storage.</p>
         <div class="decision-links">
           <a class="link" href="#limits">Limits</a>
-          <a class="link" href="#connections">Connections (3)</a>
+          <a class="link" href="#connections">Connections (4)</a>
           <details><summary>Answer sources</summary>
             <ul><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_delete.go#L702-L757">Released primary-key Delete paths</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_delete.go#L643-L699">Released expression Delete read path</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/compaction/entity_filter.go#L50-L67">Released compaction row filter</a></li></ul>
           </details>
@@ -107,6 +107,11 @@
 <p><strong>Reclaimed by →</strong> <a href="../../data-lifecycle/compaction/index.html" class="link">Compaction</a></p>
 <p>A later segment rewrite can leave deleted rows out of the replacement. The rewrite processes the affected data.</p>
 <p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/compaction/entity_filter.go#L50-L67" class="link">Released compaction row filter</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datanode/compactor/mix_compactor.go#L337-L390" class="link">Released segment rewrite</a></p>
+</li>
+<li>
+<p><strong>Affects row visibility after →</strong> <a href="../../deploy-operate/expression-result-cache/index.html" class="link">Expression Cache</a></p>
+<p>The read still checks deletions after evaluating the filter. A previously matching row disappears once its deletion is visible to the read. The read timestamp includes the delete.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/operator/MvccNode.cpp#L101-L116" class="link">Read-time visibility and deletes</a></p>
 </li>
 </ul>
 <h2 id="sources">Sources</h2>

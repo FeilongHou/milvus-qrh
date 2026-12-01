@@ -11,6 +11,8 @@ async page => {
   }
 
   for (const [query, destination] of [
+    ['expression result cache', 'editions/3.0.6/deploy-operate/expression-result-cache/index.html'],
+    ['queryNode.exprCache.enabled', 'editions/3.0.6/deploy-operate/expression-result-cache/index.html#limits'],
     ['BM25', 'editions/3.0.6/indexes-retrieval/bm25-function/index.html'],
     ['schema functions', 'editions/3.0.6/indexes-retrieval/bm25-function/index.html'],
     ['ttl_field', 'editions/3.0.6/data-lifecycle/retention/entity-ttl/index.html#limits'],

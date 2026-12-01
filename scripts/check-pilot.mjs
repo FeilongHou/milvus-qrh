@@ -17,7 +17,7 @@ const dataTypeIds = [
   'sparse-vector', 'struct-array', 'text', 'timestamptz', 'varchar',
 ];
 assert.deepEqual(leafIds('3.0.6'), [
-  ...dataTypeIds, 'bm25-function', 'collection-ttl', 'compaction', 'delete', 'entity-ttl', 'get', 'insert',
+  ...dataTypeIds, 'bm25-function', 'collection-ttl', 'compaction', 'delete', 'entity-ttl', 'expression-result-cache', 'get', 'insert',
   'load-collection', 'primary-key', 'query', 'search', 'snapshot', 'upsert',
 ].sort());
 assert.deepEqual(topics.filter(topic => topic.edition === '3.0.6' && topic.parent === 'data-types')
@@ -35,6 +35,11 @@ const bm25 = find('3.0.6', 'bm25-function');
 assert.deepEqual(bm25.trail, ['Milvus', 'Indexes & retrieval', 'BM25 function']);
 assert.deepEqual(relationships.filter(edge => edge.from === bm25.id).map(edge => edge.target).sort(),
   ['compaction', 'insert', 'search', 'sparse-vector', 'text', 'varchar']);
+
+const exprCache = find('3.0.6', 'expression-result-cache');
+assert.deepEqual(exprCache.trail, ['Milvus', 'Deploy & operate', 'Expression Cache']);
+assert.deepEqual(relationships.filter(edge => edge.from === exprCache.id).map(edge => edge.target).sort(),
+  ['compaction', 'delete', 'entity-ttl', 'insert', 'query', 'search']);
 
 const releaseSnapshot = find('3.0.6', 'snapshot');
 assert.equal(releaseSnapshot.html, 'editions/3.0.6/data-lifecycle/snapshot/index.html');
@@ -55,6 +60,7 @@ for (const [edition, id, term, anchor] of [
   ['3.0.6', 'snapshot', 'RestoreExternalSnapshot', 'export-external-view-and-import'],
   ['3.0.6', 'snapshot', 'compaction_protection_seconds', 'limits'],
   ['3.0.6', 'bm25-function', 'bm25_k1', 'limits'],
+  ['3.0.6', 'expression-result-cache', 'queryNode.exprCache.enabled', 'limits'],
 ]) {
   const entry = searchIndex.find(entry => entry.html === find(edition, id).html);
   assert.ok(entry.sections.some(section => section.anchor === anchor && section.terms.includes(term)), term);
