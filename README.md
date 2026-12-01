@@ -4,13 +4,13 @@ A code-free reference for Milvus engineers and AI agents. The handbook covers 32
 
 Each article opens with a practical question, a short answer, and a link to a feature affected by that limit. Use **Limits** for the detailed rules, **Connections** for the full set of relationships in both directions, and **Answer sources** for the evidence behind the opening answer.
 
-- [Open the released site](site/index.html) · [Released A–Z](site/editions/3.0.6/a-z/index.html)
-- [Browse Data types](site/editions/3.0.6/data-types/index.html)
-- [Read Compaction](site/editions/3.0.6/data-lifecycle/compaction/index.html) · [Compaction changes on master](site/preview/data-lifecycle/compaction/index.html)
-- [Read Snapshot](site/editions/3.0.6/data-lifecycle/snapshot/index.html) · [Snapshot changes on master](site/preview/data-lifecycle/snapshot/index.html)
-- [Read TIMESTAMPTZ](site/editions/3.0.6/data-types/timestamptz/index.html) · [Trace Entity-level TTL](site/editions/3.0.6/data-lifecycle/retention/entity-ttl/index.html)
-- [Browse Operations](site/editions/3.0.6/operations/index.html) · [Open the master preview](site/preview/index.html)
-- [Released Markdown tree](handbook/editions/3.0.6/README.md) · [Preview Markdown tree](handbook/preview/README.md) · [Published catalog](site/catalog.json)
+- [Open the handbook](https://feilonghou.github.io/milvus-qrh/) · [Released A–Z](https://feilonghou.github.io/milvus-qrh/editions/3.0.6/a-z/)
+- [Browse Data types](https://feilonghou.github.io/milvus-qrh/editions/3.0.6/data-types/)
+- [Read Compaction](https://feilonghou.github.io/milvus-qrh/editions/3.0.6/data-lifecycle/compaction/) · [Compaction changes on master](https://feilonghou.github.io/milvus-qrh/preview/data-lifecycle/compaction/)
+- [Read Snapshot](https://feilonghou.github.io/milvus-qrh/editions/3.0.6/data-lifecycle/snapshot/) · [Snapshot changes on master](https://feilonghou.github.io/milvus-qrh/preview/data-lifecycle/snapshot/)
+- [Read TIMESTAMPTZ](https://feilonghou.github.io/milvus-qrh/editions/3.0.6/data-types/timestamptz/) · [Trace Entity-level TTL](https://feilonghou.github.io/milvus-qrh/editions/3.0.6/data-lifecycle/retention/entity-ttl/)
+- [Browse Operations](https://feilonghou.github.io/milvus-qrh/editions/3.0.6/operations/) · [Open the master preview](https://feilonghou.github.io/milvus-qrh/preview/)
+- [Released Markdown tree](handbook/editions/3.0.6/README.md) · [Preview Markdown tree](handbook/preview/README.md) · [Published catalog](https://feilonghou.github.io/milvus-qrh/catalog.json)
 - [Coverage and source findings](inventory/README.md) · [Pilot acceptance review](REVIEW.md)
 
 ## Local viewing
@@ -22,6 +22,8 @@ Search accepts feature names, aliases, and identifiers from the current edition.
 ## Authoring and checks
 
 Use Node 22 or later. Run `npm ci` to install the locked dependencies, `npm run build` to regenerate Markdown and the site, `npm run check` to detect output drift, and `npm test` to exercise the pilot content and validation rules.
+
+Commit the regenerated `site/` files with your source changes. When they reach `main`, the [Pages workflow](.github/workflows/pages.yml) publishes that directory to the live handbook.
 
 To repeat the reading checks in Chrome, open the released home page with Playwright CLI and run `playwright-cli run-code --filename=scripts/check-browser.js` from the repository root. It checks search, both navigation trees, and every article’s first-screen answer, related link, evidence and section shortcuts. The same checks work with the local HTTP server and in a browser session configured for file URLs.
 
