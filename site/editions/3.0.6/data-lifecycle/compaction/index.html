@@ -121,14 +121,14 @@
 <p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/snapshot/meta.go#L1255-L1285" class="link">Released compaction protection and reference lifetime</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/compaction/policy/helpers.go#L128-L138" class="link">Released Mix segment eligibility</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/gc/garbage_collector.go#L1060-L1072" class="link">Released guard against deleting a referenced segment</a></p>
 </li>
 <li>
-<p><strong>Affects cache reuse in →</strong> <a href="../../deploy-operate/expression-result-cache/index.html" class="link">Expression Cache</a></p>
-<p>A replacement segment starts with its own cache identity. Full release of the source segment erases its entries when the cache is enabled. Compaction rewrites source segments into a new segment.</p>
-<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/expression/ExprCacheHelper.h#L66-L118" class="link">Expression identity and segment eligibility</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/querynodev2/segments/segment.go#L1293-L1309" class="link">Cache cleanup on full segment release</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_compact.py#L240-L298" class="link">Released MixCompaction replacement test</a></p>
-</li>
-<li>
 <p><strong>Can backfill output for →</strong> <a href="../../indexes-retrieval/bm25-function/index.html" class="link">BM25 function</a></p>
 <p>Compaction materializes the new output for existing sealed segments. Adding BM25 to an existing collection with a VARCHAR input requires Storage V3 and both backfill-related compaction policies.</p>
 <p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L107-L132" class="link">Storage and compaction requirements for adding a function</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L142-L162" class="link">Released TEXT function backfill restriction</a></p>
+</li>
+<li>
+<p><strong>Affects cache reuse in →</strong> <a href="../../indexes-retrieval/expression-result-cache/index.html" class="link">Expression Cache</a></p>
+<p>A replacement segment starts with its own cache identity. Full release of the source segment erases its entries when the cache is enabled. Compaction rewrites source segments into a new segment.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/expression/ExprCacheHelper.h#L66-L118" class="link">Expression identity and segment eligibility</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/querynodev2/segments/segment.go#L1293-L1309" class="link">Cache cleanup on full segment release</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_compact.py#L240-L298" class="link">Released MixCompaction replacement test</a></p>
 </li>
 <li>
 <p><strong>Reclaims rows deleted by →</strong> <a href="../../operations/delete/index.html" class="link">Delete</a></p>

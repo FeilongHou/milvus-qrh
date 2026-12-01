@@ -109,7 +109,7 @@
 <p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/compaction/entity_filter.go#L50-L67" class="link">Released compaction row filter</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datanode/compactor/mix_compactor.go#L337-L390" class="link">Released segment rewrite</a></p>
 </li>
 <li>
-<p><strong>Affects row visibility after →</strong> <a href="../../deploy-operate/expression-result-cache/index.html" class="link">Expression Cache</a></p>
+<p><strong>Affects row visibility after →</strong> <a href="../../indexes-retrieval/expression-result-cache/index.html" class="link">Expression Cache</a></p>
 <p>The read still checks deletions after evaluating the filter. A previously matching row disappears once its deletion is visible to the read. The read timestamp includes the delete.</p>
 <p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/operator/MvccNode.cpp#L101-L116" class="link">Read-time visibility and deletes</a></p>
 </li>

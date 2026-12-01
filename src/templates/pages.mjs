@@ -116,8 +116,14 @@ export function movedPage(page, topic) {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="refresh" content="0; url=${escape(target)}">
   <link rel="canonical" href="${escape(target)}">
+  <script>
+    const destination = new URL(document.querySelector('link[rel="canonical"]').href);
+    destination.search = location.search;
+    destination.hash = location.hash;
+    location.replace(destination.href);
+  </script>
+  <noscript><meta http-equiv="refresh" content="0; url=${escape(target)}"></noscript>
   <title>${title} · Milvus QRH</title>
 </head>
 <body><p>Continue to <a href="${escape(target)}">${title}</a>.</p></body>

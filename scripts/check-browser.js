@@ -11,8 +11,8 @@ async page => {
   }
 
   for (const [query, destination] of [
-    ['expression result cache', 'editions/3.0.6/deploy-operate/expression-result-cache/index.html'],
-    ['queryNode.exprCache.enabled', 'editions/3.0.6/deploy-operate/expression-result-cache/index.html#limits'],
+    ['expression result cache', 'editions/3.0.6/indexes-retrieval/expression-result-cache/index.html'],
+    ['queryNode.exprCache.enabled', 'editions/3.0.6/indexes-retrieval/expression-result-cache/index.html#limits'],
     ['BM25', 'editions/3.0.6/indexes-retrieval/bm25-function/index.html'],
     ['schema functions', 'editions/3.0.6/indexes-retrieval/bm25-function/index.html'],
     ['ttl_field', 'editions/3.0.6/data-lifecycle/retention/entity-ttl/index.html#limits'],
@@ -98,5 +98,9 @@ async page => {
     }
   }
   check(errors.length === 0, errors.join('\n'));
+  const bookmark = await page.context().newPage();
+  await bookmark.goto(new URL('editions/3.0.6/deploy-operate/expression-result-cache/#limits', home).href, {waitUntil: 'commit'});
+  await bookmark.waitForURL(new URL('editions/3.0.6/indexes-retrieval/expression-result-cache/index.html#limits', home).href);
+  await bookmark.close();
   return { articles: articles.size, branches: branches.size, indexes: 1, lowestAnswerPx: lowestAnswer };
 }

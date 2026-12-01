@@ -127,7 +127,7 @@ Under this policy, a row with a null deadline has no expiry time. Set `ttl_field
 
   [Released restore schema and properties](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/snapshot/manager.go#L1084-L1125) · [Manage snapshots](https://milvus.io/docs/manage-snapshots.md) · [Released Search tests](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L1200-L1301) · [Released Query test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L1156-L1197)
 
-- **Affects cache reuse in →** [Expression Cache](../../deploy-operate/expression-result-cache.md)
+- **Affects cache reuse in →** [Expression Cache](../../indexes-retrieval/expression-result-cache.md)
 
   A whole-filter lookup includes the physical time used to evaluate row expiry. A different expiry evaluation time gets a different key. The collection designates an entity TTL field and the read uses the sealed-segment whole-filter path.
 

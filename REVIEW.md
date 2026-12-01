@@ -1,10 +1,10 @@
 # Milvus QRH pilot review
 
-The December 1, 2026 handbook contains 34 released features, nine branches, and 62 sourced relationships. The inventory lists coverage by branch and the remaining editorial work. [Editorial inventory](inventory/README.md) · [Edition pins](inventory/editions.yaml)
+The December 1, 2026 handbook contains 34 released features, eight branches, and 62 sourced relationships. The inventory lists coverage by branch and the remaining editorial work. [Editorial inventory](inventory/README.md) · [Edition pins](inventory/editions.yaml)
 
 ## Expression Cache
 
-Reviewed the QueryNode defaults, cache lookup, visibility checks and segment cleanup at the 3.0.6 commit. The supplied upstream SDK tests illustrate repeated reads with different vectors, changed parameters, writes and rewritten segments. The article distinguishes their correctness assertions from evidence of cache hits. [Expression Cache](handbook/editions/3.0.6/deploy-operate/expression-result-cache.md)
+Reviewed the QueryNode defaults, cache lookup, visibility checks and segment cleanup at the 3.0.6 commit. The supplied upstream SDK tests illustrate repeated reads with different vectors, changed parameters, writes and rewritten segments. The article distinguishes their correctness assertions from evidence of cache hits. [Expression Cache](handbook/editions/3.0.6/indexes-retrieval/expression-result-cache.md)
 
 ## BM25 and schema functions
 

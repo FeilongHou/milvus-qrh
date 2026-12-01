@@ -1,6 +1,6 @@
 ---
 id: expression-result-cache
-parent: deploy-operate
+parent: indexes-retrieval
 kind: leaf
 title: Expression Cache
 summary: A QueryNode can reuse a bitmap that records which rows in a segment satisfy a filter.

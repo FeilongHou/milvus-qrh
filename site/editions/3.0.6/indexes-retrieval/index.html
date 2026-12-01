@@ -6,10 +6,10 @@
   <meta name="page-type" content="software">
   <meta name="site-kind" content="software">
   <meta name="theme-color" content="#dfdedb">
-  <meta name="description" content="Choose how Milvus indexes data and ranks search results.">
+  <meta name="description" content="Explore how Milvus evaluates filters and ranks search results.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Indexes &amp; retrieval">
-  <meta property="og:description" content="Choose how Milvus indexes data and ranks search results.">
+  <meta property="og:description" content="Explore how Milvus evaluates filters and ranks search results.">
   <title>Indexes &amp; retrieval · Milvus QRH</title>
   <link rel="icon" type="image/png" href="../../../assets/favicon.png">
   <link rel="stylesheet" href="../../../assets/qrh.css">
@@ -48,6 +48,11 @@
     <li><a class="feature-row" href="bm25-function/index.html">
       <span class="node-label" style="view-transition-name: feature-bm25-function">BM25 function</span>
       <span class="feature-description">Ranks documents by the terms they share with a text query. Milvus analyzes the text and builds the sparse representation locally.</span>
+      <span class="row-arrow" aria-hidden="true">↗</span>
+    </a></li>
+    <li><a class="feature-row" href="expression-result-cache/index.html">
+      <span class="node-label" style="view-transition-name: feature-expression-result-cache">Expression Cache</span>
+      <span class="feature-description">A QueryNode can reuse a bitmap that records which rows in a segment satisfy a filter.</span>
       <span class="row-arrow" aria-hidden="true">↗</span>
     </a></li>
   </ul>

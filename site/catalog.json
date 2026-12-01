@@ -440,8 +440,8 @@
         "collection-ttl-reclaimed-by-compaction",
         "entity-ttl-reclaimed-by-compaction",
         "snapshot-can-delay-compaction",
-        "expr-cache-compaction",
         "bm25-function-compaction",
+        "expr-cache-compaction",
         "delete-reclaimed-by-compaction"
       ]
     },
@@ -3535,233 +3535,11 @@
       ]
     },
     {
-      "id": "deploy-operate",
-      "parent": "milvus",
-      "kind": "branch",
-      "title": "Deploy & operate",
-      "definition": "Configure Milvus and understand how runtime settings affect reads and resource use.",
-      "edition": "3.0.6",
-      "aliases": [],
-      "trail": [
-        "Milvus",
-        "Deploy & operate"
-      ],
-      "html": "editions/3.0.6/deploy-operate/index.html",
-      "markdown": "raw/editions/3.0.6/deploy-operate/README.md"
-    },
-    {
-      "id": "expression-result-cache",
-      "parent": "deploy-operate",
-      "kind": "leaf",
-      "title": "Expression Cache",
-      "definition": "A QueryNode can reuse a bitmap that records which rows in a segment satisfy a filter.",
-      "edition": "3.0.6",
-      "aliases": [
-        "expression result cache",
-        "expr cache",
-        "filter cache",
-        "predicate cache",
-        "filter bitmap cache"
-      ],
-      "trail": [
-        "Milvus",
-        "Deploy & operate",
-        "Expression Cache"
-      ],
-      "html": "editions/3.0.6/deploy-operate/expression-result-cache/index.html",
-      "markdown": "raw/editions/3.0.6/deploy-operate/expression-result-cache.md",
-      "applicability": "Repeated scalar filters in Query and filtered Search on Milvus 3.0.6.",
-      "decision": {
-        "question": "If I repeat a filter with a new query vector, what gets reused?",
-        "answer": "With the cache enabled, Milvus can reuse the matching rows for an eligible filter on the same segment. Search still ranks visible rows against the new vector, so the nearest IDs and scores can change.",
-        "relationships": [
-          "expr-cache-search"
-        ],
-        "evidence": [
-          {
-            "id": "expr-cache-lookup",
-            "label": "Expression identity and segment eligibility",
-            "type": "server",
-            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/expression/ExprCacheHelper.h#L66-L118",
-            "symbol": "ExprCacheHelper::GetOrCompute",
-            "edition": "3.0.6",
-            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-          },
-          {
-            "id": "expr-cache-search-plan",
-            "label": "Standard filtered vector search plan",
-            "type": "server",
-            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/query/PlanProto.cpp#L759-L801",
-            "symbol": "FilterBitsNode, MvccNode and VectorSearchNode",
-            "edition": "3.0.6",
-            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-          },
-          {
-            "id": "expr-cache-visibility",
-            "label": "Read-time visibility and deletes",
-            "type": "server",
-            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/operator/MvccNode.cpp#L101-L116",
-            "symbol": "PhyMvccNode::GetOutput",
-            "edition": "3.0.6",
-            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-          }
-        ]
-      },
-      "verification": {
-        "status": "reviewed against sources",
-        "date": "2026-12-01",
-        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-      },
-      "sources": [
-        {
-          "id": "expr-cache-config",
-          "label": "QueryNode cache settings and defaults",
-          "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/configs/milvus.yaml#L750-L760",
-          "symbol": "queryNode.exprCache",
-          "edition": "3.0.6",
-          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-        },
-        {
-          "id": "expr-parse-config",
-          "label": "Expression parser cache settings",
-          "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/configs/milvus.yaml#L419-L422",
-          "symbol": "proxy.exprParseCache",
-          "edition": "3.0.6",
-          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-        },
-        {
-          "id": "expr-cache-lookup",
-          "label": "Expression identity and segment eligibility",
-          "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/expression/ExprCacheHelper.h#L66-L118",
-          "symbol": "ExprCacheHelper::GetOrCompute",
-          "edition": "3.0.6",
-          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-        },
-        {
-          "id": "expr-cache-snapshots",
-          "label": "Memory cache test with different row counts",
-          "type": "test",
-          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/expression/ExprCacheTest.cpp#L1581-L1614",
-          "symbol": "SameSignatureActiveCountCreatesDistinctSnapshots",
-          "edition": "3.0.6",
-          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-        },
-        {
-          "id": "expr-cache-admission",
-          "label": "Memory and disk admission checks",
-          "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/expression/ExprCache.cpp#L324-L382",
-          "symbol": "ExprResCacheManager::Put",
-          "edition": "3.0.6",
-          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-        },
-        {
-          "id": "expr-cache-search-plan",
-          "label": "Standard filtered vector search plan",
-          "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/query/PlanProto.cpp#L759-L801",
-          "symbol": "FilterBitsNode, MvccNode and VectorSearchNode",
-          "edition": "3.0.6",
-          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-        },
-        {
-          "id": "expr-cache-query-plan",
-          "label": "Filtered retrieval plan",
-          "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/query/PlanProto.cpp#L850-L866",
-          "symbol": "RetrievePlanNode",
-          "edition": "3.0.6",
-          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-        },
-        {
-          "id": "expr-cache-null",
-          "label": "Filter truth and null handling",
-          "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/operator/FilterBitsNode.cpp#L58-L74",
-          "symbol": "ConvertPredicateToFilteredBitset",
-          "edition": "3.0.6",
-          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-        },
-        {
-          "id": "expr-cache-visibility",
-          "label": "Read-time visibility and deletes",
-          "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/operator/MvccNode.cpp#L101-L116",
-          "symbol": "PhyMvccNode::GetOutput",
-          "edition": "3.0.6",
-          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-        },
-        {
-          "id": "expr-cache-ttl-key",
-          "label": "Entity expiry time in the whole-filter key",
-          "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/operator/FilterBitsNode.cpp#L42-L54",
-          "symbol": "BuildExprCacheKey",
-          "edition": "3.0.6",
-          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-        },
-        {
-          "id": "expr-cache-whole-filter",
-          "label": "Sealed-segment whole-filter lookup",
-          "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/operator/FilterBitsNode.cpp#L139-L164",
-          "symbol": "PhyFilterBitsNode::GetOutput",
-          "edition": "3.0.6",
-          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-        },
-        {
-          "id": "expr-cache-release",
-          "label": "Cache cleanup on full segment release",
-          "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/querynodev2/segments/segment.go#L1293-L1309",
-          "symbol": "ExprResCacheEraseSegment",
-          "edition": "3.0.6",
-          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-        },
-        {
-          "id": "expr-cache-design",
-          "label": "Cacheable expression paths and bitmap validity",
-          "type": "design",
-          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/docs/design-docs/design_docs/20260602-expression-result-cache.md#L268-L297",
-          "symbol": "Expression Integration",
-          "edition": "3.0.6",
-          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-        },
-        {
-          "id": "compaction-mix",
-          "label": "Released MixCompaction replacement test",
-          "type": "test",
-          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_compact.py#L240-L298",
-          "symbol": "test_milvus_client_compact_mix_preserves_topology_and_data",
-          "edition": "3.0.6",
-          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-        },
-        {
-          "id": "expr-cache-sdk-tests",
-          "label": "Upstream SDK Expression Cache correctness tests (separate revision)",
-          "type": "guide",
-          "url": "https://github.com/milvus-io/milvus/blob/602701fa8c16eedf76083ac0d7b5b3780606ccec/tests/python_client/milvus_client/test_milvus_client_expr_cache.py"
-        }
-      ],
-      "outgoing": [
-        "expr-cache-search",
-        "expr-cache-query",
-        "expr-cache-insert",
-        "expr-cache-compaction",
-        "expr-cache-delete",
-        "expr-cache-entity-ttl"
-      ],
-      "incoming": []
-    },
-    {
       "id": "indexes-retrieval",
       "parent": "milvus",
       "kind": "branch",
       "title": "Indexes & retrieval",
-      "definition": "Choose how Milvus indexes data and ranks search results.",
+      "definition": "Explore how Milvus evaluates filters and ranks search results.",
       "edition": "3.0.6",
       "aliases": [],
       "trail": [
@@ -3946,6 +3724,213 @@
         "bm25-function-text",
         "bm25-function-sparse-vector",
         "bm25-function-compaction"
+      ],
+      "incoming": []
+    },
+    {
+      "id": "expression-result-cache",
+      "parent": "indexes-retrieval",
+      "kind": "leaf",
+      "title": "Expression Cache",
+      "definition": "A QueryNode can reuse a bitmap that records which rows in a segment satisfy a filter.",
+      "edition": "3.0.6",
+      "aliases": [
+        "expression result cache",
+        "expr cache",
+        "filter cache",
+        "predicate cache",
+        "filter bitmap cache"
+      ],
+      "trail": [
+        "Milvus",
+        "Indexes & retrieval",
+        "Expression Cache"
+      ],
+      "html": "editions/3.0.6/indexes-retrieval/expression-result-cache/index.html",
+      "markdown": "raw/editions/3.0.6/indexes-retrieval/expression-result-cache.md",
+      "applicability": "Repeated scalar filters in Query and filtered Search on Milvus 3.0.6.",
+      "decision": {
+        "question": "If I repeat a filter with a new query vector, what gets reused?",
+        "answer": "With the cache enabled, Milvus can reuse the matching rows for an eligible filter on the same segment. Search still ranks visible rows against the new vector, so the nearest IDs and scores can change.",
+        "relationships": [
+          "expr-cache-search"
+        ],
+        "evidence": [
+          {
+            "id": "expr-cache-lookup",
+            "label": "Expression identity and segment eligibility",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/expression/ExprCacheHelper.h#L66-L118",
+            "symbol": "ExprCacheHelper::GetOrCompute",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "expr-cache-search-plan",
+            "label": "Standard filtered vector search plan",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/query/PlanProto.cpp#L759-L801",
+            "symbol": "FilterBitsNode, MvccNode and VectorSearchNode",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "expr-cache-visibility",
+            "label": "Read-time visibility and deletes",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/operator/MvccNode.cpp#L101-L116",
+            "symbol": "PhyMvccNode::GetOutput",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          }
+        ]
+      },
+      "verification": {
+        "status": "reviewed against sources",
+        "date": "2026-12-01",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "sources": [
+        {
+          "id": "expr-cache-config",
+          "label": "QueryNode cache settings and defaults",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/configs/milvus.yaml#L750-L760",
+          "symbol": "queryNode.exprCache",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "expr-parse-config",
+          "label": "Expression parser cache settings",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/configs/milvus.yaml#L419-L422",
+          "symbol": "proxy.exprParseCache",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "expr-cache-lookup",
+          "label": "Expression identity and segment eligibility",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/expression/ExprCacheHelper.h#L66-L118",
+          "symbol": "ExprCacheHelper::GetOrCompute",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "expr-cache-snapshots",
+          "label": "Memory cache test with different row counts",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/expression/ExprCacheTest.cpp#L1581-L1614",
+          "symbol": "SameSignatureActiveCountCreatesDistinctSnapshots",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "expr-cache-admission",
+          "label": "Memory and disk admission checks",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/expression/ExprCache.cpp#L324-L382",
+          "symbol": "ExprResCacheManager::Put",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "expr-cache-search-plan",
+          "label": "Standard filtered vector search plan",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/query/PlanProto.cpp#L759-L801",
+          "symbol": "FilterBitsNode, MvccNode and VectorSearchNode",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "expr-cache-query-plan",
+          "label": "Filtered retrieval plan",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/query/PlanProto.cpp#L850-L866",
+          "symbol": "RetrievePlanNode",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "expr-cache-null",
+          "label": "Filter truth and null handling",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/operator/FilterBitsNode.cpp#L58-L74",
+          "symbol": "ConvertPredicateToFilteredBitset",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "expr-cache-visibility",
+          "label": "Read-time visibility and deletes",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/operator/MvccNode.cpp#L101-L116",
+          "symbol": "PhyMvccNode::GetOutput",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "expr-cache-ttl-key",
+          "label": "Entity expiry time in the whole-filter key",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/operator/FilterBitsNode.cpp#L42-L54",
+          "symbol": "BuildExprCacheKey",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "expr-cache-whole-filter",
+          "label": "Sealed-segment whole-filter lookup",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/operator/FilterBitsNode.cpp#L139-L164",
+          "symbol": "PhyFilterBitsNode::GetOutput",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "expr-cache-release",
+          "label": "Cache cleanup on full segment release",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/querynodev2/segments/segment.go#L1293-L1309",
+          "symbol": "ExprResCacheEraseSegment",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "expr-cache-design",
+          "label": "Cacheable expression paths and bitmap validity",
+          "type": "design",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/docs/design-docs/design_docs/20260602-expression-result-cache.md#L268-L297",
+          "symbol": "Expression Integration",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "compaction-mix",
+          "label": "Released MixCompaction replacement test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_compact.py#L240-L298",
+          "symbol": "test_milvus_client_compact_mix_preserves_topology_and_data",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "expr-cache-sdk-tests",
+          "label": "Upstream SDK Expression Cache correctness tests (separate revision)",
+          "type": "guide",
+          "url": "https://github.com/milvus-io/milvus/blob/602701fa8c16eedf76083ac0d7b5b3780606ccec/tests/python_client/milvus_client/test_milvus_client_expr_cache.py"
+        }
+      ],
+      "outgoing": [
+        "expr-cache-search",
+        "expr-cache-query",
+        "expr-cache-insert",
+        "expr-cache-compaction",
+        "expr-cache-delete",
+        "expr-cache-entity-ttl"
       ],
       "incoming": []
     },
@@ -4341,8 +4326,8 @@
         "insert-snapshot-capture"
       ],
       "incoming": [
-        "expr-cache-insert",
-        "bm25-function-insert"
+        "bm25-function-insert",
+        "expr-cache-insert"
       ]
     },
     {
@@ -4694,8 +4679,8 @@
         "collection-ttl-affects-search",
         "entity-ttl-affects-search",
         "array-filters-search",
-        "expr-cache-search",
-        "bm25-function-search"
+        "bm25-function-search",
+        "expr-cache-search"
       ]
     },
     {
@@ -6057,6 +6042,264 @@
       }
     },
     {
+      "id": "bm25-function-search",
+      "predicate": "enables_text_search",
+      "target": "search",
+      "explanation": "Search analyzes the query text and ranks matches on the generated sparse field.",
+      "condition": "The request targets the BM25 output field with the BM25 metric.",
+      "scope": "Raw-text full-text search.",
+      "evidence": [
+        {
+          "id": "type-text-bm25",
+          "label": "Released TEXT to BM25 test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_text_lob.py#L1033-L1085",
+          "symbol": "test_text_lob_bm25_search_and_filter",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "bm25-index-params",
+          "label": "BM25 index defaults and metric check",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/indexparamcheck/index_params_validation.go#L78-L105",
+          "symbol": "FillFunctionOutputIndexParams",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-12-01",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "bm25-function",
+      "labels": {
+        "forward": "Enables ranked retrieval with",
+        "inverse": "Can rank text with"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "bm25-function-insert",
+      "predicate": "reads_text_from",
+      "target": "insert",
+      "explanation": "Insert supplies the document text. Milvus computes the sparse output.",
+      "condition": "Writing a value directly to the BM25 output field is rejected.",
+      "scope": "Rows written to a collection with a BM25 schema function.",
+      "evidence": [
+        {
+          "id": "bm25-write-output",
+          "label": "BM25 generated-field write guard",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/schema.go#L4121-L4144",
+          "symbol": "GetNeedProcessFunctions",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "bm25-schema-io",
+          "label": "BM25 input and output validation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/function/validator/validator.go#L149-L186",
+          "symbol": "CheckFunctionOutputField and CheckFunctionInputField",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-12-01",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "bm25-function",
+      "labels": {
+        "forward": "Receives text from",
+        "inverse": "Can supply text to"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "bm25-function-varchar",
+      "predicate": "uses_input_type",
+      "target": "varchar",
+      "explanation": "BM25 can tokenize a VARCHAR field and generate a searchable sparse vector.",
+      "condition": "The source field has enable_analyzer enabled.",
+      "scope": "One text input per BM25 function.",
+      "evidence": [
+        {
+          "id": "bm25-schema-io",
+          "label": "BM25 input and output validation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/function/validator/validator.go#L149-L186",
+          "symbol": "CheckFunctionOutputField and CheckFunctionInputField",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-12-01",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "bm25-function",
+      "labels": {
+        "forward": "Accepts input of type",
+        "inverse": "Can supply input to"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "bm25-function-text",
+      "predicate": "uses_input_type",
+      "target": "text",
+      "explanation": "BM25 can use a TEXT source when the function is declared at collection creation.",
+      "condition": "Adding the function later with a TEXT input fails the backfill check.",
+      "scope": "Managed collections using TEXT in Milvus 3.0.6.",
+      "evidence": [
+        {
+          "id": "bm25-schema-io",
+          "label": "BM25 input and output validation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/function/validator/validator.go#L149-L186",
+          "symbol": "CheckFunctionOutputField and CheckFunctionInputField",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-text-bm25",
+          "label": "Released TEXT to BM25 test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_text_lob.py#L1033-L1085",
+          "symbol": "test_text_lob_bm25_search_and_filter",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-text-backfill",
+          "label": "Released TEXT function backfill restriction",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L142-L162",
+          "symbol": "validateAddFunctionInputNotText",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-12-01",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "bm25-function",
+      "labels": {
+        "forward": "Accepts input of type",
+        "inverse": "Can supply input to"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "bm25-function-sparse-vector",
+      "predicate": "produces",
+      "target": "sparse-vector",
+      "explanation": "BM25 generates a sparse vector used internally for lexical ranking.",
+      "condition": "The schema declares one SPARSE_FLOAT_VECTOR output and the index uses the BM25 metric.",
+      "scope": "Function-generated sparse fields.",
+      "evidence": [
+        {
+          "id": "bm25-schema-io",
+          "label": "BM25 input and output validation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/function/validator/validator.go#L149-L186",
+          "symbol": "CheckFunctionOutputField and CheckFunctionInputField",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "bm25-index-params",
+          "label": "BM25 index defaults and metric check",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/indexparamcheck/index_params_validation.go#L78-L105",
+          "symbol": "FillFunctionOutputIndexParams",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-12-01",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "bm25-function",
+      "labels": {
+        "forward": "Can produce",
+        "inverse": "Can be generated from"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "bm25-function-compaction",
+      "predicate": "backfilled_by",
+      "target": "compaction",
+      "explanation": "Compaction materializes the new output for existing sealed segments.",
+      "condition": "Adding BM25 to an existing collection with a VARCHAR input requires Storage V3 and both backfill-related compaction policies.",
+      "scope": "Adding a function after collection creation in 3.0.6.",
+      "evidence": [
+        {
+          "id": "function-backfill-gates",
+          "label": "Storage and compaction requirements for adding a function",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L107-L132",
+          "symbol": "validateAddFunctionRequiresStorageV3",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-text-backfill",
+          "label": "Released TEXT function backfill restriction",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L142-L162",
+          "symbol": "validateAddFunctionInputNotText",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-12-01",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "bm25-function",
+      "labels": {
+        "forward": "Backfilled by",
+        "inverse": "Can backfill output for"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
       "id": "expr-cache-search",
       "predicate": "reuses_filters_for",
       "target": "search",
@@ -6327,264 +6570,6 @@
       "labels": {
         "forward": "Cache reuse affected by",
         "inverse": "Affects cache reuse in"
-      },
-      "targetAvailability": {
-        "status": "published"
-      }
-    },
-    {
-      "id": "bm25-function-search",
-      "predicate": "enables_text_search",
-      "target": "search",
-      "explanation": "Search analyzes the query text and ranks matches on the generated sparse field.",
-      "condition": "The request targets the BM25 output field with the BM25 metric.",
-      "scope": "Raw-text full-text search.",
-      "evidence": [
-        {
-          "id": "type-text-bm25",
-          "label": "Released TEXT to BM25 test",
-          "type": "test",
-          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_text_lob.py#L1033-L1085",
-          "symbol": "test_text_lob_bm25_search_and_filter",
-          "edition": "3.0.6",
-          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-        },
-        {
-          "id": "bm25-index-params",
-          "label": "BM25 index defaults and metric check",
-          "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/indexparamcheck/index_params_validation.go#L78-L105",
-          "symbol": "FillFunctionOutputIndexParams",
-          "edition": "3.0.6",
-          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-        }
-      ],
-      "review": {
-        "status": "reviewed against sources",
-        "date": "2026-12-01",
-        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-      },
-      "edition": "3.0.6",
-      "targetEdition": "3.0.6",
-      "from": "bm25-function",
-      "labels": {
-        "forward": "Enables ranked retrieval with",
-        "inverse": "Can rank text with"
-      },
-      "targetAvailability": {
-        "status": "published"
-      }
-    },
-    {
-      "id": "bm25-function-insert",
-      "predicate": "reads_text_from",
-      "target": "insert",
-      "explanation": "Insert supplies the document text. Milvus computes the sparse output.",
-      "condition": "Writing a value directly to the BM25 output field is rejected.",
-      "scope": "Rows written to a collection with a BM25 schema function.",
-      "evidence": [
-        {
-          "id": "bm25-write-output",
-          "label": "BM25 generated-field write guard",
-          "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/schema.go#L4121-L4144",
-          "symbol": "GetNeedProcessFunctions",
-          "edition": "3.0.6",
-          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-        },
-        {
-          "id": "bm25-schema-io",
-          "label": "BM25 input and output validation",
-          "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/function/validator/validator.go#L149-L186",
-          "symbol": "CheckFunctionOutputField and CheckFunctionInputField",
-          "edition": "3.0.6",
-          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-        }
-      ],
-      "review": {
-        "status": "reviewed against sources",
-        "date": "2026-12-01",
-        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-      },
-      "edition": "3.0.6",
-      "targetEdition": "3.0.6",
-      "from": "bm25-function",
-      "labels": {
-        "forward": "Receives text from",
-        "inverse": "Can supply text to"
-      },
-      "targetAvailability": {
-        "status": "published"
-      }
-    },
-    {
-      "id": "bm25-function-varchar",
-      "predicate": "uses_input_type",
-      "target": "varchar",
-      "explanation": "BM25 can tokenize a VARCHAR field and generate a searchable sparse vector.",
-      "condition": "The source field has enable_analyzer enabled.",
-      "scope": "One text input per BM25 function.",
-      "evidence": [
-        {
-          "id": "bm25-schema-io",
-          "label": "BM25 input and output validation",
-          "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/function/validator/validator.go#L149-L186",
-          "symbol": "CheckFunctionOutputField and CheckFunctionInputField",
-          "edition": "3.0.6",
-          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-        }
-      ],
-      "review": {
-        "status": "reviewed against sources",
-        "date": "2026-12-01",
-        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-      },
-      "edition": "3.0.6",
-      "targetEdition": "3.0.6",
-      "from": "bm25-function",
-      "labels": {
-        "forward": "Accepts input of type",
-        "inverse": "Can supply input to"
-      },
-      "targetAvailability": {
-        "status": "published"
-      }
-    },
-    {
-      "id": "bm25-function-text",
-      "predicate": "uses_input_type",
-      "target": "text",
-      "explanation": "BM25 can use a TEXT source when the function is declared at collection creation.",
-      "condition": "Adding the function later with a TEXT input fails the backfill check.",
-      "scope": "Managed collections using TEXT in Milvus 3.0.6.",
-      "evidence": [
-        {
-          "id": "bm25-schema-io",
-          "label": "BM25 input and output validation",
-          "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/function/validator/validator.go#L149-L186",
-          "symbol": "CheckFunctionOutputField and CheckFunctionInputField",
-          "edition": "3.0.6",
-          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-        },
-        {
-          "id": "type-text-bm25",
-          "label": "Released TEXT to BM25 test",
-          "type": "test",
-          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_text_lob.py#L1033-L1085",
-          "symbol": "test_text_lob_bm25_search_and_filter",
-          "edition": "3.0.6",
-          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-        },
-        {
-          "id": "type-text-backfill",
-          "label": "Released TEXT function backfill restriction",
-          "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L142-L162",
-          "symbol": "validateAddFunctionInputNotText",
-          "edition": "3.0.6",
-          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-        }
-      ],
-      "review": {
-        "status": "reviewed against sources",
-        "date": "2026-12-01",
-        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-      },
-      "edition": "3.0.6",
-      "targetEdition": "3.0.6",
-      "from": "bm25-function",
-      "labels": {
-        "forward": "Accepts input of type",
-        "inverse": "Can supply input to"
-      },
-      "targetAvailability": {
-        "status": "published"
-      }
-    },
-    {
-      "id": "bm25-function-sparse-vector",
-      "predicate": "produces",
-      "target": "sparse-vector",
-      "explanation": "BM25 generates a sparse vector used internally for lexical ranking.",
-      "condition": "The schema declares one SPARSE_FLOAT_VECTOR output and the index uses the BM25 metric.",
-      "scope": "Function-generated sparse fields.",
-      "evidence": [
-        {
-          "id": "bm25-schema-io",
-          "label": "BM25 input and output validation",
-          "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/function/validator/validator.go#L149-L186",
-          "symbol": "CheckFunctionOutputField and CheckFunctionInputField",
-          "edition": "3.0.6",
-          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-        },
-        {
-          "id": "bm25-index-params",
-          "label": "BM25 index defaults and metric check",
-          "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/indexparamcheck/index_params_validation.go#L78-L105",
-          "symbol": "FillFunctionOutputIndexParams",
-          "edition": "3.0.6",
-          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-        }
-      ],
-      "review": {
-        "status": "reviewed against sources",
-        "date": "2026-12-01",
-        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-      },
-      "edition": "3.0.6",
-      "targetEdition": "3.0.6",
-      "from": "bm25-function",
-      "labels": {
-        "forward": "Can produce",
-        "inverse": "Can be generated from"
-      },
-      "targetAvailability": {
-        "status": "published"
-      }
-    },
-    {
-      "id": "bm25-function-compaction",
-      "predicate": "backfilled_by",
-      "target": "compaction",
-      "explanation": "Compaction materializes the new output for existing sealed segments.",
-      "condition": "Adding BM25 to an existing collection with a VARCHAR input requires Storage V3 and both backfill-related compaction policies.",
-      "scope": "Adding a function after collection creation in 3.0.6.",
-      "evidence": [
-        {
-          "id": "function-backfill-gates",
-          "label": "Storage and compaction requirements for adding a function",
-          "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L107-L132",
-          "symbol": "validateAddFunctionRequiresStorageV3",
-          "edition": "3.0.6",
-          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-        },
-        {
-          "id": "type-text-backfill",
-          "label": "Released TEXT function backfill restriction",
-          "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L142-L162",
-          "symbol": "validateAddFunctionInputNotText",
-          "edition": "3.0.6",
-          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-        }
-      ],
-      "review": {
-        "status": "reviewed against sources",
-        "date": "2026-12-01",
-        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-      },
-      "edition": "3.0.6",
-      "targetEdition": "3.0.6",
-      "from": "bm25-function",
-      "labels": {
-        "forward": "Backfilled by",
-        "inverse": "Can backfill output for"
       },
       "targetAvailability": {
         "status": "published"

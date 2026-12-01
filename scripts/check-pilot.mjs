@@ -37,7 +37,7 @@ assert.deepEqual(relationships.filter(edge => edge.from === bm25.id).map(edge =>
   ['compaction', 'insert', 'search', 'sparse-vector', 'text', 'varchar']);
 
 const exprCache = find('3.0.6', 'expression-result-cache');
-assert.deepEqual(exprCache.trail, ['Milvus', 'Deploy & operate', 'Expression Cache']);
+assert.deepEqual(exprCache.trail, ['Milvus', 'Indexes & retrieval', 'Expression Cache']);
 assert.deepEqual(relationships.filter(edge => edge.from === exprCache.id).map(edge => edge.target).sort(),
   ['compaction', 'delete', 'entity-ttl', 'insert', 'query', 'search']);
 

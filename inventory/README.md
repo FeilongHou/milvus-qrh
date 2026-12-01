@@ -1,15 +1,15 @@
 # Editorial inventory
 
-Updated December 1, 2026. The released handbook includes all 20 public field types. Deploy & operate now includes the QueryNode expression result cache.
+Updated December 1, 2026. The released handbook includes all 20 public field types. Indexes & retrieval covers BM25 ranking and Expression Cache reuse in Search and Query.
 
 | Branch | 3.0.6 reviewed | 3.0.6 queued |
 | --- | ---: | ---: |
 | Data types | 20 | 0 |
 | Collections & schema | 1 | 18 |
 | Operations | 6 | 0 |
-| Indexes & retrieval | 1 | 126 |
+| Indexes & retrieval | 2 | 126 |
 | Data lifecycle | 5 | 13 |
-| Deploy & operate | 1 | 79 |
+| Deploy & operate | 0 | 79 |
 | Tools & integrations | 0 | 137 |
 | **Total** | **34** | **373** |
 

@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="sharp">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="theme-color" content="#dfdedb">
+  <meta name="description" content="A QueryNode can reuse a bitmap that records which rows in a segment satisfy a filter.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Expression Cache">
+  <meta property="og:description" content="A QueryNode can reuse a bitmap that records which rows in a segment satisfy a filter.">
+  <title>Expression Cache · Milvus QRH</title>
+  <link rel="icon" type="image/png" href="../../../../assets/favicon.png">
+  <link rel="stylesheet" href="../../../../assets/qrh.css">
+  <script src="../../../../assets/search-data.js" defer></script>
+  <script src="../../../../assets/qrh.js" defer></script>
+  <link rel="stylesheet" href="../../../../assets/feature-visuals.css">
+</head>
+<body data-edition="3.0.6">
+<!-- Developer handbook. Stone-blueprint, Instrument Sans, DM Mono, sharp geometry. -->
+<header class="masthead">
+  <div class="wrap masthead-inner">
+    <a href="#main" class="skip-link">Skip to content</a>
+    <a class="wordmark" href="../../../../index.html"><span class="mark" aria-hidden="true"></span>Milvus QRH</a>
+    <form class="feature-search" role="search" action="../../a-z/index.html" hidden>
+      <label for="feature-search">Find a feature</label>
+      <input id="feature-search" type="search" placeholder="Name, alias or identifier…" autocomplete="off" aria-controls="search-results">
+      <div id="search-results" class="search-results" hidden>
+        <p id="search-status" role="status"></p>
+        <ul role="list"></ul>
+      </div>
+    </form>
+    <nav class="masthead-nav" aria-label="Handbook">
+      <a class="link az-link" href="../../a-z/index.html">A–Z</a>
+      <span class="edition-label">Released 3.0.6</span>
+    </nav>
+  </div>
+</header>
+<main class="wrap" id="main" tabindex="-1">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><ol role="list"><li><a class="link" href="../../../../index.html">Milvus</a></li><li><a class="link" href="../index.html">Indexes &amp; retrieval</a></li><li aria-current="page">Expression Cache</li></ol></nav>
+  <article class="reading feature-article">
+    <header class="leaf-header">
+      <p class="edition-label">Released 3.0.6</p>
+      <div class="leaf-title">
+        <h1 id="page-heading" tabindex="-1"><span class="node-label" style="view-transition-name: feature-expression-result-cache">Expression Cache</span></h1>
+        <a class="link raw-link" href="../../../../raw/editions/3.0.6/indexes-retrieval/expression-result-cache.md">Read Markdown <span aria-hidden="true">↗</span></a>
+      </div>
+      <p class="definition">A QueryNode can reuse a bitmap that records which rows in a segment satisfy a filter.</p>
+      <section class="decision" aria-labelledby="if-i-repeat-a-filter-with-a-new-query-vector-what-gets-reused">
+        <h2 id="if-i-repeat-a-filter-with-a-new-query-vector-what-gets-reused">If I repeat a filter with a new query vector, what gets reused?</h2>
+        <p>With the cache enabled, Milvus can reuse the matching rows for an eligible filter on the same segment. <a href="../../operations/search/index.html" class="link">Search</a> still ranks visible rows against the new vector, so the nearest IDs and scores can change.</p>
+        <div class="decision-links">
+          <a class="link" href="#limits">Limits</a>
+          <a class="link" href="#connections">Connections (6)</a>
+          <details><summary>Answer sources</summary>
+            <ul><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/expression/ExprCacheHelper.h#L66-L118">Expression identity and segment eligibility</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/query/PlanProto.cpp#L759-L801">Standard filtered vector search plan</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/operator/MvccNode.cpp#L101-L116">Read-time visibility and deletes</a></li></ul>
+          </details>
+        </div>
+      </section>
+    </header>
+    <div class="feature-overview">
+      <section class="feature-visual scenario-visual" aria-labelledby="example">
+    <header class="diagram-heading"><h2 id="example">Example</h2></header>
+    <p>Two shoppers search the same catalog for products with a positive stock count. The first shopper supplies an image of a boot. The second supplies an image of a sandal.</p>
+<table>
+<thead>
+<tr>
+<th>What changes on the next read?</th>
+<th>What the engineer should expect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Only the image vector changes</td>
+<td>An eligible stock filter can reuse its matching rows. Each image gets its own ranking.</td>
+</tr>
+<tr>
+<td>The stock cutoff changes from zero to ten</td>
+<td>The bound value is part of the filter signature. The new cutoff selects its own set of rows.</td>
+</tr>
+<tr>
+<td>A new in-stock product is inserted</td>
+<td>When the insert becomes visible, the old bitmap cannot cover the extra row on the growing segment.</td>
+</tr>
+<tr>
+<td>A matching product is deleted</td>
+<td>Once the delete is visible to that read, the product is excluded even if its stock value still matches.</td>
+</tr>
+</tbody>
+</table>
+
+  </section>
+      <aside class="feature-limits" aria-labelledby="limits"><h2 id="limits">Limits</h2>
+<ul role="list">
+<li><strong>Off by default.</strong> Enable <code>queryNode.exprCache.enabled</code> for expression results. The separate <code>proxy.exprParseCache.enabled</code> setting reuses parsed expression trees and parsing errors. Enabling the parser cache alone still leaves each read to evaluate the filter. <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/configs/milvus.yaml#L750-L760" class="link">QueryNode cache settings and defaults</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/configs/milvus.yaml#L419-L422" class="link">Expression parser cache settings</a></li>
+<li><strong>Which filters benefit?</strong> Eligible paths include numeric ranges, term lists, JSON containment and indexed text or phrase matches. The reusable work can be one part of a larger filter. An iterative vector search retrieves candidates first and checks its filter as it visits them. <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/docs/design-docs/design_docs/20260602-expression-result-cache.md#L282-L297" class="link">Released expression paths</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/expression/UnaryExpr.cpp#L2298-L2314" class="link">Text and phrase lookup</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/query/PlanProto.cpp#L729-L762" class="link">Iterative search plan</a></li>
+<li><strong>Disk or memory.</strong> The default <code>queryNode.exprCache.mode</code> is <code>disk</code>. Disk mode caches sealed segments only, with a default budget of 10 GiB and a 256 MiB maximum file size per segment. Memory mode defaults to 256 MiB and can also cache eligible expressions on growing segments. When new rows arrive, the old row count cannot satisfy the new lookup. The separate whole-filter optimization for two-stage search requires a sealed segment in either mode. <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/configs/milvus.yaml#L750-L760" class="link">QueryNode cache settings and defaults</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/expression/ExprCacheHelper.h#L66-L118" class="link">Expression identity and segment eligibility</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/operator/FilterBitsNode.cpp#L139-L164" class="link">Sealed-segment whole-filter lookup</a></li>
+<li><strong>Repeating a filter creates an opportunity for reuse.</strong> The same segment, expression signature, bound values and active row count must match. By default, <code>queryNode.exprCache.minEvalDurationUs</code> screens out newly measured evaluations below 1,000 microseconds, and <code>queryNode.exprCache.admissionThreshold</code> applies a frequency threshold of 2. Fast filters can keep running directly. Identical answers or a faster second request alone cannot establish a cache hit. <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/expression/ExprCacheHelper.h#L66-L118" class="link">Expression identity and segment eligibility</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/configs/milvus.yaml#L750-L760" class="link">QueryNode cache settings and defaults</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/expression/ExprCache.cpp#L324-L382" class="link">Memory and disk admission checks</a></li>
+<li><strong>Visibility still applies.</strong> A nullable comparison must evaluate to true for a row to pass. A read can exclude a row that matched earlier because a delete is now visible or a retention deadline has passed. For collections with an entity TTL field, the whole-filter cache key includes the time used to evaluate expiry. <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/operator/FilterBitsNode.cpp#L58-L74" class="link">Filter truth and null handling</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/operator/MvccNode.cpp#L101-L116" class="link">Read-time visibility and deletes</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/operator/FilterBitsNode.cpp#L42-L54" class="link">Entity expiry time in the whole-filter key</a></li>
+</ul>
+</aside>
+    </div>
+    <div class="feature-details"><h2 id="what-the-client-tests-verify">What the client tests verify</h2>
+<p>The <a href="https://github.com/milvus-io/milvus/blob/602701fa8c16eedf76083ac0d7b5b3780606ccec/tests/python_client/milvus_client/test_milvus_client_expr_cache.py#L1-L23" class="link">upstream SDK tests</a> check results against expected IDs, counts and rankings. One case alternates query vectors while keeping the filter fixed. Others check changed parameters, visible writes, and segment replacement. These are correctness checks. The suite does not measure cache hits or speedup. <a href="https://github.com/milvus-io/milvus/blob/602701fa8c16eedf76083ac0d7b5b3780606ccec/tests/python_client/milvus_client/test_milvus_client_expr_cache.py#L814-L827" class="link">Changing vectors</a> · <a href="https://github.com/milvus-io/milvus/blob/602701fa8c16eedf76083ac0d7b5b3780606ccec/tests/python_client/milvus_client/test_milvus_client_expr_cache.py#L1184-L1206" class="link">Bound parameters</a> · <a href="https://github.com/milvus-io/milvus/blob/602701fa8c16eedf76083ac0d7b5b3780606ccec/tests/python_client/milvus_client/test_milvus_client_expr_cache.py#L1347-L1405" class="link">Write visibility</a> · <a href="https://github.com/milvus-io/milvus/blob/602701fa8c16eedf76083ac0d7b5b3780606ccec/tests/python_client/milvus_client/test_milvus_client_expr_cache.py#L1930-L1979" class="link">Replacing segments</a></p>
+<p>The suite uses a zero duration threshold and a frequency threshold of one to exercise reuse opportunities. Its upstream revision also has a separate growing-segment switch for memory mode. In 3.0.6, memory mode itself makes growing segments eligible for expression-level caching. <a href="https://github.com/milvus-io/milvus/blob/602701fa8c16eedf76083ac0d7b5b3780606ccec/configs/milvus.yaml#L799-L810" class="link">Test revision settings</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/configs/milvus.yaml#L750-L760" class="link">3.0.6 settings</a></p>
+<h2 id="connections">Connections</h2>
+<ul role="list">
+<li>
+<p><strong>Can reuse filters for →</strong> <a href="../../operations/search/index.html" class="link">Search</a></p>
+<p>A filtered vector search can reuse which rows pass a predicate. It ranks the visible candidates against the current query vector. The same eligible filter is evaluated on the same segment and row snapshot.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/expression/ExprCacheHelper.h#L66-L118" class="link">Expression identity and segment eligibility</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/query/PlanProto.cpp#L759-L801" class="link">Standard filtered vector search plan</a></p>
+</li>
+<li>
+<p><strong>Can reuse filters for →</strong> <a href="../../operations/query/index.html" class="link">Query</a></p>
+<p>A query can reuse predicate evaluation before it selects fields or counts matching rows. The expression and its bound values identify the same eligible filter on that segment.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/expression/ExprCacheHelper.h#L66-L118" class="link">Expression identity and segment eligibility</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/query/PlanProto.cpp#L850-L866" class="link">Filtered retrieval plan</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/operator/MvccNode.cpp#L101-L116" class="link">Read-time visibility and deletes</a></p>
+</li>
+<li>
+<p><strong>Cache reuse affected by →</strong> <a href="../../operations/insert/index.html" class="link">Insert</a></p>
+<p>An append can increase the active row count on a growing segment. The earlier bitmap covers only the previous rows. Growing-segment expression caching is eligible in 3.0.6 memory mode.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/expression/ExprCacheHelper.h#L66-L118" class="link">Expression identity and segment eligibility</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/expression/ExprCacheTest.cpp#L1581-L1614" class="link">Memory cache test with different row counts</a></p>
+</li>
+<li>
+<p><strong>Cache reuse affected by →</strong> <a href="../../data-lifecycle/compaction/index.html" class="link">Compaction</a></p>
+<p>A replacement segment starts with its own cache identity. Full release of the source segment erases its entries when the cache is enabled. Compaction rewrites source segments into a new segment.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/expression/ExprCacheHelper.h#L66-L118" class="link">Expression identity and segment eligibility</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/querynodev2/segments/segment.go#L1293-L1309" class="link">Cache cleanup on full segment release</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_compact.py#L240-L298" class="link">Released MixCompaction replacement test</a></p>
+</li>
+<li>
+<p><strong>Cached matches can be hidden by →</strong> <a href="../../operations/delete/index.html" class="link">Delete</a></p>
+<p>The read still checks deletions after evaluating the filter. A previously matching row disappears once its deletion is visible to the read. The read timestamp includes the delete.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/operator/MvccNode.cpp#L101-L116" class="link">Read-time visibility and deletes</a></p>
+</li>
+<li>
+<p><strong>Cache reuse affected by →</strong> <a href="../../data-lifecycle/retention/entity-ttl/index.html" class="link">Entity-level TTL</a></p>
+<p>A whole-filter lookup includes the physical time used to evaluate row expiry. A different expiry evaluation time gets a different key. The collection designates an entity TTL field and the read uses the sealed-segment whole-filter path.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/operator/FilterBitsNode.cpp#L139-L164" class="link">Sealed-segment whole-filter lookup</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/operator/FilterBitsNode.cpp#L42-L54" class="link">Entity expiry time in the whole-filter key</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L1200-L1301" class="link">Released Search tests</a></p>
+</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<p>Reviewed against Milvus 3.0.6 sources on 2026-12-01.</p>
+<ul role="list">
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/configs/milvus.yaml#L750-L760" class="link">QueryNode cache settings and defaults</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/configs/milvus.yaml#L419-L422" class="link">Expression parser cache settings</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/expression/ExprCacheHelper.h#L66-L118" class="link">Expression identity and segment eligibility</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/expression/ExprCacheTest.cpp#L1581-L1614" class="link">Memory cache test with different row counts</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/expression/ExprCache.cpp#L324-L382" class="link">Memory and disk admission checks</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/query/PlanProto.cpp#L759-L801" class="link">Standard filtered vector search plan</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/query/PlanProto.cpp#L850-L866" class="link">Filtered retrieval plan</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/operator/FilterBitsNode.cpp#L58-L74" class="link">Filter truth and null handling</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/operator/MvccNode.cpp#L101-L116" class="link">Read-time visibility and deletes</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/operator/FilterBitsNode.cpp#L42-L54" class="link">Entity expiry time in the whole-filter key</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/operator/FilterBitsNode.cpp#L139-L164" class="link">Sealed-segment whole-filter lookup</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/querynodev2/segments/segment.go#L1293-L1309" class="link">Cache cleanup on full segment release</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/docs/design-docs/design_docs/20260602-expression-result-cache.md#L268-L297" class="link">Cacheable expression paths and bitmap validity</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_compact.py#L240-L298" class="link">Released MixCompaction replacement test</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/602701fa8c16eedf76083ac0d7b5b3780606ccec/tests/python_client/milvus_client/test_milvus_client_expr_cache.py" class="link">Upstream SDK Expression Cache correctness tests (separate revision)</a></li>
+</ul>
+</div>
+  </article>
+</main>
+<footer class="wrap footer">
+  <a class="link" href="../../../../catalog.json">Catalog</a>
+  <a class="link" href="https://github.com/milvus-io/milvus/releases/tag/v3.0.6">Milvus 3.0.6 release</a>
+</footer>
+</body>
+</html>

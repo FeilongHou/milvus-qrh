@@ -96,7 +96,7 @@ A product is discontinued.
 
   [Released compaction row filter](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/compaction/entity_filter.go#L50-L67) · [Released segment rewrite](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datanode/compactor/mix_compactor.go#L337-L390)
 
-- **Affects row visibility after →** [Expression Cache](../deploy-operate/expression-result-cache.md)
+- **Affects row visibility after →** [Expression Cache](../indexes-retrieval/expression-result-cache.md)
 
   The read still checks deletions after evaluating the filter. A previously matching row disappears once its deletion is visible to the read. The read timestamp includes the delete.
 

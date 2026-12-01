@@ -211,17 +211,17 @@ Add a category filter to rank only matching products. To retrieve products by ca
 
   [Released ARRAY element types](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/field_schema.go#L108-L130) · [Released ARRAY filter test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_search_array.py#L93-L113)
 
-- **Can reuse filters through →** [Expression Cache](../deploy-operate/expression-result-cache.md)
-
-  A filtered vector search can reuse which rows pass a predicate. It ranks the visible candidates against the current query vector. The same eligible filter is evaluated on the same segment and row snapshot.
-
-  [Expression identity and segment eligibility](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/expression/ExprCacheHelper.h#L66-L118) · [Standard filtered vector search plan](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/query/PlanProto.cpp#L759-L801)
-
 - **Can rank text with →** [BM25 function](../indexes-retrieval/bm25-function.md)
 
   Search analyzes the query text and ranks matches on the generated sparse field. The request targets the BM25 output field with the BM25 metric.
 
   [Released TEXT to BM25 test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_text_lob.py#L1033-L1085) · [BM25 index defaults and metric check](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/indexparamcheck/index_params_validation.go#L78-L105)
+
+- **Can reuse filters through →** [Expression Cache](../indexes-retrieval/expression-result-cache.md)
+
+  A filtered vector search can reuse which rows pass a predicate. It ranks the visible candidates against the current query vector. The same eligible filter is evaluated on the same segment and row snapshot.
+
+  [Expression identity and segment eligibility](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/expression/ExprCacheHelper.h#L66-L118) · [Standard filtered vector search plan](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/query/PlanProto.cpp#L759-L801)
 <!-- qrh:connections:end -->
 
 <!-- qrh:sources:start -->
