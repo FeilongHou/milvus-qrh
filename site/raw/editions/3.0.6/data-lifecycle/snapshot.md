@@ -114,12 +114,6 @@ A collection snapshot captures a session before its entity-level TTL deadline. A
   Recently inserted rows can still be waiting to reach storage when a snapshot starts. Pause writes and wait for a flush to finish before taking a snapshot that must include the latest rows.
 
   [Released capture boundary](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/handler.go#L759-L811) · [Released per-channel capture design](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/docs/design-docs/design_docs/20251114-snapshot_design.md#L37-L60)
-
-- **Changes in →** [Snapshot changes · Preview · master](../../../preview/data-lifecycle/snapshot.md)
-
-  Master adds snapshot-sourced Import for StorageV2 and mixed StorageV2/StorageV3 data segments. The 3.0.6 Import path accepts StorageV3 data segments. Use snapshot-sourced bulk Import to write into an existing collection.
-
-  [Master StorageV2 and StorageV3 data segment admission](https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datacoord/bulkimport/snapshot.go#L371-L400) · [Master StorageV2 and mixed snapshot Import change](https://github.com/milvus-io/milvus/pull/55175) · [Released StorageV3 data segment guard](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/bulkimport/snapshot.go#L346-L363)
 <!-- qrh:connections:end -->
 
 <!-- qrh:sources:start -->

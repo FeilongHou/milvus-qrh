@@ -105,6 +105,12 @@ A row for product 42 already exists.
   Recently inserted rows can still be waiting to reach storage when a snapshot starts. Pause writes and wait for a flush to finish before taking a snapshot that must include the latest rows.
 
   [Released capture boundary](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/handler.go#L759-L811) · [Released per-channel capture design](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/docs/design-docs/design_docs/20251114-snapshot_design.md#L37-L60)
+
+- **Can supply text to →** [BM25 function](../indexes-retrieval/bm25-function.md)
+
+  Insert supplies the document text. Milvus computes the sparse output. Writing a value directly to the BM25 output field is rejected.
+
+  [BM25 generated-field write guard](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/schema.go#L4121-L4144) · [BM25 input and output validation](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/function/validator/validator.go#L149-L186)
 <!-- qrh:connections:end -->
 
 <!-- qrh:sources:start -->

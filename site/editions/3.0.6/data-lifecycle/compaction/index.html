@@ -33,10 +33,7 @@
     </form>
     <nav class="masthead-nav" aria-label="Handbook">
       <a class="link az-link" href="../../a-z/index.html">A–Z</a>
-      <span class="edition-switch">
-        <span class="edition-label">Released 3.0.6</span>
-        <a class="link" href="../../../../preview/data-lifecycle/compaction/index.html">Preview · master</a>
-      </span>
+      <span class="edition-label">Released 3.0.6</span>
     </nav>
   </div>
 </header>
@@ -124,14 +121,14 @@
 <p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/snapshot/meta.go#L1255-L1285" class="link">Released compaction protection and reference lifetime</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/compaction/policy/helpers.go#L128-L138" class="link">Released Mix segment eligibility</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/gc/garbage_collector.go#L1060-L1072" class="link">Released guard against deleting a referenced segment</a></p>
 </li>
 <li>
+<p><strong>Can backfill output for →</strong> <a href="../../indexes-retrieval/bm25-function/index.html" class="link">BM25 function</a></p>
+<p>Compaction materializes the new output for existing sealed segments. Adding BM25 to an existing collection with a VARCHAR input requires Storage V3 and both backfill-related compaction policies.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L107-L132" class="link">Storage and compaction requirements for adding a function</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L142-L162" class="link">Released TEXT function backfill restriction</a></p>
+</li>
+<li>
 <p><strong>Reclaims rows deleted by →</strong> <a href="../../operations/delete/index.html" class="link">Delete</a></p>
 <p>A later segment rewrite can leave deleted rows out of the replacement. The rewrite processes the affected data.</p>
 <p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/compaction/entity_filter.go#L50-L67" class="link">Released compaction row filter</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datanode/compactor/mix_compactor.go#L337-L390" class="link">Released segment rewrite</a></p>
-</li>
-<li>
-<p><strong>Changes in →</strong> <a href="../../../../preview/data-lifecycle/compaction/index.html" class="link">Compaction changes · Preview · master</a></p>
-<p>Plain manual compaction can persist a finite rewrite target and return its ID before any plans exist. Enable dataCoord.compaction.enableTargetBasedCompaction and submit a plain manual request without a target size, L0, or clustering.</p>
-<p><a href="https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datacoord/services.go#L1488-L1526" class="link">Master durable target response</a> · <a href="https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datacoord/compaction/inspector_test.go#L253-L275" class="link">Master target state tests</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/services.go#L1375-L1407" class="link">Released manual request and no-plan result</a></p>
 </li>
 </ul>
 <h2 id="sources">Sources</h2>

@@ -11,6 +11,8 @@ async page => {
   }
 
   for (const [query, destination] of [
+    ['BM25', 'editions/3.0.6/indexes-retrieval/bm25-function/index.html'],
+    ['schema functions', 'editions/3.0.6/indexes-retrieval/bm25-function/index.html'],
     ['ttl_field', 'editions/3.0.6/data-lifecycle/retention/entity-ttl/index.html#limits'],
     ['TEXT_MATCH', 'editions/3.0.6/data-types/text/index.html#limits'],
     ['RestoreExternalSnapshot', 'editions/3.0.6/data-lifecycle/snapshot/index.html#export-external-view-and-import'],
@@ -41,33 +43,24 @@ async page => {
   await page.goto(home);
   await input.fill('proxy.enableAutoLoad');
   check(await hits.count() === 0, 'Preview identifier in released search');
-  await page.goto(new URL('preview/index.html', home).href);
-  await input.fill('proxy.enableAutoLoad');
-  await input.press('Enter');
-  await page.waitForURL(new URL('preview/operations/write-auto-load/index.html#limits', home).href);
+  check(await page.getByRole('link', { name: /preview/i }).count() === 0, 'Preview navigation remains');
 
-  // Compare the two ways a reader can discover an article, then exercise each opening answer.
-  const articles = new Set();
+  // Compare the A–Z index with the navigation tree before exercising each opening answer.
+  await page.getByRole('link', { name: 'A–Z', exact: true }).click();
+  const articles = new Set(await page.locator('.index-list .feature-row').evaluateAll(links => links.map(link => link.href)));
   const branches = new Set();
   const treeLeaves = new Set();
-  for (const root of [home, new URL('preview/index.html', home).href]) {
-    await page.goto(root);
-    await page.getByRole('link', { name: 'A–Z', exact: true }).click();
-    const urls = await page.locator('.index-list .feature-row').evaluateAll(links => links.map(link => link.href));
-    const editionLeaves = new Set(urls);
-    for (const url of urls) articles.add(url);
-    const queue = [root];
-    while (queue.length) {
-      const url = queue.pop();
-      if (branches.has(url)) continue;
-      branches.add(url);
-      await page.goto(url);
-      const children = await page.locator('.tree-children .feature-row').evaluateAll(links => links.map(link => link.href));
-      check(children.length > 0, 'Empty branch ' + url);
-      for (const child of children) {
-        if (editionLeaves.has(child)) treeLeaves.add(child);
-        else queue.push(child);
-      }
+  const queue = [home];
+  while (queue.length) {
+    const url = queue.pop();
+    if (branches.has(url)) continue;
+    branches.add(url);
+    await page.goto(url);
+    const children = await page.locator('.tree-children .feature-row').evaluateAll(links => links.map(link => link.href));
+    check(children.length > 0, 'Empty branch ' + url);
+    for (const child of children) {
+      if (articles.has(child)) treeLeaves.add(child);
+      else queue.push(child);
     }
   }
   check(treeLeaves.size === articles.size, 'A–Z and tree disagree');
@@ -103,5 +96,5 @@ async page => {
     }
   }
   check(errors.length === 0, errors.join('\n'));
-  return { articles: articles.size, branches: branches.size, indexes: 2, lowestAnswerPx: lowestAnswer };
+  return { articles: articles.size, branches: branches.size, indexes: 1, lowestAnswerPx: lowestAnswer };
 }

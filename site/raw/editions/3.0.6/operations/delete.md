@@ -95,12 +95,6 @@ A product is discontinued.
   A later segment rewrite can leave deleted rows out of the replacement. The rewrite processes the affected data.
 
   [Released compaction row filter](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/compaction/entity_filter.go#L50-L67) · [Released segment rewrite](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datanode/compactor/mix_compactor.go#L337-L390)
-
-- **Loading changes in →** [Auto-load for read-dependent writes · Preview · master](../../../preview/operations/write-auto-load.md)
-
-  A Delete whose expression needs a read can automatically load before the write. Enable proxy.enableAutoLoad. Direct primary-key Delete remains load-free.
-
-  [Master Delete read retry](https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/proxy/dml/task_delete.go#L813-L854) · [Master public-handler auto-load tests](https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/proxy/dml_auto_load_test.go#L153-L238) · [Released primary-key Delete paths](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_delete.go#L702-L757) · [Released expression Delete read path](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_delete.go#L643-L699)
 <!-- qrh:connections:end -->
 
 <!-- qrh:sources:start -->

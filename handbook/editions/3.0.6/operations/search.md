@@ -117,7 +117,7 @@ For a stored embedding, supply the existing [primary key](../collections-schema/
 
 - **Dense or binary vectors.** Match the target field’s dimension. For a binary field, `dim` counts bits. A 128-bit field takes 16 packed bytes per query vector.
 - **Application-supplied sparse vectors.** Supply weighted coordinates for the `SPARSE_FLOAT_VECTOR` field and use inner product (IP). The schema omits `dim`.
-- **BM25 full-text search.** Send the query as plain text and target the BM25 function’s sparse output field. Milvus analyzes the text and scores documents using BM25. [Released raw-text Search test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_text_lob.py#L1033-L1056)
+- **BM25 full-text search.** Send the query as plain text and target the sparse output of the [BM25 function](../indexes-retrieval/bm25-function.md). Milvus analyzes the text and scores documents using BM25. [Released raw-text Search test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_text_lob.py#L1033-L1056)
 - **Metric.** Use the index’s similarity metric. An explicit mismatched `metric_type` is rejected.
 - **Search by ID.** An existing row’s primary key can supply its stored vector for a neighbor search. Sending both `ids` and `data` fails validation. [Released search-by-ID test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_search_by_pk.py#L168-L200) · [Released input check](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_search_by_pk.py#L462-L490)
 - **Pagination.** In ordinary single-vector Search, the requested hit count plus `offset` must fit the top-K cap. It defaults to 16,384. Collections using the `large_topk` query mode have a separate cap that defaults to 1,000,000. [Released Search limits](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/paramtable/quota_param.go#L1445-L1465) · [Released Search pagination check](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dql/search_util.go#L530-L551)
@@ -210,6 +210,12 @@ Add a category filter to rank only matching products. To retrieve products by ca
   ARRAY_CONTAINS can restrict the candidates for a vector search. The filter tests a value of the array element type.
 
   [Released ARRAY element types](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/field_schema.go#L108-L130) · [Released ARRAY filter test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_search_array.py#L93-L113)
+
+- **Can rank text with →** [BM25 function](../indexes-retrieval/bm25-function.md)
+
+  Search analyzes the query text and ranks matches on the generated sparse field. The request targets the BM25 output field with the BM25 metric.
+
+  [Released TEXT to BM25 test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_text_lob.py#L1033-L1085) · [BM25 index defaults and metric check](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/indexparamcheck/index_params_validation.go#L78-L105)
 <!-- qrh:connections:end -->
 
 <!-- qrh:sources:start -->

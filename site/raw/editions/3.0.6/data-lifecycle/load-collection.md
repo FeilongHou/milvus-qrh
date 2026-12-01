@@ -82,12 +82,6 @@ A collection has one embedding field and a category used by filters.
   Milvus reads existing entities in full AutoID and partial Upsert. An ordinary full Upsert with AutoID off can proceed unloaded.
 
   [Released Upsert mode routing](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert.go#L317-L373)
-
-- **Loading changes in →** [Auto-load for read-dependent writes · Preview · master](../../../preview/operations/write-auto-load.md)
-
-  Read-dependent writes can bring an unloaded collection to readiness. Set proxy.enableAutoLoad on the reviewed master revision.
-
-  [Master auto-load setting](https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/configs/milvus.yaml#L483-L487) · [Master public-handler auto-load tests](https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/proxy/dml_auto_load_test.go#L153-L238) · [Released load and index requirements](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L3248-L3298)
 <!-- qrh:connections:end -->
 
 <!-- qrh:sources:start -->

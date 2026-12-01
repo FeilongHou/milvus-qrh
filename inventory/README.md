@@ -1,19 +1,19 @@
 # Editorial inventory
 
-Updated November 25, 2026. The released edition covers all 20 public field types. Data lifecycle now includes Snapshot and its released relationships with Compaction and both TTL modes.
+Updated December 1, 2026. The released handbook includes all 20 public field types. The BM25 function is the first reviewed feature under Indexes & retrieval.
 
-| Branch | 3.0.6 reviewed | 3.0.6 queued | Master preview reviewed |
-| --- | ---: | ---: | ---: |
-| Data types | 20 | 0 | 0 |
-| Collections & schema | 1 | 18 | 0 |
-| Operations | 6 | 0 | 1 |
-| Indexes & retrieval | 0 | 127 | 0 |
-| Data lifecycle | 5 | 13 | 2 |
-| Deploy & operate | 0 | 79 | 0 |
-| Tools & integrations | 0 | 137 | 0 |
-| **Total** | **32** | **374** | **3** |
+| Branch | 3.0.6 reviewed | 3.0.6 queued |
+| --- | ---: | ---: |
+| Data types | 20 | 0 |
+| Collections & schema | 1 | 18 |
+| Operations | 6 | 0 |
+| Indexes & retrieval | 1 | 126 |
+| Data lifecycle | 5 | 13 |
+| Deploy & operate | 0 | 79 |
+| Tools & integrations | 0 | 137 |
+| **Total** | **33** | **373** |
 
-Counts are distinct capability IDs within each edition and owner branch, limited to `reviewed` and `queued` rows. The released inventory currently scopes 406 capabilities. A queued row records an editorial candidate. Availability at the release pin, grouping under a canonical ID, and the need for a dedicated leaf are decisions for the branch review. Preview coverage counts the three reviewed topics at the master pin.
+Counts are distinct capability IDs within each owner branch, limited to `reviewed` and `queued` rows. The released inventory covers 406 capabilities. A queued row records an editorial candidate whose availability, scope and limits still need verification at the release pin.
 
 ## Source coverage
 
@@ -24,7 +24,6 @@ Counts are distinct capability IDs within each edition and owner branch, limited
 | Public API surface | Go client and REST v2 router at the server tag | 130 exported Go Client methods and 113 REST v2 registrations. The operation rows map to the pilot leaf. Other surface variants carry a provisional owner. |
 | Public feature designs | Markdown under the pinned server design directory | 100 source rows filed as design references. Release code or tests establish implementation. |
 | Release notes | GitHub tag and versioned docs | 3.0.6 has a placeholder body on GitHub. The public docs page starts at 3.0.5. |
-| Preview | Master revision `07efc619dc9942bdd9263e5a3cfdad90405aa170` | Read-dependent write auto-load, compaction changes, and snapshot changes, with source and test links at that revision. |
 
 The [coverage register](coverage.yaml) records source identity, edition, feature ID, owner, status, evidence and the reason for any deferral or exclusion. Duplicate capability IDs across source rows let one page own a capability. `reference` retains cross-cutting docs, examples, SDK and REST variants, navigation groups and design intent. `excluded` marks orientation and project information. Defaults, nullable fields, AutoID, Load and Release, Get and Query, the two TTL modes, and dense vector representations have separate ownership rows.
 
@@ -38,4 +37,3 @@ The API inventory covers the Go client and server REST v2 registrations at the s
 - **Type versus storage.** The StructArray schema, write and limits guides map to a single type page. JSON shredding remains in the Data lifecycle inventory as a storage optimization. [StructArray limits](https://milvus.io/docs/structarray-limits.md) · [JSON shredding](https://milvus.io/docs/json-shredding.md)
 - **Upsert with AutoID.** The live guide describes allocating a new ID on full Upsert and rejecting a missing key in partial Upsert. In the pinned 3.0.6 tests, existing keys survive and insertable missing rows receive a new key. The handbook follows the tag. The guide also describes loading as a general prerequisite. The 3.0.6 implementation skips the read stage for full Upsert with AutoID off. [Live Upsert guide](https://milvus.io/docs/upsert-entities.md) · [Released full AutoID test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert_test.go#L2932-L2966) · [Released partial AutoID test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert_test.go#L4076-L4118) · [Released mode routing](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert.go#L317-L373)
 - **Expiry timing.** The guide describes immediate expiry. The released Search tests retry while waiting for the result to exclude an expired row. The handbook describes the read behavior and leaves the exact wall-clock cutoff unquantified. [TTL guide](https://milvus.io/docs/set-collection-ttl.md) · [Released Search tests](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L1200-L1301)
-- **Master auto-load.** PR #55392 merged on November 19 at `20746425a1e56f7b12709dc64a4b871cb8be338d`. The merged change enables the read stage of certain writes to load a collection when `proxy.enableAutoLoad` is enabled. The release tag lacks the property and equivalent write handling. Upstream tests use mocks for coordinator, query and WAL behavior. The QRH review read the code and tests. [Merged PR](https://github.com/milvus-io/milvus/pull/55392) · [Master tests](https://github.com/milvus-io/milvus/blob/20746425a1e56f7b12709dc64a4b871cb8be338d/internal/proxy/dml_auto_load_test.go#L153-L238)

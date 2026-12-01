@@ -59,6 +59,12 @@ A sparse keyword model indexes only the weighted terms present in each document.
 
   [Released TEXT to BM25 test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_text_lob.py#L1033-L1085) · [Released TEXT function backfill restriction](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L142-L162)
 
+- **Can be generated from →** [BM25 function](../indexes-retrieval/bm25-function.md)
+
+  BM25 generates a sparse vector used internally for lexical ranking. The schema declares one SPARSE_FLOAT_VECTOR output and the index uses the BM25 metric.
+
+  [BM25 input and output validation](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/function/validator/validator.go#L149-L186) · [BM25 index defaults and metric check](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/indexparamcheck/index_params_validation.go#L78-L105)
+
 - **Searchable by →** [Search](../operations/search.md)
 
   The sparse index compares sparse queries with sparse field values. Use the metric and request shape of the target index. Use IP for manually supplied sparse embeddings or the BM25 function path for text.

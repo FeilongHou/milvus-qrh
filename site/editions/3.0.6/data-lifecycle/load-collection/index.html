@@ -33,10 +33,7 @@
     </form>
     <nav class="masthead-nav" aria-label="Handbook">
       <a class="link az-link" href="../../a-z/index.html">A–Z</a>
-      <span class="edition-switch">
-        <span class="edition-label">Released 3.0.6</span>
-        <a class="link" href="../../../../preview/index.html">Preview index</a>
-      </span>
+      <span class="edition-label">Released 3.0.6</span>
     </nav>
   </div>
 </header>
@@ -55,7 +52,7 @@
         <p>Include every field that <a href="../../operations/query/index.html" class="link">Query</a> will filter or return. A selective load also needs the primary key, at least one indexed vector field, and any partition or clustering key.</p>
         <div class="decision-links">
           <a class="link" href="#limits">Limits</a>
-          <a class="link" href="#connections">Connections (6)</a>
+          <a class="link" href="#connections">Connections (5)</a>
           <details><summary>Answer sources</summary>
             <ul><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/metacache/meta_cache.go#L295-L329">Released selective-loading validation</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L3248-L3298">Released load and index requirements</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L4416-L4444">Released unloaded Query test</a></li></ul>
           </details>
@@ -120,11 +117,6 @@
 <p><strong>Used by →</strong> <a href="../../operations/upsert/index.html" class="link">Upsert</a></p>
 <p>Milvus reads existing entities in full AutoID and partial Upsert. An ordinary full Upsert with AutoID off can proceed unloaded.</p>
 <p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert.go#L317-L373" class="link">Released Upsert mode routing</a></p>
-</li>
-<li>
-<p><strong>Loading changes in →</strong> <a href="../../../../preview/operations/write-auto-load/index.html" class="link">Auto-load for read-dependent writes · Preview · master</a></p>
-<p>Read-dependent writes can bring an unloaded collection to readiness. Set proxy.enableAutoLoad on the reviewed master revision.</p>
-<p><a href="https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/configs/milvus.yaml#L483-L487" class="link">Master auto-load setting</a> · <a href="https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/proxy/dml_auto_load_test.go#L153-L238" class="link">Master public-handler auto-load tests</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L3248-L3298" class="link">Released load and index requirements</a></p>
 </li>
 </ul>
 <h2 id="sources">Sources</h2>

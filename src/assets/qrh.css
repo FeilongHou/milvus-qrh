@@ -154,8 +154,6 @@ a:focus-visible, input:focus-visible, button:focus-visible, summary:focus-visibl
   border: 1px solid var(--rule);
 }
 
-.edition-switch { display: flex; align-items: center; gap: 12px; }
-
 .feature-search {
   position: relative;
   display: grid;

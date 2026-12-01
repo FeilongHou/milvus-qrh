@@ -1,16 +1,17 @@
 # Milvus QRH — Quick Reference Handbook
 
-A code-free reference for Milvus engineers and AI agents. The handbook covers 32 features reviewed against Milvus 3.0.6, including all 20 public field types, and three topics reviewed against the pinned master revision.
+A code-free reference for Milvus engineers and AI agents. The handbook covers 33 features reviewed against Milvus 3.0.6, including all 20 public field types and the BM25 function.
 
 Each article opens with a practical question, a short answer, and a link to a feature affected by that limit. Use **Limits** for the detailed rules, **Connections** for the full set of relationships in both directions, and **Answer sources** for the evidence behind the opening answer.
 
 - [Open the handbook](https://feilonghou.github.io/milvus-qrh/) · [Released A–Z](https://feilonghou.github.io/milvus-qrh/editions/3.0.6/a-z/)
+- [Read BM25 and schema functions](https://feilonghou.github.io/milvus-qrh/editions/3.0.6/indexes-retrieval/bm25-function/)
 - [Browse Data types](https://feilonghou.github.io/milvus-qrh/editions/3.0.6/data-types/)
-- [Read Compaction](https://feilonghou.github.io/milvus-qrh/editions/3.0.6/data-lifecycle/compaction/) · [Compaction changes on master](https://feilonghou.github.io/milvus-qrh/preview/data-lifecycle/compaction/)
-- [Read Snapshot](https://feilonghou.github.io/milvus-qrh/editions/3.0.6/data-lifecycle/snapshot/) · [Snapshot changes on master](https://feilonghou.github.io/milvus-qrh/preview/data-lifecycle/snapshot/)
+- [Read Compaction](https://feilonghou.github.io/milvus-qrh/editions/3.0.6/data-lifecycle/compaction/)
+- [Read Snapshot](https://feilonghou.github.io/milvus-qrh/editions/3.0.6/data-lifecycle/snapshot/)
 - [Read TIMESTAMPTZ](https://feilonghou.github.io/milvus-qrh/editions/3.0.6/data-types/timestamptz/) · [Trace Entity-level TTL](https://feilonghou.github.io/milvus-qrh/editions/3.0.6/data-lifecycle/retention/entity-ttl/)
-- [Browse Operations](https://feilonghou.github.io/milvus-qrh/editions/3.0.6/operations/) · [Open the master preview](https://feilonghou.github.io/milvus-qrh/preview/)
-- [Released Markdown tree](handbook/editions/3.0.6/README.md) · [Preview Markdown tree](handbook/preview/README.md) · [Published catalog](https://feilonghou.github.io/milvus-qrh/catalog.json)
+- [Browse Operations](https://feilonghou.github.io/milvus-qrh/editions/3.0.6/operations/)
+- [Released Markdown tree](handbook/editions/3.0.6/README.md) · [Published catalog](https://feilonghou.github.io/milvus-qrh/catalog.json)
 - [Coverage and source findings](inventory/README.md) · [Pilot acceptance review](REVIEW.md)
 
 ## Local viewing
@@ -25,9 +26,9 @@ Use Node 22 or later. Run `npm ci` to install the locked dependencies, `npm run 
 
 Commit the regenerated `site/` files with your source changes. When they reach `main`, the [Pages workflow](.github/workflows/pages.yml) publishes that directory to the live handbook.
 
-To repeat the reading checks in Chrome, open the released home page with Playwright CLI and run `playwright-cli run-code --filename=scripts/check-browser.js` from the repository root. It checks search, both navigation trees, and every article’s first-screen answer, related link, evidence and section shortcuts. The same checks work with the local HTTP server and in a browser session configured for file URLs.
+To repeat the reading checks in Chrome, open the released home page with Playwright CLI and run `playwright-cli run-code --filename=scripts/check-browser.js` from the repository root. It checks search, the navigation tree, and every article’s first-screen answer, related link, evidence and section shortcuts. The same checks work with the local HTTP server and in a browser session configured for file URLs.
 
-Edit the front matter and prose in `handbook/`. The build generates the introduction, branch links, citations and both directions of each reviewed relationship. Author a relationship once on its originating topic. Use the edition pins and source register to distinguish released source, released tests and preview evidence. Paths in the machine catalog resolve relative to `site/catalog.json`. [Edition pins](inventory/editions.yaml) · [Source register](inventory/sources.yaml)
+Edit the front matter and prose in `handbook/`. The build generates the introduction, branch links, citations and both directions of each reviewed relationship. Author a relationship once on its originating topic. Use the edition pin and source register to verify claims against the released implementation and tests. Paths in the machine catalog resolve relative to `site/catalog.json`. [Edition pins](inventory/editions.yaml) · [Source register](inventory/sources.yaml)
 
 Each leaf and outgoing relationship records its own review status, date, and full server commit in `review`. When an edition pin changes, recheck the evidence before updating those records. The build flags a stale revision, a pending review, or missing edition-specific implementation or test evidence.
 

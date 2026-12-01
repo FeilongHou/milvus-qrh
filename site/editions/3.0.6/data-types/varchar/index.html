@@ -33,10 +33,7 @@
     </form>
     <nav class="masthead-nav" aria-label="Handbook">
       <a class="link az-link" href="../../a-z/index.html">A–Z</a>
-      <span class="edition-switch">
-        <span class="edition-label">Released 3.0.6</span>
-        <a class="link" href="../../../../preview/index.html">Preview index</a>
-      </span>
+      <span class="edition-label">Released 3.0.6</span>
     </nav>
   </div>
 </header>
@@ -55,7 +52,7 @@
         <p>Count UTF-8 bytes. Four ASCII letters fit, while three two-byte characters exceed a <code>max_length</code> of four. Set a byte budget for application-supplied strings, including a VARCHAR <a href="../../collections-schema/identity/primary-key/index.html" class="link">primary key</a>.</p>
         <div class="decision-links">
           <a class="link" href="#limits">Limits</a>
-          <a class="link" href="#connections">Connections (2)</a>
+          <a class="link" href="#connections">Connections (3)</a>
           <details><summary>Answer sources</summary>
             <ul><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L287-L316">Released max_length schema validation</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/fieldvalidator/validate_util.go#L1020-L1056">Released VARCHAR length check</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L766-L786">Released primary key type check</a></li></ul>
           </details>
@@ -105,6 +102,11 @@
 <p><strong>Compare with →</strong> <a href="../text/index.html" class="link">TEXT</a></p>
 <p>TEXT stores long content. VARCHAR has a required byte limit and supports scalar filtering and primary keys. Use field purpose and filtering needs to choose the type.</p>
 <p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/fieldvalidator/validate_util.go#L1020-L1056" class="link">Released VARCHAR length check</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/parser/planparserv2/parser_visitor.go#L101-L114" class="link">Released TEXT filter guard</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L766-L786" class="link">Released primary key type check</a></p>
+</li>
+<li>
+<p><strong>Can supply input to →</strong> <a href="../../indexes-retrieval/bm25-function/index.html" class="link">BM25 function</a></p>
+<p>BM25 can tokenize a VARCHAR field and generate a searchable sparse vector. The source field has enable_analyzer enabled.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/function/validator/validator.go#L149-L186" class="link">BM25 input and output validation</a></p>
 </li>
 </ul>
 <h2 id="sources">Sources</h2>

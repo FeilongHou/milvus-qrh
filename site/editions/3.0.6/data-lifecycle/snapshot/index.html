@@ -33,10 +33,7 @@
     </form>
     <nav class="masthead-nav" aria-label="Handbook">
       <a class="link az-link" href="../../a-z/index.html">A–Z</a>
-      <span class="edition-switch">
-        <span class="edition-label">Released 3.0.6</span>
-        <a class="link" href="../../../../preview/data-lifecycle/snapshot/index.html">Preview · master</a>
-      </span>
+      <span class="edition-label">Released 3.0.6</span>
     </nav>
   </div>
 </header>
@@ -55,7 +52,7 @@
         <p>A successful <a href="../../operations/insert/index.html" class="link">insert</a> can still be waiting to reach storage. Snapshot creation does not flush writes. To include the latest rows, pause writes, flush the collection, and wait for the flush to finish before capture.</p>
         <div class="decision-links">
           <a class="link" href="#limits">Limits</a>
-          <a class="link" href="#connections">Connections (6)</a>
+          <a class="link" href="#connections">Connections (5)</a>
           <details><summary>Answer sources</summary>
             <ul><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/docs/design-docs/design_docs/20251114-snapshot_design.md#L37-L60">Released per-channel capture design</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/handler.go#L759-L811">Released capture boundary</a></li></ul>
           </details>
@@ -140,11 +137,6 @@
 <p><strong>Captures flushed rows from →</strong> <a href="../../operations/insert/index.html" class="link">Insert</a></p>
 <p>Recently inserted rows can still be waiting to reach storage when a snapshot starts. Pause writes and wait for a flush to finish before taking a snapshot that must include the latest rows.</p>
 <p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/handler.go#L759-L811" class="link">Released capture boundary</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/docs/design-docs/design_docs/20251114-snapshot_design.md#L37-L60" class="link">Released per-channel capture design</a></p>
-</li>
-<li>
-<p><strong>Changes in →</strong> <a href="../../../../preview/data-lifecycle/snapshot/index.html" class="link">Snapshot changes · Preview · master</a></p>
-<p>Master adds snapshot-sourced Import for StorageV2 and mixed StorageV2/StorageV3 data segments. The 3.0.6 Import path accepts StorageV3 data segments. Use snapshot-sourced bulk Import to write into an existing collection.</p>
-<p><a href="https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datacoord/bulkimport/snapshot.go#L371-L400" class="link">Master StorageV2 and StorageV3 data segment admission</a> · <a href="https://github.com/milvus-io/milvus/pull/55175" class="link">Master StorageV2 and mixed snapshot Import change</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/bulkimport/snapshot.go#L346-L363" class="link">Released StorageV3 data segment guard</a></p>
 </li>
 </ul>
 <h2 id="sources">Sources</h2>

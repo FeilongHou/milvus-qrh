@@ -148,10 +148,6 @@ load-guide:
   label: "Load and release guide"
   type: guide
   url: https://milvus.io/docs/load-and-release.md
-preview-pr:
-  label: "PR 55392 and validation scope"
-  type: guide
-  url: https://github.com/milvus-io/milvus/pull/55392
 vector-representation:
   label: "Released FloatVector representation"
   type: server
@@ -326,42 +322,6 @@ compaction-mix:
   path: tests/python_client/milvus_client/test_milvus_client_compact.py
   lines: L240-L298
   symbol: "test_milvus_client_compact_mix_preserves_topology_and_data"
-preview-config:
-  label: "Master auto-load setting"
-  type: server
-  path: configs/milvus.yaml
-  lines: L483-L487
-  symbol: "proxy.enableAutoLoad"
-  edition: preview
-preview-delete:
-  label: "Master Delete read retry"
-  type: server
-  path: internal/proxy/dml/task_delete.go
-  lines: L813-L854
-  symbol: "DeleteRunner.complexDelete"
-  edition: preview
-preview-upsert:
-  label: "Master Upsert read retry"
-  type: server
-  path: internal/proxy/dml/task_upsert.go
-  lines: L250-L283
-  symbol: "UpsertTask retrieve path"
-  edition: preview
-preview-tests:
-  label: "Master public-handler auto-load tests"
-  type: test
-  path: internal/proxy/dml_auto_load_test.go
-  lines: L153-L238
-  symbol: "TestDMLReadLoadsUnloadedCollection, TestDMLReadRetriesAfterRelease, TestDMLWithoutReadDoesNotLoad, TestDMLReadWithAutoLoadDisabled"
-  edition: preview
-preview-design:
-  label: "Master query-client design"
-  type: design
-  path: docs/design-docs/design_docs/qviews/query/query_client.md
-  lines: L154-L171
-  symbol: "Read-dependent DML rationale"
-  edition: preview
-
 numeric-guide:
   label: Boolean and number guide
   type: guide
@@ -748,122 +708,6 @@ compaction-released-clustering-type:
   lines: L712-L724
   symbol: IsClusteringKeyType
 
-preview-compaction-target-design:
-  label: Master target-based compaction design
-  type: design
-  path: docs/design-docs/design_docs/20260603-target-basecompaction.md
-  lines: L12-L38
-  symbol: "Finite rewrite and reconciliation"
-  edition: preview
-preview-compaction-controls:
-  label: Master target and backlog controls
-  type: server
-  path: configs/milvus.yaml
-  lines: L921-L939
-  symbol: dataCoord.compaction
-  edition: preview
-preview-compaction-request:
-  label: Master durable target response
-  type: server
-  path: internal/datacoord/services.go
-  lines: L1488-L1526
-  symbol: Server.ManualCompaction
-  edition: preview
-preview-compaction-target:
-  label: Master target request restrictions and persistence
-  type: server
-  path: internal/datacoord/compaction/trigger_v2.go
-  lines: L337-L373
-  symbol: saveManualRewriteCompactionTarget
-  edition: preview
-preview-compaction-scope:
-  label: Master target timestamp scope
-  type: server
-  path: internal/datacoord/compaction/targets/target.go
-  lines: L344-L371
-  symbol: baseCompactionTarget.MatchFilters
-  edition: preview
-preview-compaction-target-snapshot:
-  label: Master test for a protected segment
-  type: test
-  path: internal/datacoord/compaction/targets/reconciler_test.go
-  lines: L303-L337
-  symbol: TestCompactionTargetReconcilerWaitsForSnapshotCreatedAfterTarget
-  edition: preview
-preview-compaction-status-test:
-  label: Master target state tests
-  type: test
-  path: internal/datacoord/compaction/inspector_test.go
-  lines: L253-L275
-  symbol: TestGetCompactionInfoUsesTargetRuntimeState
-  edition: preview
-preview-compaction-type:
-  label: Master clustering-key whitelist
-  type: server
-  path: pkg/util/typeutil/schema.go
-  lines: L737-L751
-  symbol: IsClusteringKeyType
-  edition: preview
-preview-compaction-time-test:
-  label: Master timestamp clustering order test
-  type: test
-  path: internal/datanode/compactor/clustering_compactor_test.go
-  lines: L1287-L1300
-  symbol: TestClusteringSplitTimestamptzKeysInTimeOrder
-  edition: preview
-preview-compaction-time-design:
-  label: Master timestamp clustering design
-  type: design
-  path: docs/design-docs/design_docs/20261016-timestamptz-clustering-key.md
-  lines: L11-L30
-  symbol: "Timestamp clustering and min-max pruning"
-  edition: preview
-preview-compaction-prune:
-  label: Master segment pruning default
-  type: server
-  path: configs/milvus.yaml
-  lines: L840-L844
-  symbol: queryNode.enableSegmentPrune
-  edition: preview
-preview-compaction-bloom:
-  label: Master deferred Bloom-filter sizing
-  type: server
-  path: internal/datanode/compactor/mix_compactor.go
-  lines: L167-L179
-  symbol: mixCompactionTask.buildWriterOptions
-  edition: preview
-preview-compaction-bloom-config:
-  label: Master deferred sizing default and scope
-  type: server
-  path: configs/milvus.yaml
-  lines: L1160-L1166
-  symbol: dataNode.compaction.enableDeferredBloomFilter
-  edition: preview
-preview-compaction-v3:
-  label: Master Storage V3 default
-  type: server
-  path: configs/milvus.yaml
-  lines: L1347-L1350
-  symbol: common.storage.useLoonFFI
-  edition: preview
-preview-compaction-storage-policy:
-  label: Master storage version rewrite eligibility
-  type: server
-  path: internal/datacoord/compaction/policy/storage_version.go
-  lines: L179-L197
-  symbol: StorageVersionUpgradePolicy segment selection
-  edition: preview
-preview-compaction-placement:
-  label: Master DataNode worker placement design
-  type: design
-  path: docs/design-docs/design_docs/20260827-datanode-cpu-memory-slots.md
-  lines: L62-L76
-  symbol: CPU and memory placement
-  edition: preview
-preview-compaction-plan-allocations:
-  label: Master compaction planner allocation change
-  type: guide
-  url: https://github.com/milvus-io/milvus/pull/55768
 compaction-auto-loop:
   label: Released periodic Mix startup guard
   type: server
@@ -972,57 +816,6 @@ snapshot-import-v3:
   path: internal/datacoord/bulkimport/snapshot.go
   lines: L346-L363
   symbol: snapshot-source Import storage version validation
-preview-snapshot-import-v2-pr:
-  label: Master StorageV2 and mixed snapshot Import change
-  type: guide
-  url: https://github.com/milvus-io/milvus/pull/55175
-preview-snapshot-import-key-pr:
-  label: Master bucket-relative snapshot Import change
-  type: guide
-  url: https://github.com/milvus-io/milvus/pull/55620
-preview-snapshot-schema-pr:
-  label: Master snapshot Import target schema validation change
-  type: guide
-  url: https://github.com/milvus-io/milvus/pull/55370
-preview-snapshot-struct-pr:
-  label: Master StructArray origin-marker restore fix
-  type: guide
-  url: https://github.com/milvus-io/milvus/pull/55759
-preview-snapshot-import-storage:
-  label: Master snapshot Import storage formats
-  type: design
-  path: docs/design-docs/design_docs/20260902-snapshot-sourced-storagev3-backup-import.md
-  lines: L46-L79
-  symbol: Decision Summary
-  edition: preview
-preview-snapshot-import-formats:
-  label: Master StorageV2 and StorageV3 data segment admission
-  type: server
-  path: internal/datacoord/bulkimport/snapshot.go
-  lines: L371-L400
-  symbol: Snapshot Import data segment expansion
-  edition: preview
-preview-snapshot-import-keys:
-  label: Master metadata URI and bucket-relative key rules
-  type: design
-  path: docs/design-docs/design_docs/20260902-snapshot-sourced-storagev3-backup-import.md
-  lines: L316-L333
-  symbol: Snapshot Import source path contract
-  edition: preview
-preview-snapshot-import-schema:
-  label: Master snapshot Import schema checks
-  type: server
-  path: internal/datacoord/bulkimport/snapshot.go
-  lines: L794-L860
-  symbol: validateSnapshotSchema
-  edition: preview
-preview-snapshot-struct-test:
-  label: Master StructArray restore integration test
-  type: test
-  path: tests/integration/import/struct_evolution_restore_test.go
-  lines: L216-L277
-  symbol: StructEvolutionRestoreV3Suite
-  edition: preview
 search-pk-input:
   label: Released search by stored primary key
   type: test
@@ -1083,3 +876,53 @@ half-encodings:
   path: pkg/util/typeutil/convension.go
   lines: L115-L154
   symbol: Float16BytesToFloat32Vector and BFloat16BytesToFloat32Vector
+bm25-guide:
+  label: BM25 function and lexical scoring
+  type: guide
+  url: https://milvus.io/docs/bm25-function.md
+full-text-guide:
+  label: Full-text search guide
+  type: guide
+  url: https://milvus.io/docs/full-text-search.md
+bm25-schema-io:
+  label: BM25 input and output validation
+  type: server
+  path: internal/util/function/validator/validator.go
+  lines: L149-L186
+  symbol: CheckFunctionOutputField and CheckFunctionInputField
+schema-function-fields:
+  label: Schema function names, field ownership and cascade checks
+  type: server
+  path: internal/util/function/validator/validator.go
+  lines: L37-L99
+  symbol: ValidateFunction
+bm25-write-output:
+  label: BM25 generated-field write guard
+  type: server
+  path: pkg/util/typeutil/schema.go
+  lines: L4121-L4144
+  symbol: GetNeedProcessFunctions
+bm25-return-output:
+  label: Generated-field retrieval check
+  type: server
+  path: pkg/util/typeutil/schema.go
+  lines: L616-L628
+  symbol: CanRetrieveRawFieldData
+bm25-index-params:
+  label: BM25 index defaults and metric check
+  type: server
+  path: internal/util/indexparamcheck/index_params_validation.go
+  lines: L78-L105
+  symbol: FillFunctionOutputIndexParams
+bm25-index-origin:
+  label: Sparse index metric and function check
+  type: server
+  path: internal/proxy/ddl/task_index.go
+  lines: L451-L457
+  symbol: CreateIndexTask.parseIndexParams
+function-backfill-gates:
+  label: Storage and compaction requirements for adding a function
+  type: server
+  path: internal/proxy/ddl/task.go
+  lines: L107-L132
+  symbol: validateAddFunctionRequiresStorageV3

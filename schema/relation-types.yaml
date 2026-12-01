@@ -13,30 +13,18 @@ reclaimed_by:
 deleted_rows_reclaimed_by:
   forward: Reclaimed by
   inverse: Reclaims rows deleted by
-changes_compaction_for:
-  forward: Changes behavior of
-  inverse: Changes in
-changes_snapshot_for:
-  forward: Changes behavior of
-  inverse: Changes in
 restored_visibility_limited_by:
   forward: Restored visibility limited by
   inverse: Limits restored visibility in
 can_delay_compaction:
   forward: Can delay
   inverse: Can be delayed by
-can_cluster_by:
-  forward: Can cluster by
-  inverse: Clustering support in
 uses_key:
   forward: Uses
   inverse: Identifies rows for
 can_target:
   forward: Can search
   inverse: Searchable by
-changes_loading_for:
-  forward: Changes loading for
-  inverse: Loading changes in
 compare_with:
   forward: Compare with
   inverse: Compare with
@@ -58,3 +46,15 @@ captured_after_flush:
 limits_snapshot_import:
   forward: Can block import from
   inverse: Import target restricted by
+uses_input_type:
+  forward: Accepts input of type
+  inverse: Can supply input to
+reads_text_from:
+  forward: Receives text from
+  inverse: Can supply text to
+enables_text_search:
+  forward: Enables ranked retrieval with
+  inverse: Can rank text with
+backfilled_by:
+  forward: Backfilled by
+  inverse: Can backfill output for

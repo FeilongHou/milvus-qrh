@@ -96,6 +96,12 @@ An article has a short category and a long body.
   BM25 transforms source text into a sparse field for ranked full-text search. Declare the BM25 function and its sparse output at collection creation when the input is TEXT.
 
   [Released TEXT to BM25 test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_text_lob.py#L1033-L1085) · [Released TEXT function backfill restriction](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L142-L162)
+
+- **Can supply input to →** [BM25 function](../indexes-retrieval/bm25-function.md)
+
+  BM25 can use a TEXT source when the function is declared at collection creation. Adding the function later with a TEXT input fails the backfill check.
+
+  [BM25 input and output validation](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/function/validator/validator.go#L149-L186) · [Released TEXT to BM25 test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_text_lob.py#L1033-L1085) · [Released TEXT function backfill restriction](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L142-L162)
 <!-- qrh:connections:end -->
 
 <!-- qrh:sources:start -->

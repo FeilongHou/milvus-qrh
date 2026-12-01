@@ -11,15 +11,6 @@
       "html": "index.html",
       "markdown": "raw/editions/3.0.6/README.md",
       "index": "editions/3.0.6/a-z/index.html"
-    },
-    {
-      "id": "preview",
-      "label": "Preview · master",
-      "serverRevision": "07efc619dc9942bdd9263e5a3cfdad90405aa170",
-      "upstream": "https://github.com/milvus-io/milvus/commit/07efc619dc9942bdd9263e5a3cfdad90405aa170",
-      "html": "preview/index.html",
-      "markdown": "raw/preview/README.md",
-      "index": "preview/a-z/index.html"
     }
   ],
   "topics": [
@@ -449,8 +440,8 @@
         "collection-ttl-reclaimed-by-compaction",
         "entity-ttl-reclaimed-by-compaction",
         "snapshot-can-delay-compaction",
-        "delete-reclaimed-by-compaction",
-        "preview-target-changes-compaction"
+        "bm25-function-compaction",
+        "delete-reclaimed-by-compaction"
       ]
     },
     {
@@ -566,8 +557,7 @@
         "get-requires-load",
         "query-requires-load",
         "search-requires-load",
-        "upsert-requires-load",
-        "preview-auto-load-changes-load"
+        "upsert-requires-load"
       ]
     },
     {
@@ -1088,8 +1078,7 @@
       ],
       "incoming": [
         "struct-array-limits-snapshot-import",
-        "insert-snapshot-capture",
-        "preview-snapshot-changes-snapshot"
+        "insert-snapshot-capture"
       ]
     },
     {
@@ -2901,6 +2890,7 @@
       "outgoing": [],
       "incoming": [
         "text-produces-sparse",
+        "bm25-function-sparse-vector",
         "sparse-vector-searchable"
       ]
     },
@@ -3267,7 +3257,9 @@
         "text-filters-query",
         "text-produces-sparse"
       ],
-      "incoming": []
+      "incoming": [
+        "bm25-function-text"
+      ]
     },
     {
       "id": "timestamptz",
@@ -3422,8 +3414,7 @@
       ],
       "outgoing": [],
       "incoming": [
-        "entity-ttl-requires-timestamptz",
-        "preview-compaction-can-cluster-by-timestamptz"
+        "entity-ttl-requires-timestamptz"
       ]
     },
     {
@@ -3537,8 +3528,202 @@
         "varchar-eligible-primary-key"
       ],
       "incoming": [
-        "text-compares-varchar"
+        "text-compares-varchar",
+        "bm25-function-varchar"
       ]
+    },
+    {
+      "id": "indexes-retrieval",
+      "parent": "milvus",
+      "kind": "branch",
+      "title": "Indexes & retrieval",
+      "definition": "Choose how Milvus indexes data and ranks search results.",
+      "edition": "3.0.6",
+      "aliases": [],
+      "trail": [
+        "Milvus",
+        "Indexes & retrieval"
+      ],
+      "html": "editions/3.0.6/indexes-retrieval/index.html",
+      "markdown": "raw/editions/3.0.6/indexes-retrieval/README.md"
+    },
+    {
+      "id": "bm25-function",
+      "parent": "indexes-retrieval",
+      "kind": "leaf",
+      "title": "BM25 function",
+      "definition": "Ranks documents by the terms they share with a text query. Milvus analyzes the text and builds the sparse representation locally.",
+      "edition": "3.0.6",
+      "aliases": [
+        "BM25",
+        "full-text search",
+        "lexical search",
+        "schema functions",
+        "functions",
+        "FunctionType.BM25"
+      ],
+      "trail": [
+        "Milvus",
+        "Indexes & retrieval",
+        "BM25 function"
+      ],
+      "html": "editions/3.0.6/indexes-retrieval/bm25-function/index.html",
+      "markdown": "raw/editions/3.0.6/indexes-retrieval/bm25-function.md",
+      "applicability": "Ranked keyword retrieval on an analyzed VARCHAR or TEXT field in a managed collection.",
+      "decision": {
+        "question": "Which field do I write, and which field do I search?",
+        "answer": "Insert document text into the source field. For Search, send plain query text and target the function’s sparse output field. To display a hit, request its original text.",
+        "relationships": [
+          "bm25-function-search"
+        ],
+        "evidence": [
+          {
+            "id": "bm25-schema-io",
+            "label": "BM25 input and output validation",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/function/validator/validator.go#L149-L186",
+            "symbol": "CheckFunctionOutputField and CheckFunctionInputField",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "type-text-bm25",
+            "label": "Released TEXT to BM25 test",
+            "type": "test",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_text_lob.py#L1033-L1085",
+            "symbol": "test_text_lob_bm25_search_and_filter",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "bm25-return-output",
+            "label": "Generated-field retrieval check",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/schema.go#L616-L628",
+            "symbol": "CanRetrieveRawFieldData",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "bm25-write-output",
+            "label": "BM25 generated-field write guard",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/schema.go#L4121-L4144",
+            "symbol": "GetNeedProcessFunctions",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          }
+        ]
+      },
+      "verification": {
+        "status": "reviewed against sources",
+        "date": "2026-12-01",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "sources": [
+        {
+          "id": "bm25-guide",
+          "label": "BM25 function and lexical scoring",
+          "type": "guide",
+          "url": "https://milvus.io/docs/bm25-function.md"
+        },
+        {
+          "id": "full-text-guide",
+          "label": "Full-text search guide",
+          "type": "guide",
+          "url": "https://milvus.io/docs/full-text-search.md"
+        },
+        {
+          "id": "bm25-schema-io",
+          "label": "BM25 input and output validation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/function/validator/validator.go#L149-L186",
+          "symbol": "CheckFunctionOutputField and CheckFunctionInputField",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "schema-function-fields",
+          "label": "Schema function names, field ownership and cascade checks",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/function/validator/validator.go#L37-L99",
+          "symbol": "ValidateFunction",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "bm25-write-output",
+          "label": "BM25 generated-field write guard",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/schema.go#L4121-L4144",
+          "symbol": "GetNeedProcessFunctions",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "bm25-return-output",
+          "label": "Generated-field retrieval check",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/schema.go#L616-L628",
+          "symbol": "CanRetrieveRawFieldData",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "bm25-index-params",
+          "label": "BM25 index defaults and metric check",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/indexparamcheck/index_params_validation.go#L78-L105",
+          "symbol": "FillFunctionOutputIndexParams",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "bm25-index-origin",
+          "label": "Sparse index metric and function check",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task_index.go#L451-L457",
+          "symbol": "CreateIndexTask.parseIndexParams",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "function-backfill-gates",
+          "label": "Storage and compaction requirements for adding a function",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L107-L132",
+          "symbol": "validateAddFunctionRequiresStorageV3",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-text-bm25",
+          "label": "Released TEXT to BM25 test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_text_lob.py#L1033-L1085",
+          "symbol": "test_text_lob_bm25_search_and_filter",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-text-backfill",
+          "label": "Released TEXT function backfill restriction",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L142-L162",
+          "symbol": "validateAddFunctionInputNotText",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "outgoing": [
+        "bm25-function-search",
+        "bm25-function-insert",
+        "bm25-function-varchar",
+        "bm25-function-text",
+        "bm25-function-sparse-vector",
+        "bm25-function-compaction"
+      ],
+      "incoming": []
     },
     {
       "id": "operations",
@@ -3676,9 +3861,7 @@
         "delete-filter-requires-load",
         "delete-reclaimed-by-compaction"
       ],
-      "incoming": [
-        "preview-auto-load-changes-delete"
-      ]
+      "incoming": []
     },
     {
       "id": "get",
@@ -3931,7 +4114,9 @@
         "insert-compares-upsert",
         "insert-snapshot-capture"
       ],
-      "incoming": []
+      "incoming": [
+        "bm25-function-insert"
+      ]
     },
     {
       "id": "query",
@@ -4280,7 +4465,8 @@
       "incoming": [
         "collection-ttl-affects-search",
         "entity-ttl-affects-search",
-        "array-filters-search"
+        "array-filters-search",
+        "bm25-function-search"
       ]
     },
     {
@@ -4413,587 +4599,8 @@
         "upsert-requires-load"
       ],
       "incoming": [
-        "insert-compares-upsert",
-        "preview-auto-load-changes-upsert"
+        "insert-compares-upsert"
       ]
-    },
-    {
-      "id": "milvus",
-      "parent": null,
-      "kind": "branch",
-      "title": "Preview · master",
-      "definition": "Features verified at a specific merged master revision.",
-      "edition": "preview",
-      "aliases": [],
-      "trail": [
-        "Preview · master"
-      ],
-      "html": "preview/index.html",
-      "markdown": "raw/preview/README.md"
-    },
-    {
-      "id": "data-lifecycle",
-      "parent": "milvus",
-      "kind": "branch",
-      "title": "Data lifecycle",
-      "definition": "Review changes to snapshots, segment rewrites, and background work on master.",
-      "edition": "preview",
-      "aliases": [],
-      "trail": [
-        "Preview · master",
-        "Data lifecycle"
-      ],
-      "html": "preview/data-lifecycle/index.html",
-      "markdown": "raw/preview/data-lifecycle/README.md"
-    },
-    {
-      "id": "compaction",
-      "parent": "data-lifecycle",
-      "kind": "leaf",
-      "title": "Compaction changes",
-      "definition": "Adds durable manual rewrite targets and time-based clustering to the reviewed master revision.",
-      "edition": "preview",
-      "aliases": [
-        "compaction",
-        "target-based compaction",
-        "manual rewrite target",
-        "compaction backlog",
-        "deferred bloom filter",
-        "timestamp clustering",
-        "Storage V3 compaction"
-      ],
-      "trail": [
-        "Preview · master",
-        "Data lifecycle",
-        "Compaction changes"
-      ],
-      "html": "preview/data-lifecycle/compaction/index.html",
-      "markdown": "raw/preview/data-lifecycle/compaction.md",
-      "applicability": "Reviewed master snapshot. The target rewrite path, backlog cap, deferred Bloom-filter sizing and segment pruning have separate controls.",
-      "decision": {
-        "question": "Can a manual rewrite be executing with zero plans?",
-        "answer": "With target-based compaction enabled, a plain manual request can stay active before a plan exists. A snapshot protection window can keep a matching segment waiting. Check the target status as well as the plan count.",
-        "relationships": [
-          "preview-snapshot-can-delay-target-compaction"
-        ],
-        "evidence": [
-          {
-            "id": "preview-compaction-controls",
-            "label": "Master target and backlog controls",
-            "type": "server",
-            "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/configs/milvus.yaml#L921-L939",
-            "symbol": "dataCoord.compaction",
-            "edition": "preview",
-            "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-          },
-          {
-            "id": "preview-compaction-status-test",
-            "label": "Master target state tests",
-            "type": "test",
-            "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datacoord/compaction/inspector_test.go#L253-L275",
-            "symbol": "TestGetCompactionInfoUsesTargetRuntimeState",
-            "edition": "preview",
-            "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-          },
-          {
-            "id": "preview-compaction-target-snapshot",
-            "label": "Master test for a protected segment",
-            "type": "test",
-            "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datacoord/compaction/targets/reconciler_test.go#L303-L337",
-            "symbol": "TestCompactionTargetReconcilerWaitsForSnapshotCreatedAfterTarget",
-            "edition": "preview",
-            "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-          }
-        ]
-      },
-      "verification": {
-        "status": "reviewed against sources",
-        "date": "2026-11-30",
-        "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-      },
-      "sources": [
-        {
-          "id": "preview-compaction-target-design",
-          "label": "Master target-based compaction design",
-          "type": "design",
-          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/docs/design-docs/design_docs/20260603-target-basecompaction.md#L12-L38",
-          "symbol": "Finite rewrite and reconciliation",
-          "edition": "preview",
-          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-        },
-        {
-          "id": "preview-compaction-controls",
-          "label": "Master target and backlog controls",
-          "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/configs/milvus.yaml#L921-L939",
-          "symbol": "dataCoord.compaction",
-          "edition": "preview",
-          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-        },
-        {
-          "id": "preview-compaction-request",
-          "label": "Master durable target response",
-          "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datacoord/services.go#L1488-L1526",
-          "symbol": "Server.ManualCompaction",
-          "edition": "preview",
-          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-        },
-        {
-          "id": "preview-compaction-target",
-          "label": "Master target request restrictions and persistence",
-          "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datacoord/compaction/trigger_v2.go#L337-L373",
-          "symbol": "saveManualRewriteCompactionTarget",
-          "edition": "preview",
-          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-        },
-        {
-          "id": "preview-compaction-scope",
-          "label": "Master target timestamp scope",
-          "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datacoord/compaction/targets/target.go#L344-L371",
-          "symbol": "baseCompactionTarget.MatchFilters",
-          "edition": "preview",
-          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-        },
-        {
-          "id": "preview-compaction-target-snapshot",
-          "label": "Master test for a protected segment",
-          "type": "test",
-          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datacoord/compaction/targets/reconciler_test.go#L303-L337",
-          "symbol": "TestCompactionTargetReconcilerWaitsForSnapshotCreatedAfterTarget",
-          "edition": "preview",
-          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-        },
-        {
-          "id": "preview-compaction-status-test",
-          "label": "Master target state tests",
-          "type": "test",
-          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datacoord/compaction/inspector_test.go#L253-L275",
-          "symbol": "TestGetCompactionInfoUsesTargetRuntimeState",
-          "edition": "preview",
-          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-        },
-        {
-          "id": "preview-compaction-type",
-          "label": "Master clustering-key whitelist",
-          "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/pkg/util/typeutil/schema.go#L737-L751",
-          "symbol": "IsClusteringKeyType",
-          "edition": "preview",
-          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-        },
-        {
-          "id": "preview-compaction-time-test",
-          "label": "Master timestamp clustering order test",
-          "type": "test",
-          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datanode/compactor/clustering_compactor_test.go#L1287-L1300",
-          "symbol": "TestClusteringSplitTimestamptzKeysInTimeOrder",
-          "edition": "preview",
-          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-        },
-        {
-          "id": "preview-compaction-time-design",
-          "label": "Master timestamp clustering design",
-          "type": "design",
-          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/docs/design-docs/design_docs/20261016-timestamptz-clustering-key.md#L11-L30",
-          "symbol": "Timestamp clustering and min-max pruning",
-          "edition": "preview",
-          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-        },
-        {
-          "id": "preview-compaction-prune",
-          "label": "Master segment pruning default",
-          "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/configs/milvus.yaml#L840-L844",
-          "symbol": "queryNode.enableSegmentPrune",
-          "edition": "preview",
-          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-        },
-        {
-          "id": "preview-compaction-bloom",
-          "label": "Master deferred Bloom-filter sizing",
-          "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datanode/compactor/mix_compactor.go#L167-L179",
-          "symbol": "mixCompactionTask.buildWriterOptions",
-          "edition": "preview",
-          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-        },
-        {
-          "id": "preview-compaction-bloom-config",
-          "label": "Master deferred sizing default and scope",
-          "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/configs/milvus.yaml#L1160-L1166",
-          "symbol": "dataNode.compaction.enableDeferredBloomFilter",
-          "edition": "preview",
-          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-        },
-        {
-          "id": "preview-compaction-v3",
-          "label": "Master Storage V3 default",
-          "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/configs/milvus.yaml#L1347-L1350",
-          "symbol": "common.storage.useLoonFFI",
-          "edition": "preview",
-          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-        },
-        {
-          "id": "preview-compaction-storage-policy",
-          "label": "Master storage version rewrite eligibility",
-          "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datacoord/compaction/policy/storage_version.go#L179-L197",
-          "symbol": "StorageVersionUpgradePolicy segment selection",
-          "edition": "preview",
-          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-        },
-        {
-          "id": "preview-compaction-placement",
-          "label": "Master DataNode worker placement design",
-          "type": "design",
-          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/docs/design-docs/design_docs/20260827-datanode-cpu-memory-slots.md#L62-L76",
-          "symbol": "CPU and memory placement",
-          "edition": "preview",
-          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-        },
-        {
-          "id": "preview-compaction-plan-allocations",
-          "label": "Master compaction planner allocation change",
-          "type": "guide",
-          "url": "https://github.com/milvus-io/milvus/pull/55768"
-        }
-      ],
-      "outgoing": [
-        "preview-target-changes-compaction",
-        "preview-compaction-can-cluster-by-timestamptz"
-      ],
-      "incoming": [
-        "preview-snapshot-can-delay-target-compaction"
-      ]
-    },
-    {
-      "id": "snapshot",
-      "parent": "data-lifecycle",
-      "kind": "leaf",
-      "title": "Snapshot changes",
-      "definition": "Extends snapshot-sourced Import to StorageV2 and mixed snapshots, and fixes restore of evolved StructArray schemas.",
-      "edition": "preview",
-      "aliases": [
-        "snapshot",
-        "mixed V2 V3 snapshot import",
-        "snapshot metadata key",
-        "bucket-relative snapshot import",
-        "restore snapshot",
-        "snapshot struct evolution"
-      ],
-      "trail": [
-        "Preview · master",
-        "Data lifecycle",
-        "Snapshot changes"
-      ],
-      "html": "preview/data-lifecycle/snapshot/index.html",
-      "markdown": "raw/preview/data-lifecycle/snapshot.md",
-      "applicability": "Snapshot-sourced Import and snapshot restore at the reviewed master revision.",
-      "decision": {
-        "question": "Can I import a snapshot containing both V2 and V3 segments?",
-        "answer": "The pinned master accepts a mix of Storage V2 and V3 data segments when importing into an existing compatible collection. Version 1 is unsupported. Snapshot · Released 3.0.6 accepts only V3 data segments on this import path.",
-        "relationships": [
-          "preview-snapshot-changes-snapshot"
-        ],
-        "evidence": [
-          {
-            "id": "preview-snapshot-import-formats",
-            "label": "Master StorageV2 and StorageV3 data segment admission",
-            "type": "server",
-            "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datacoord/bulkimport/snapshot.go#L371-L400",
-            "symbol": "Snapshot Import data segment expansion",
-            "edition": "preview",
-            "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-          },
-          {
-            "id": "snapshot-import-v3",
-            "label": "Released StorageV3 data segment guard",
-            "type": "server",
-            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/bulkimport/snapshot.go#L346-L363",
-            "symbol": "snapshot-source Import storage version validation",
-            "edition": "3.0.6",
-            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-          },
-          {
-            "id": "preview-snapshot-import-schema",
-            "label": "Master snapshot Import schema checks",
-            "type": "server",
-            "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datacoord/bulkimport/snapshot.go#L794-L860",
-            "symbol": "validateSnapshotSchema",
-            "edition": "preview",
-            "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-          }
-        ]
-      },
-      "verification": {
-        "status": "reviewed against sources",
-        "date": "2026-11-30",
-        "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-      },
-      "sources": [
-        {
-          "id": "snapshot-import-v3",
-          "label": "Released StorageV3 data segment guard",
-          "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/bulkimport/snapshot.go#L346-L363",
-          "symbol": "snapshot-source Import storage version validation",
-          "edition": "3.0.6",
-          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-        },
-        {
-          "id": "preview-snapshot-import-v2-pr",
-          "label": "Master StorageV2 and mixed snapshot Import change",
-          "type": "guide",
-          "url": "https://github.com/milvus-io/milvus/pull/55175"
-        },
-        {
-          "id": "preview-snapshot-import-key-pr",
-          "label": "Master bucket-relative snapshot Import change",
-          "type": "guide",
-          "url": "https://github.com/milvus-io/milvus/pull/55620"
-        },
-        {
-          "id": "preview-snapshot-schema-pr",
-          "label": "Master snapshot Import target schema validation change",
-          "type": "guide",
-          "url": "https://github.com/milvus-io/milvus/pull/55370"
-        },
-        {
-          "id": "preview-snapshot-struct-pr",
-          "label": "Master StructArray origin-marker restore fix",
-          "type": "guide",
-          "url": "https://github.com/milvus-io/milvus/pull/55759"
-        },
-        {
-          "id": "preview-snapshot-import-storage",
-          "label": "Master snapshot Import storage formats",
-          "type": "design",
-          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/docs/design-docs/design_docs/20260902-snapshot-sourced-storagev3-backup-import.md#L46-L79",
-          "symbol": "Decision Summary",
-          "edition": "preview",
-          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-        },
-        {
-          "id": "preview-snapshot-import-formats",
-          "label": "Master StorageV2 and StorageV3 data segment admission",
-          "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datacoord/bulkimport/snapshot.go#L371-L400",
-          "symbol": "Snapshot Import data segment expansion",
-          "edition": "preview",
-          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-        },
-        {
-          "id": "preview-snapshot-import-keys",
-          "label": "Master metadata URI and bucket-relative key rules",
-          "type": "design",
-          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/docs/design-docs/design_docs/20260902-snapshot-sourced-storagev3-backup-import.md#L316-L333",
-          "symbol": "Snapshot Import source path contract",
-          "edition": "preview",
-          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-        },
-        {
-          "id": "preview-snapshot-import-schema",
-          "label": "Master snapshot Import schema checks",
-          "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datacoord/bulkimport/snapshot.go#L794-L860",
-          "symbol": "validateSnapshotSchema",
-          "edition": "preview",
-          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-        },
-        {
-          "id": "preview-snapshot-struct-test",
-          "label": "Master StructArray restore integration test",
-          "type": "test",
-          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/tests/integration/import/struct_evolution_restore_test.go#L216-L277",
-          "symbol": "StructEvolutionRestoreV3Suite",
-          "edition": "preview",
-          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-        },
-        {
-          "id": "preview-compaction-target-snapshot",
-          "label": "Master test for a protected segment",
-          "type": "test",
-          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datacoord/compaction/targets/reconciler_test.go#L303-L337",
-          "symbol": "TestCompactionTargetReconcilerWaitsForSnapshotCreatedAfterTarget",
-          "edition": "preview",
-          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-        }
-      ],
-      "outgoing": [
-        "preview-snapshot-changes-snapshot",
-        "preview-snapshot-can-delay-target-compaction"
-      ],
-      "incoming": []
-    },
-    {
-      "id": "operations",
-      "parent": "milvus",
-      "kind": "branch",
-      "title": "Operations",
-      "definition": "Review changes to write modes at the pinned master revision.",
-      "edition": "preview",
-      "aliases": [],
-      "trail": [
-        "Preview · master",
-        "Operations"
-      ],
-      "html": "preview/operations/index.html",
-      "markdown": "raw/preview/operations/README.md"
-    },
-    {
-      "id": "write-auto-load",
-      "parent": "operations",
-      "kind": "leaf",
-      "title": "Auto-load for read-dependent writes",
-      "definition": "Loads an unloaded collection when a supported write needs to read existing rows.",
-      "edition": "preview",
-      "aliases": [
-        "automatic loading",
-        "autoload",
-        "auto-load",
-        "unloaded upsert",
-        "unloaded delete"
-      ],
-      "trail": [
-        "Preview · master",
-        "Operations",
-        "Auto-load for read-dependent writes"
-      ],
-      "html": "preview/operations/write-auto-load/index.html",
-      "markdown": "raw/preview/operations/write-auto-load.md",
-      "applicability": "Merged master preview with proxy.enableAutoLoad enabled, for expression deletes that need a read, partial upserts and full AutoID upserts.",
-      "decision": {
-        "question": "Will an unloaded collection accept a partial upsert?",
-        "answer": "On this master revision, enable proxy.enableAutoLoad to let a partial upsert load the collection for its read. The default is off. Upsert · Released 3.0.6 requires the collection to be loaded before that operation.",
-        "relationships": [
-          "preview-auto-load-changes-upsert"
-        ],
-        "evidence": [
-          {
-            "id": "preview-config",
-            "label": "Master auto-load setting",
-            "type": "server",
-            "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/configs/milvus.yaml#L483-L487",
-            "symbol": "proxy.enableAutoLoad",
-            "edition": "preview",
-            "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-          },
-          {
-            "id": "preview-upsert",
-            "label": "Master Upsert read retry",
-            "type": "server",
-            "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/proxy/dml/task_upsert.go#L250-L283",
-            "symbol": "UpsertTask retrieve path",
-            "edition": "preview",
-            "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-          },
-          {
-            "id": "preview-tests",
-            "label": "Master public-handler auto-load tests",
-            "type": "test",
-            "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/proxy/dml_auto_load_test.go#L153-L238",
-            "symbol": "TestDMLReadLoadsUnloadedCollection, TestDMLReadRetriesAfterRelease, TestDMLWithoutReadDoesNotLoad, TestDMLReadWithAutoLoadDisabled",
-            "edition": "preview",
-            "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-          },
-          {
-            "id": "upsert-prep",
-            "label": "Released Upsert mode routing",
-            "type": "server",
-            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert.go#L317-L373",
-            "symbol": "UpsertTask.prepareUpsert",
-            "edition": "3.0.6",
-            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-          }
-        ]
-      },
-      "verification": {
-        "status": "reviewed against sources",
-        "date": "2026-11-30",
-        "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-      },
-      "sources": [
-        {
-          "id": "preview-pr",
-          "label": "PR 55392 and validation scope",
-          "type": "guide",
-          "url": "https://github.com/milvus-io/milvus/pull/55392"
-        },
-        {
-          "id": "preview-config",
-          "label": "Master auto-load setting",
-          "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/configs/milvus.yaml#L483-L487",
-          "symbol": "proxy.enableAutoLoad",
-          "edition": "preview",
-          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-        },
-        {
-          "id": "preview-delete",
-          "label": "Master Delete read retry",
-          "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/proxy/dml/task_delete.go#L813-L854",
-          "symbol": "DeleteRunner.complexDelete",
-          "edition": "preview",
-          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-        },
-        {
-          "id": "preview-upsert",
-          "label": "Master Upsert read retry",
-          "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/proxy/dml/task_upsert.go#L250-L283",
-          "symbol": "UpsertTask retrieve path",
-          "edition": "preview",
-          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-        },
-        {
-          "id": "preview-tests",
-          "label": "Master public-handler auto-load tests",
-          "type": "test",
-          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/proxy/dml_auto_load_test.go#L153-L238",
-          "symbol": "TestDMLReadLoadsUnloadedCollection, TestDMLReadRetriesAfterRelease, TestDMLWithoutReadDoesNotLoad, TestDMLReadWithAutoLoadDisabled",
-          "edition": "preview",
-          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-        },
-        {
-          "id": "preview-design",
-          "label": "Master query-client design",
-          "type": "design",
-          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/docs/design-docs/design_docs/qviews/query/query_client.md#L154-L171",
-          "symbol": "Read-dependent DML rationale",
-          "edition": "preview",
-          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-        },
-        {
-          "id": "upsert-prep",
-          "label": "Released Upsert mode routing",
-          "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert.go#L317-L373",
-          "symbol": "UpsertTask.prepareUpsert",
-          "edition": "3.0.6",
-          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-        },
-        {
-          "id": "delete-reads",
-          "label": "Released expression Delete read path",
-          "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_delete.go#L643-L699",
-          "symbol": "DeleteRunner.complexDelete",
-          "edition": "3.0.6",
-          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-        }
-      ],
-      "outgoing": [
-        "preview-auto-load-changes-load",
-        "preview-auto-load-changes-upsert",
-        "preview-auto-load-changes-delete"
-      ],
-      "incoming": []
     }
   ],
   "relationships": [
@@ -6221,6 +5828,264 @@
       }
     },
     {
+      "id": "bm25-function-search",
+      "predicate": "enables_text_search",
+      "target": "search",
+      "explanation": "Search analyzes the query text and ranks matches on the generated sparse field.",
+      "condition": "The request targets the BM25 output field with the BM25 metric.",
+      "scope": "Raw-text full-text search.",
+      "evidence": [
+        {
+          "id": "type-text-bm25",
+          "label": "Released TEXT to BM25 test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_text_lob.py#L1033-L1085",
+          "symbol": "test_text_lob_bm25_search_and_filter",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "bm25-index-params",
+          "label": "BM25 index defaults and metric check",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/indexparamcheck/index_params_validation.go#L78-L105",
+          "symbol": "FillFunctionOutputIndexParams",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-12-01",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "bm25-function",
+      "labels": {
+        "forward": "Enables ranked retrieval with",
+        "inverse": "Can rank text with"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "bm25-function-insert",
+      "predicate": "reads_text_from",
+      "target": "insert",
+      "explanation": "Insert supplies the document text. Milvus computes the sparse output.",
+      "condition": "Writing a value directly to the BM25 output field is rejected.",
+      "scope": "Rows written to a collection with a BM25 schema function.",
+      "evidence": [
+        {
+          "id": "bm25-write-output",
+          "label": "BM25 generated-field write guard",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/schema.go#L4121-L4144",
+          "symbol": "GetNeedProcessFunctions",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "bm25-schema-io",
+          "label": "BM25 input and output validation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/function/validator/validator.go#L149-L186",
+          "symbol": "CheckFunctionOutputField and CheckFunctionInputField",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-12-01",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "bm25-function",
+      "labels": {
+        "forward": "Receives text from",
+        "inverse": "Can supply text to"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "bm25-function-varchar",
+      "predicate": "uses_input_type",
+      "target": "varchar",
+      "explanation": "BM25 can tokenize a VARCHAR field and generate a searchable sparse vector.",
+      "condition": "The source field has enable_analyzer enabled.",
+      "scope": "One text input per BM25 function.",
+      "evidence": [
+        {
+          "id": "bm25-schema-io",
+          "label": "BM25 input and output validation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/function/validator/validator.go#L149-L186",
+          "symbol": "CheckFunctionOutputField and CheckFunctionInputField",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-12-01",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "bm25-function",
+      "labels": {
+        "forward": "Accepts input of type",
+        "inverse": "Can supply input to"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "bm25-function-text",
+      "predicate": "uses_input_type",
+      "target": "text",
+      "explanation": "BM25 can use a TEXT source when the function is declared at collection creation.",
+      "condition": "Adding the function later with a TEXT input fails the backfill check.",
+      "scope": "Managed collections using TEXT in Milvus 3.0.6.",
+      "evidence": [
+        {
+          "id": "bm25-schema-io",
+          "label": "BM25 input and output validation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/function/validator/validator.go#L149-L186",
+          "symbol": "CheckFunctionOutputField and CheckFunctionInputField",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-text-bm25",
+          "label": "Released TEXT to BM25 test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_text_lob.py#L1033-L1085",
+          "symbol": "test_text_lob_bm25_search_and_filter",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-text-backfill",
+          "label": "Released TEXT function backfill restriction",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L142-L162",
+          "symbol": "validateAddFunctionInputNotText",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-12-01",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "bm25-function",
+      "labels": {
+        "forward": "Accepts input of type",
+        "inverse": "Can supply input to"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "bm25-function-sparse-vector",
+      "predicate": "produces",
+      "target": "sparse-vector",
+      "explanation": "BM25 generates a sparse vector used internally for lexical ranking.",
+      "condition": "The schema declares one SPARSE_FLOAT_VECTOR output and the index uses the BM25 metric.",
+      "scope": "Function-generated sparse fields.",
+      "evidence": [
+        {
+          "id": "bm25-schema-io",
+          "label": "BM25 input and output validation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/function/validator/validator.go#L149-L186",
+          "symbol": "CheckFunctionOutputField and CheckFunctionInputField",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "bm25-index-params",
+          "label": "BM25 index defaults and metric check",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/indexparamcheck/index_params_validation.go#L78-L105",
+          "symbol": "FillFunctionOutputIndexParams",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-12-01",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "bm25-function",
+      "labels": {
+        "forward": "Can produce",
+        "inverse": "Can be generated from"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "bm25-function-compaction",
+      "predicate": "backfilled_by",
+      "target": "compaction",
+      "explanation": "Compaction materializes the new output for existing sealed segments.",
+      "condition": "Adding BM25 to an existing collection with a VARCHAR input requires Storage V3 and both backfill-related compaction policies.",
+      "scope": "Adding a function after collection creation in 3.0.6.",
+      "evidence": [
+        {
+          "id": "function-backfill-gates",
+          "label": "Storage and compaction requirements for adding a function",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L107-L132",
+          "symbol": "validateAddFunctionRequiresStorageV3",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-text-backfill",
+          "label": "Released TEXT function backfill restriction",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L142-L162",
+          "symbol": "validateAddFunctionInputNotText",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-12-01",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "bm25-function",
+      "labels": {
+        "forward": "Backfilled by",
+        "inverse": "Can backfill output for"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
       "id": "delete-uses-primary-key",
       "review": {
         "status": "reviewed against sources",
@@ -7145,391 +7010,6 @@
       "labels": {
         "forward": "Requires",
         "inverse": "Used by"
-      },
-      "targetAvailability": {
-        "status": "published"
-      }
-    },
-    {
-      "id": "preview-target-changes-compaction",
-      "review": {
-        "status": "reviewed against sources",
-        "date": "2026-11-25",
-        "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-      },
-      "predicate": "changes_compaction_for",
-      "target": "compaction",
-      "targetEdition": "3.0.6",
-      "editionLabel": "Released 3.0.6",
-      "explanation": "Plain manual compaction can persist a finite rewrite target and return its ID before any plans exist.",
-      "condition": "Enable dataCoord.compaction.enableTargetBasedCompaction and submit a plain manual request without a target size, L0, or clustering.",
-      "scope": "Managed collections at the reviewed master revision.",
-      "evidence": [
-        {
-          "id": "preview-compaction-request",
-          "label": "Master durable target response",
-          "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datacoord/services.go#L1488-L1526",
-          "symbol": "Server.ManualCompaction",
-          "edition": "preview",
-          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-        },
-        {
-          "id": "preview-compaction-status-test",
-          "label": "Master target state tests",
-          "type": "test",
-          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datacoord/compaction/inspector_test.go#L253-L275",
-          "symbol": "TestGetCompactionInfoUsesTargetRuntimeState",
-          "edition": "preview",
-          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-        },
-        {
-          "id": "compaction-request",
-          "label": "Released manual request and no-plan result",
-          "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/services.go#L1375-L1407",
-          "symbol": "Server.ManualCompaction",
-          "edition": "3.0.6",
-          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-        }
-      ],
-      "edition": "preview",
-      "from": "compaction",
-      "labels": {
-        "forward": "Changes behavior of",
-        "inverse": "Changes in"
-      },
-      "targetAvailability": {
-        "status": "published"
-      }
-    },
-    {
-      "id": "preview-compaction-can-cluster-by-timestamptz",
-      "review": {
-        "status": "reviewed against sources",
-        "date": "2026-11-25",
-        "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-      },
-      "predicate": "can_cluster_by",
-      "target": "timestamptz",
-      "targetEdition": "3.0.6",
-      "editionLabel": "Released 3.0.6",
-      "explanation": "Master can cluster segments by the absolute instants in a TIMESTAMPTZ field.",
-      "condition": "Designate the field as the clustering key on master. Segment pruning for compatible time-range filters also requires queryNode.enableSegmentPrune.",
-      "scope": "Scalar clustering compaction on master. The 3.0.6 clustering-key whitelist excludes TIMESTAMPTZ.",
-      "evidence": [
-        {
-          "id": "preview-compaction-type",
-          "label": "Master clustering-key whitelist",
-          "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/pkg/util/typeutil/schema.go#L737-L751",
-          "symbol": "IsClusteringKeyType",
-          "edition": "preview",
-          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-        },
-        {
-          "id": "preview-compaction-time-test",
-          "label": "Master timestamp clustering order test",
-          "type": "test",
-          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datanode/compactor/clustering_compactor_test.go#L1287-L1300",
-          "symbol": "TestClusteringSplitTimestamptzKeysInTimeOrder",
-          "edition": "preview",
-          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-        },
-        {
-          "id": "preview-compaction-time-design",
-          "label": "Master timestamp clustering design",
-          "type": "design",
-          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/docs/design-docs/design_docs/20261016-timestamptz-clustering-key.md#L11-L30",
-          "symbol": "Timestamp clustering and min-max pruning",
-          "edition": "preview",
-          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-        },
-        {
-          "id": "preview-compaction-prune",
-          "label": "Master segment pruning default",
-          "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/configs/milvus.yaml#L840-L844",
-          "symbol": "queryNode.enableSegmentPrune",
-          "edition": "preview",
-          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-        },
-        {
-          "id": "compaction-released-clustering-type",
-          "label": "Released clustering-key whitelist",
-          "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/schema.go#L712-L724",
-          "symbol": "IsClusteringKeyType",
-          "edition": "3.0.6",
-          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-        }
-      ],
-      "edition": "preview",
-      "from": "compaction",
-      "labels": {
-        "forward": "Can cluster by",
-        "inverse": "Clustering support in"
-      },
-      "targetAvailability": {
-        "status": "published"
-      }
-    },
-    {
-      "id": "preview-snapshot-changes-snapshot",
-      "review": {
-        "status": "reviewed against sources",
-        "date": "2026-11-25",
-        "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-      },
-      "predicate": "changes_snapshot_for",
-      "target": "snapshot",
-      "targetEdition": "3.0.6",
-      "editionLabel": "Released 3.0.6",
-      "explanation": "Master adds snapshot-sourced Import for StorageV2 and mixed StorageV2/StorageV3 data segments. The 3.0.6 Import path accepts StorageV3 data segments.",
-      "condition": "Use snapshot-sourced bulk Import to write into an existing collection.",
-      "scope": "Snapshot-sourced Import in the pinned master and 3.0.6 server revisions.",
-      "evidence": [
-        {
-          "id": "preview-snapshot-import-formats",
-          "label": "Master StorageV2 and StorageV3 data segment admission",
-          "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datacoord/bulkimport/snapshot.go#L371-L400",
-          "symbol": "Snapshot Import data segment expansion",
-          "edition": "preview",
-          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-        },
-        {
-          "id": "preview-snapshot-import-v2-pr",
-          "label": "Master StorageV2 and mixed snapshot Import change",
-          "type": "guide",
-          "url": "https://github.com/milvus-io/milvus/pull/55175"
-        },
-        {
-          "id": "snapshot-import-v3",
-          "label": "Released StorageV3 data segment guard",
-          "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/bulkimport/snapshot.go#L346-L363",
-          "symbol": "snapshot-source Import storage version validation",
-          "edition": "3.0.6",
-          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-        }
-      ],
-      "edition": "preview",
-      "from": "snapshot",
-      "labels": {
-        "forward": "Changes behavior of",
-        "inverse": "Changes in"
-      },
-      "targetAvailability": {
-        "status": "published"
-      }
-    },
-    {
-      "id": "preview-snapshot-can-delay-target-compaction",
-      "review": {
-        "status": "reviewed against sources",
-        "date": "2026-11-25",
-        "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-      },
-      "predicate": "can_delay_compaction",
-      "target": "compaction",
-      "explanation": "A matching segment protected by a snapshot can keep a manual rewrite target active until the segment becomes eligible.",
-      "condition": "Target-based compaction is enabled and the snapshot protects a segment matched by an active target.",
-      "scope": "Target-based manual Mix compaction at the reviewed master revision.",
-      "evidence": [
-        {
-          "id": "preview-compaction-target-snapshot",
-          "label": "Master test for a protected segment",
-          "type": "test",
-          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datacoord/compaction/targets/reconciler_test.go#L303-L337",
-          "symbol": "TestCompactionTargetReconcilerWaitsForSnapshotCreatedAfterTarget",
-          "edition": "preview",
-          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-        },
-        {
-          "id": "preview-compaction-controls",
-          "label": "Master target and backlog controls",
-          "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/configs/milvus.yaml#L921-L939",
-          "symbol": "dataCoord.compaction",
-          "edition": "preview",
-          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-        }
-      ],
-      "edition": "preview",
-      "targetEdition": "preview",
-      "from": "snapshot",
-      "labels": {
-        "forward": "Can delay",
-        "inverse": "Can be delayed by"
-      },
-      "targetAvailability": {
-        "status": "published"
-      }
-    },
-    {
-      "id": "preview-auto-load-changes-load",
-      "review": {
-        "status": "reviewed against sources",
-        "date": "2026-11-25",
-        "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-      },
-      "predicate": "changes_loading_for",
-      "target": "load-collection",
-      "explanation": "Read-dependent writes can bring an unloaded collection to readiness.",
-      "condition": "Set proxy.enableAutoLoad on the reviewed master revision.",
-      "scope": "Preview master compared with Milvus 3.0.6.",
-      "evidence": [
-        {
-          "id": "preview-config",
-          "label": "Master auto-load setting",
-          "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/configs/milvus.yaml#L483-L487",
-          "symbol": "proxy.enableAutoLoad",
-          "edition": "preview",
-          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-        },
-        {
-          "id": "preview-tests",
-          "label": "Master public-handler auto-load tests",
-          "type": "test",
-          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/proxy/dml_auto_load_test.go#L153-L238",
-          "symbol": "TestDMLReadLoadsUnloadedCollection, TestDMLReadRetriesAfterRelease, TestDMLWithoutReadDoesNotLoad, TestDMLReadWithAutoLoadDisabled",
-          "edition": "preview",
-          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-        },
-        {
-          "id": "load-indexes",
-          "label": "Released load and index requirements",
-          "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L3248-L3298",
-          "symbol": "LoadCollectionTask.Execute",
-          "edition": "3.0.6",
-          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-        }
-      ],
-      "targetEdition": "3.0.6",
-      "editionLabel": "Released 3.0.6",
-      "edition": "preview",
-      "from": "write-auto-load",
-      "labels": {
-        "forward": "Changes loading for",
-        "inverse": "Loading changes in"
-      },
-      "targetAvailability": {
-        "status": "published"
-      }
-    },
-    {
-      "id": "preview-auto-load-changes-upsert",
-      "review": {
-        "status": "reviewed against sources",
-        "date": "2026-11-25",
-        "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-      },
-      "predicate": "changes_loading_for",
-      "target": "upsert",
-      "explanation": "Partial and full AutoID Upsert can automatically load during their read stage.",
-      "condition": "Enable proxy.enableAutoLoad. Ordinary full Upsert with AutoID off still has no read stage.",
-      "scope": "Preview master compared with Milvus 3.0.6.",
-      "evidence": [
-        {
-          "id": "preview-upsert",
-          "label": "Master Upsert read retry",
-          "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/proxy/dml/task_upsert.go#L250-L283",
-          "symbol": "UpsertTask retrieve path",
-          "edition": "preview",
-          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-        },
-        {
-          "id": "preview-tests",
-          "label": "Master public-handler auto-load tests",
-          "type": "test",
-          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/proxy/dml_auto_load_test.go#L153-L238",
-          "symbol": "TestDMLReadLoadsUnloadedCollection, TestDMLReadRetriesAfterRelease, TestDMLWithoutReadDoesNotLoad, TestDMLReadWithAutoLoadDisabled",
-          "edition": "preview",
-          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-        },
-        {
-          "id": "upsert-prep",
-          "label": "Released Upsert mode routing",
-          "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert.go#L317-L373",
-          "symbol": "UpsertTask.prepareUpsert",
-          "edition": "3.0.6",
-          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-        }
-      ],
-      "targetEdition": "3.0.6",
-      "editionLabel": "Released 3.0.6",
-      "edition": "preview",
-      "from": "write-auto-load",
-      "labels": {
-        "forward": "Changes loading for",
-        "inverse": "Loading changes in"
-      },
-      "targetAvailability": {
-        "status": "published"
-      }
-    },
-    {
-      "id": "preview-auto-load-changes-delete",
-      "review": {
-        "status": "reviewed against sources",
-        "date": "2026-11-25",
-        "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-      },
-      "predicate": "changes_loading_for",
-      "target": "delete",
-      "explanation": "A Delete whose expression needs a read can automatically load before the write.",
-      "condition": "Enable proxy.enableAutoLoad. Direct primary-key Delete remains load-free.",
-      "scope": "Preview master compared with Milvus 3.0.6.",
-      "evidence": [
-        {
-          "id": "preview-delete",
-          "label": "Master Delete read retry",
-          "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/proxy/dml/task_delete.go#L813-L854",
-          "symbol": "DeleteRunner.complexDelete",
-          "edition": "preview",
-          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-        },
-        {
-          "id": "preview-tests",
-          "label": "Master public-handler auto-load tests",
-          "type": "test",
-          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/proxy/dml_auto_load_test.go#L153-L238",
-          "symbol": "TestDMLReadLoadsUnloadedCollection, TestDMLReadRetriesAfterRelease, TestDMLWithoutReadDoesNotLoad, TestDMLReadWithAutoLoadDisabled",
-          "edition": "preview",
-          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-        },
-        {
-          "id": "delete-simple",
-          "label": "Released primary-key Delete paths",
-          "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_delete.go#L702-L757",
-          "symbol": "simpleDelete and getPrimaryKeysFromPlan",
-          "edition": "3.0.6",
-          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-        },
-        {
-          "id": "delete-reads",
-          "label": "Released expression Delete read path",
-          "type": "server",
-          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_delete.go#L643-L699",
-          "symbol": "DeleteRunner.complexDelete",
-          "edition": "3.0.6",
-          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-        }
-      ],
-      "targetEdition": "3.0.6",
-      "editionLabel": "Released 3.0.6",
-      "edition": "preview",
-      "from": "write-auto-load",
-      "labels": {
-        "forward": "Changes loading for",
-        "inverse": "Loading changes in"
       },
       "targetAvailability": {
         "status": "published"

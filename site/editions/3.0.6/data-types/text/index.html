@@ -33,10 +33,7 @@
     </form>
     <nav class="masthead-nav" aria-label="Handbook">
       <a class="link az-link" href="../../a-z/index.html">A–Z</a>
-      <span class="edition-switch">
-        <span class="edition-label">Released 3.0.6</span>
-        <a class="link" href="../../../../preview/index.html">Preview index</a>
-      </span>
+      <span class="edition-label">Released 3.0.6</span>
     </nav>
   </div>
 </header>
@@ -55,7 +52,7 @@
         <p>Use <a href="../varchar/index.html" class="link">VARCHAR</a> for an exact category filter. TEXT requires Storage V3 in this release. For word matching, enable the analyzer and match support, then use <code>TEXT_MATCH</code> in <a href="../../operations/query/index.html" class="link">Query</a>.</p>
         <div class="decision-links">
           <a class="link" href="#limits">Limits</a>
-          <a class="link" href="#connections">Connections (3)</a>
+          <a class="link" href="#connections">Connections (4)</a>
           <details><summary>Answer sources</summary>
             <ul><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L100-L105">Released TEXT storage requirement</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/parser/planparserv2/parser_visitor.go#L101-L114">Released TEXT filter guard</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_text_lob.py#L2295-L2327">Released TEXT_MATCH setup test</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L287-L316">Released max_length schema validation</a></li></ul>
           </details>
@@ -114,6 +111,11 @@
 <p><strong>Can produce →</strong> <a href="../sparse-vector/index.html" class="link">SPARSE_FLOAT_VECTOR</a></p>
 <p>BM25 transforms source text into a sparse field for ranked full-text search. Declare the BM25 function and its sparse output at collection creation when the input is TEXT.</p>
 <p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_text_lob.py#L1033-L1085" class="link">Released TEXT to BM25 test</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L142-L162" class="link">Released TEXT function backfill restriction</a></p>
+</li>
+<li>
+<p><strong>Can supply input to →</strong> <a href="../../indexes-retrieval/bm25-function/index.html" class="link">BM25 function</a></p>
+<p>BM25 can use a TEXT source when the function is declared at collection creation. Adding the function later with a TEXT input fails the backfill check.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/function/validator/validator.go#L149-L186" class="link">BM25 input and output validation</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_text_lob.py#L1033-L1085" class="link">Released TEXT to BM25 test</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L142-L162" class="link">Released TEXT function backfill restriction</a></p>
 </li>
 </ul>
 <h2 id="sources">Sources</h2>

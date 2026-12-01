@@ -72,6 +72,12 @@ A category label has a four-byte budget.
   TEXT stores long content. VARCHAR has a required byte limit and supports scalar filtering and primary keys. Use field purpose and filtering needs to choose the type.
 
   [Released VARCHAR length check](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/fieldvalidator/validate_util.go#L1020-L1056) · [Released TEXT filter guard](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/parser/planparserv2/parser_visitor.go#L101-L114) · [Released primary key type check](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L766-L786)
+
+- **Can supply input to →** [BM25 function](../indexes-retrieval/bm25-function.md)
+
+  BM25 can tokenize a VARCHAR field and generate a searchable sparse vector. The source field has enable_analyzer enabled.
+
+  [BM25 input and output validation](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/function/validator/validator.go#L149-L186)
 <!-- qrh:connections:end -->
 
 <!-- qrh:sources:start -->

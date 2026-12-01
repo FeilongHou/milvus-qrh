@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="sharp">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="theme-color" content="#dfdedb">
+  <meta name="description" content="Ranks documents by the terms they share with a text query. Milvus analyzes the text and builds the sparse representation locally.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="BM25 function">
+  <meta property="og:description" content="Ranks documents by the terms they share with a text query. Milvus analyzes the text and builds the sparse representation locally.">
+  <title>BM25 function · Milvus QRH</title>
+  <link rel="icon" type="image/png" href="../../../../assets/favicon.png">
+  <link rel="stylesheet" href="../../../../assets/qrh.css">
+  <script src="../../../../assets/search-data.js" defer></script>
+  <script src="../../../../assets/qrh.js" defer></script>
+  <link rel="stylesheet" href="../../../../assets/feature-visuals.css">
+</head>
+<body data-edition="3.0.6">
+<!-- Developer handbook. Stone-blueprint, Instrument Sans, DM Mono, sharp geometry. -->
+<header class="masthead">
+  <div class="wrap masthead-inner">
+    <a href="#main" class="skip-link">Skip to content</a>
+    <a class="wordmark" href="../../../../index.html"><span class="mark" aria-hidden="true"></span>Milvus QRH</a>
+    <form class="feature-search" role="search" action="../../a-z/index.html" hidden>
+      <label for="feature-search">Find a feature</label>
+      <input id="feature-search" type="search" placeholder="Name, alias or identifier…" autocomplete="off" aria-controls="search-results">
+      <div id="search-results" class="search-results" hidden>
+        <p id="search-status" role="status"></p>
+        <ul role="list"></ul>
+      </div>
+    </form>
+    <nav class="masthead-nav" aria-label="Handbook">
+      <a class="link az-link" href="../../a-z/index.html">A–Z</a>
+      <span class="edition-label">Released 3.0.6</span>
+    </nav>
+  </div>
+</header>
+<main class="wrap" id="main" tabindex="-1">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><ol role="list"><li><a class="link" href="../../../../index.html">Milvus</a></li><li><a class="link" href="../index.html">Indexes &amp; retrieval</a></li><li aria-current="page">BM25 function</li></ol></nav>
+  <article class="reading feature-article">
+    <header class="leaf-header">
+      <p class="edition-label">Released 3.0.6</p>
+      <div class="leaf-title">
+        <h1 id="page-heading" tabindex="-1"><span class="node-label" style="view-transition-name: feature-bm25-function">BM25 function</span></h1>
+        <a class="link raw-link" href="../../../../raw/editions/3.0.6/indexes-retrieval/bm25-function.md">Read Markdown <span aria-hidden="true">↗</span></a>
+      </div>
+      <p class="definition">Ranks documents by the terms they share with a text query. Milvus analyzes the text and builds the sparse representation locally.</p>
+      <section class="decision" aria-labelledby="which-field-do-i-write-and-which-field-do-i-search">
+        <h2 id="which-field-do-i-write-and-which-field-do-i-search">Which field do I write, and which field do I search?</h2>
+        <p>Insert document text into the source field. For <a href="../../operations/search/index.html" class="link">Search</a>, send plain query text and target the function’s sparse output field. To display a hit, request its original text.</p>
+        <div class="decision-links">
+          <a class="link" href="#limits">Limits</a>
+          <a class="link" href="#connections">Connections (6)</a>
+          <details><summary>Answer sources</summary>
+            <ul><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/function/validator/validator.go#L149-L186">BM25 input and output validation</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_text_lob.py#L1033-L1085">Released TEXT to BM25 test</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/schema.go#L616-L628">Generated-field retrieval check</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/schema.go#L4121-L4144">BM25 generated-field write guard</a></li></ul>
+          </details>
+        </div>
+      </section>
+    </header>
+    <div class="feature-overview">
+      <section class="feature-visual scenario-visual" aria-labelledby="example">
+    <header class="diagram-heading"><h2 id="example">Example</h2></header>
+    <p>A support team wants to find tickets that mention “disk quota.” Its collection has an analyzed text field named <code>body</code> and a BM25 output named <code>body_sparse</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>What the engineer supplies</th>
+<th>What Milvus does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Insert a ticket</td>
+<td>“Upload failed because the disk quota was exceeded” in <code>body</code></td>
+<td>Analyzes the text and generates <code>body_sparse</code></td>
+</tr>
+<tr>
+<td>Search tickets</td>
+<td>“disk quota” as the query, with <code>body_sparse</code> as the target</td>
+<td>Ranks tickets using the matching terms</td>
+</tr>
+<tr>
+<td>Display a hit</td>
+<td><code>body</code> in the requested output fields</td>
+<td>Returns the original sentence alongside the hit’s ID and score</td>
+</tr>
+</tbody>
+</table>
+
+  </section>
+      <aside class="feature-limits" aria-labelledby="limits"><h2 id="limits">Limits</h2>
+<ul role="list">
+<li><strong>One input and one output.</strong> Enable <code>enable_analyzer</code> on one <code>VARCHAR</code> or <code>TEXT</code> field and declare one non-nullable <code>SPARSE_FLOAT_VECTOR</code> output. To rank title and body separately, give each input its own function and output field. <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/function/validator/validator.go#L149-L186" class="link">BM25 input and output validation</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/function/validator/validator.go#L37-L99" class="link">Schema function names, field ownership and cascade checks</a></li>
+<li><strong>Generated vectors stay internal.</strong> Inserting a value into the BM25 output field is rejected. Search can target it, but Search and Query cannot return its raw vector in <code>output_fields</code>. Request the document text or another readable field. <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/schema.go#L4121-L4144" class="link">BM25 generated-field write guard</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/schema.go#L616-L628" class="link">Generated-field retrieval check</a></li>
+<li><strong>The metric belongs to the output.</strong> Use <code>BM25</code> for the sparse index and text search. An application-supplied sparse field cannot acquire BM25 behavior by selecting that metric. <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/indexparamcheck/index_params_validation.go#L78-L105" class="link">BM25 index defaults and metric check</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task_index.go#L451-L457" class="link">Sparse index metric and function check</a></li>
+<li><strong>Ranking depends on analyzed words.</strong> Rare matching terms carry more weight. The index parameter <code>bm25_k1</code> controls how quickly repeated occurrences stop adding much weight (default 1.2). <code>bm25_b</code> controls document-length normalization (default 0.75). A synonym only contributes a match if the analyzer produces a shared term. <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/indexparamcheck/index_params_validation.go#L78-L105" class="link">BM25 index defaults and metric check</a> · <a href="https://milvus.io/docs/bm25-function.md" class="link">How scoring works</a></li>
+<li><strong>Adding BM25 later.</strong> For a <code>TEXT</code> input, declare the function at collection creation. Milvus rejects adding it afterward. For an existing <code>VARCHAR</code> input, adding the function requires <code>common.storage.useLoonFFI</code>, <code>dataCoord.compaction.bumpSchemaVersion.enabled</code> and <code>dataCoord.compaction.storageVersion.enabled</code>. Old sealed segments acquire the output through compaction. <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L134-L162" class="link">TEXT backfill check</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L107-L132" class="link">Storage and compaction requirements for adding a function</a></li>
+</ul>
+</aside>
+    </div>
+    <div class="feature-details"><h2 id="how-schema-functions-fit">How schema functions fit</h2>
+<p>A collection schema function names its input fields and the output fields it computes. BM25 is the built-in choice for lexical retrieval. Model-based text embedding generates embeddings for similarity search. MinHash generates a binary signature for similarity by token-set overlap. Choose the function for the kind of match the application needs. <a href="https://milvus.io/docs/bm25-function.md" class="link">BM25</a> · <a href="https://milvus.io/docs/embedding-function-overview.md" class="link">Embedding functions</a> · <a href="https://milvus.io/docs/minhash-function.md" class="link">MinHash</a></p>
+<p>Function names must be unique within a collection, and each output field has one producing function. The release rejects a schema that feeds one function’s output into another. Two independent functions can read the same source field when each accepts its type and has its own output. <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/function/validator/validator.go#L37-L99" class="link">Schema function names, field ownership and cascade checks</a></p>
+<h2 id="connections">Connections</h2>
+<ul role="list">
+<li>
+<p><strong>Enables ranked retrieval with →</strong> <a href="../../operations/search/index.html" class="link">Search</a></p>
+<p>Search analyzes the query text and ranks matches on the generated sparse field. The request targets the BM25 output field with the BM25 metric.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_text_lob.py#L1033-L1085" class="link">Released TEXT to BM25 test</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/indexparamcheck/index_params_validation.go#L78-L105" class="link">BM25 index defaults and metric check</a></p>
+</li>
+<li>
+<p><strong>Receives text from →</strong> <a href="../../operations/insert/index.html" class="link">Insert</a></p>
+<p>Insert supplies the document text. Milvus computes the sparse output. Writing a value directly to the BM25 output field is rejected.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/schema.go#L4121-L4144" class="link">BM25 generated-field write guard</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/function/validator/validator.go#L149-L186" class="link">BM25 input and output validation</a></p>
+</li>
+<li>
+<p><strong>Accepts input of type →</strong> <a href="../../data-types/varchar/index.html" class="link">VARCHAR</a></p>
+<p>BM25 can tokenize a VARCHAR field and generate a searchable sparse vector. The source field has enable_analyzer enabled.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/function/validator/validator.go#L149-L186" class="link">BM25 input and output validation</a></p>
+</li>
+<li>
+<p><strong>Accepts input of type →</strong> <a href="../../data-types/text/index.html" class="link">TEXT</a></p>
+<p>BM25 can use a TEXT source when the function is declared at collection creation. Adding the function later with a TEXT input fails the backfill check.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/function/validator/validator.go#L149-L186" class="link">BM25 input and output validation</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_text_lob.py#L1033-L1085" class="link">Released TEXT to BM25 test</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L142-L162" class="link">Released TEXT function backfill restriction</a></p>
+</li>
+<li>
+<p><strong>Can produce →</strong> <a href="../../data-types/sparse-vector/index.html" class="link">SPARSE_FLOAT_VECTOR</a></p>
+<p>BM25 generates a sparse vector used internally for lexical ranking. The schema declares one SPARSE_FLOAT_VECTOR output and the index uses the BM25 metric.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/function/validator/validator.go#L149-L186" class="link">BM25 input and output validation</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/indexparamcheck/index_params_validation.go#L78-L105" class="link">BM25 index defaults and metric check</a></p>
+</li>
+<li>
+<p><strong>Backfilled by →</strong> <a href="../../data-lifecycle/compaction/index.html" class="link">Compaction</a></p>
+<p>Compaction materializes the new output for existing sealed segments. Adding BM25 to an existing collection with a VARCHAR input requires Storage V3 and both backfill-related compaction policies.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L107-L132" class="link">Storage and compaction requirements for adding a function</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L142-L162" class="link">Released TEXT function backfill restriction</a></p>
+</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<p>Reviewed against Milvus 3.0.6 sources on 2026-12-01.</p>
+<ul role="list">
+<li><a href="https://milvus.io/docs/bm25-function.md" class="link">BM25 function and lexical scoring</a></li>
+<li><a href="https://milvus.io/docs/full-text-search.md" class="link">Full-text search guide</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/function/validator/validator.go#L149-L186" class="link">BM25 input and output validation</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/function/validator/validator.go#L37-L99" class="link">Schema function names, field ownership and cascade checks</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/schema.go#L4121-L4144" class="link">BM25 generated-field write guard</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/schema.go#L616-L628" class="link">Generated-field retrieval check</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/indexparamcheck/index_params_validation.go#L78-L105" class="link">BM25 index defaults and metric check</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task_index.go#L451-L457" class="link">Sparse index metric and function check</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L107-L132" class="link">Storage and compaction requirements for adding a function</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_text_lob.py#L1033-L1085" class="link">Released TEXT to BM25 test</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L142-L162" class="link">Released TEXT function backfill restriction</a></li>
+</ul>
+</div>
+  </article>
+</main>
+<footer class="wrap footer">
+  <a class="link" href="../../../../catalog.json">Catalog</a>
+  <a class="link" href="https://github.com/milvus-io/milvus/releases/tag/v3.0.6">Milvus 3.0.6 release</a>
+</footer>
+</body>
+</html>

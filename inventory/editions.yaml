@@ -5,11 +5,6 @@ released:
   docsRevision: 5ebef9550ec61c95e347e6bd958199f2c61e3de5
   upstream: https://github.com/milvus-io/milvus/releases/tag/v3.0.6
   docsMenu: https://github.com/milvus-io/milvus-docs/blob/5ebef9550ec61c95e347e6bd958199f2c61e3de5/site/en/menuStructure/en.json
-preview:
-  id: preview
-  label: Preview · master
-  serverRevision: 07efc619dc9942bdd9263e5a3cfdad90405aa170
-  upstream: https://github.com/milvus-io/milvus/commit/07efc619dc9942bdd9263e5a3cfdad90405aa170
 previousAddresses:
   - {file: data-types/time/README.md, id: data-types}
   - {file: data-types/time/timestamptz.md, id: timestamptz}

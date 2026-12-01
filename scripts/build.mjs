@@ -9,10 +9,10 @@ import { featureVisual, scenarioVisual, visualExamples } from '../src/templates/
 const check = process.argv.includes('--check');
 const read = filename => readFile(filename, 'utf8');
 const readYaml = async filename => yaml(await read(filename));
-const { released, preview, previousAddresses = [] } = await readYaml('inventory/editions.yaml');
-const editions = [released, preview];
+const { released, previousAddresses = [] } = await readYaml('inventory/editions.yaml');
+const editions = [released];
 const editionById = new Map(editions.map(edition => [edition.id, edition]));
-const editionDirectory = edition => edition === preview ? 'preview' : `editions/${edition.id}`;
+const editionDirectory = edition => `editions/${edition.id}`;
 const indexFor = edition => path.join(editionDirectory(edition), 'a-z', 'index.html');
 const sourceConfigs = await readYaml('inventory/sources.yaml');
 const predicates = await readYaml('schema/relation-types.yaml');
@@ -63,7 +63,7 @@ for (const edition of editions) {
       demand(slug === topic.id, `Topic ID and filename differ: ${file}`);
     }
     const directory = isBranch ? path.dirname(file) : file.slice(0, -3);
-    const html = topic.parent ? path.join(namespace, directory, 'index.html') : edition === preview ? 'preview/index.html' : 'index.html';
+    const html = topic.parent ? path.join(namespace, directory, 'index.html') : 'index.html';
     const markdown = path.join('raw', namespace, file);
     topics.set(key(edition.id, topic.id), { ...topic, file, filename, original, front, body, html, markdown, incoming: [] });
   }
@@ -259,15 +259,6 @@ const question = {
     { topic: getTopic(released.id, 'entity-ttl'), label: 'Trace row expiry' },
   ],
 };
-function switchFor(edition, id) {
-  const other = edition === released ? preview : released;
-  if (!id) return { page: indexFor(other), label: other === preview ? 'Preview A–Z' : 'Released A–Z' };
-  const match = id && id !== 'milvus' ? getTopic(other.id, id) : null;
-  return {
-    page: match?.html ?? getTopic(other.id, 'milvus').html,
-    label: match ? other.label : other === preview ? 'Preview index' : 'Released index',
-  };
-}
 
 for (const topic of topics.values()) {
   const edition = editionById.get(topic.edition);
@@ -303,9 +294,7 @@ for (const topic of topics.values()) {
     ];
     body = block(body, 'connections', `## Connections\n\n${relationships.join('\n\n')}`);
     const observed = topic.review.status === 'observed on build';
-    const baseline = edition === preview
-      ? `master revision [${topic.review.revision}](https://github.com/milvus-io/milvus/commit/${topic.review.revision})`
-      : `Milvus ${edition.id}${observed ? '' : ' sources'}`;
+    const baseline = `Milvus ${edition.id}${observed ? '' : ' sources'}`;
     const review = `${observed ? 'Observed on' : 'Reviewed against'} ${baseline} on ${topic.review.date}.`;
     body = block(body, 'sources', `## Sources\n\n${review}\n\n` + topic.sources.map(id => `- ${sourceLink(id)}`).join('\n'));
   }
@@ -329,12 +318,12 @@ for (const topic of topics.values()) {
     topic.identifierSections = [...identifierSections(tokens), ...identifierSections(md.parse(`## ${question}\n\n${answer}`, topic))];
   }
   const pageBody = topic.kind === 'branch'
-    ? treePage(topic, children, groups, topic.lineage, edition === released ? question : null)
+    ? treePage(topic, children, groups, topic.lineage, question)
     : leafPage(topic, topic.lineage, edition, { ...leaf, answerHtml, answerId: headingId(topic.decision.question) });
   outputs.set(topic.html, documentPage({
-    page: topic.html, title: topic.parent || edition === preview ? topic.title : 'Quick Reference Handbook',
+    page: topic.html, title: topic.parent ? topic.title : 'Quick Reference Handbook',
     summary: topic.summary, body: pageBody, edition, home: root.html, index: indexFor(edition),
-    switchEdition: switchFor(edition, topic.id), hasVisual: Boolean(leaf?.visual), interactive: leaf?.interactive,
+    hasVisual: Boolean(leaf?.visual), interactive: leaf?.interactive,
   }));
 }
 
@@ -373,7 +362,7 @@ for (const edition of editions) {
     .sort((a, b) => a.title.localeCompare(b.title, 'en'));
   outputs.set(index, documentPage({
     page: index, title: 'A–Z', summary: `${edition.label} features by name.`,
-    body: indexPage(index, root, topicsInEdition), edition, home: root.html, index, switchEdition: switchFor(edition),
+    body: indexPage(index, root, topicsInEdition), edition, home: root.html, index,
   }));
 }
 for (const { file, id } of previousAddresses) {
@@ -443,4 +432,4 @@ for (const [file, content] of generated) {
     await writeFile(file, bytes);
   }
 }
-console.log(`${check ? 'Checked' : 'Built'} ${leaves.filter(topic => topic.edition === released.id).length} released leaves, ${leaves.filter(topic => topic.edition === preview.id).length} preview leaves, ${topics.size - leaves.length} branches, and ${edges.size} relationships.`);
+console.log(`${check ? 'Checked' : 'Built'} ${leaves.length} released leaves, ${topics.size - leaves.length} branches, and ${edges.size} relationships.`);

@@ -33,10 +33,7 @@
     </form>
     <nav class="masthead-nav" aria-label="Handbook">
       <a class="link az-link" href="../../a-z/index.html">A–Z</a>
-      <span class="edition-switch">
-        <span class="edition-label">Released 3.0.6</span>
-        <a class="link" href="../../../../preview/index.html">Preview index</a>
-      </span>
+      <span class="edition-label">Released 3.0.6</span>
     </nav>
   </div>
 </header>
@@ -55,7 +52,7 @@
         <p>Omit <code>dim</code>. Rows can have different numbers of coordinates, and the encoded indices must be unique and increasing. For <a href="../../operations/search/index.html" class="link">Search</a> with application-supplied sparse embeddings, use non-negative weights and inner product.</p>
         <div class="decision-links">
           <a class="link" href="#limits">Limits</a>
-          <a class="link" href="#connections">Connections (2)</a>
+          <a class="link" href="#connections">Connections (3)</a>
           <details><summary>Answer sources</summary>
             <ul><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L240-L284">Released dimension validation</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/schema.go#L3883-L3908">Released sparse coordinate validation</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_sparse_inverted_index.py#L1042-L1057">Released sparse metric validation test</a></li></ul>
           </details>
@@ -100,6 +97,11 @@
 <p><strong>Can be generated from →</strong> <a href="../text/index.html" class="link">TEXT</a></p>
 <p>BM25 transforms source text into a sparse field for ranked full-text search. Declare the BM25 function and its sparse output at collection creation when the input is TEXT.</p>
 <p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_text_lob.py#L1033-L1085" class="link">Released TEXT to BM25 test</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L142-L162" class="link">Released TEXT function backfill restriction</a></p>
+</li>
+<li>
+<p><strong>Can be generated from →</strong> <a href="../../indexes-retrieval/bm25-function/index.html" class="link">BM25 function</a></p>
+<p>BM25 generates a sparse vector used internally for lexical ranking. The schema declares one SPARSE_FLOAT_VECTOR output and the index uses the BM25 metric.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/function/validator/validator.go#L149-L186" class="link">BM25 input and output validation</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/indexparamcheck/index_params_validation.go#L78-L105" class="link">BM25 index defaults and metric check</a></p>
 </li>
 <li>
 <p><strong>Searchable by →</strong> <a href="../../operations/search/index.html" class="link">Search</a></p>

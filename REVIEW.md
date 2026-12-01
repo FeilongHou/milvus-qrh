@@ -1,8 +1,14 @@
 # Milvus QRH pilot review
 
-The November 30, 2026 edition contains 32 released leaves, three master preview leaves, ten branches, and 57 sourced relationships. The inventory lists coverage by branch and the remaining editorial work. [Editorial inventory](inventory/README.md) · [Edition pins](inventory/editions.yaml)
+The December 1, 2026 handbook contains 33 released features, eight branches, and 56 sourced relationships. The inventory lists coverage by branch and the remaining editorial work. [Editorial inventory](inventory/README.md) · [Edition pins](inventory/editions.yaml)
 
-## Limitations and connections on every article
+## BM25 and schema functions
+
+The BM25 article covers input and output fields, lexical ranking, index settings, and backfill of existing data. The evidence comes from the 3.0.6 schema validator, index defaults, storage and compaction checks, and the raw-text search test. Chrome reached all 33 feature pages through both A–Z and the eight-branch navigation tree. Search found the article by both “BM25” and “schema functions.” [BM25 function](handbook/editions/3.0.6/indexes-retrieval/bm25-function.md)
+
+## Earlier reviews
+
+### Limitations and connections on every article
 
 Each feature page opens with an engineering question, an answer that states the relevant condition, and a link to a feature affected by it. The full Limits and Connections sections are accessible directly below the answer. Raw Markdown includes the same answer and citations. The catalog records its text, reviewed relationship IDs, and evidence.
 
@@ -26,7 +32,7 @@ The released Search example compares a dense embedding, application-supplied spa
 
 `GATE: FAIL 22 (round 1 of 3)` on the released Snapshot page. The gate flagged the example table as text cards, the unequal heights and inset headings of the example and limits columns, and the handbook’s article flow against software landing-page requirements for a full-screen hero, action buttons, and motion. It also flagged the ordinary article list indents. Both pages use the existing handbook template. No waivers were applied.
 
-Reviewed November 25, 2026. The handbook has 32 released leaves, three master preview leaves, and 52 sourced relationships. Snapshot covers capture, pinning, restore and storage limits. Its example follows a captured row through TTL filtering, a Mix rewrite, and restore. The preview covers StorageV2 and mixed-version bulk Import, bucket-relative metadata keys, schema validation, and the StructArray restore fix. The master Compaction backlink records when snapshot protection keeps a manual rewrite target active. [Released Snapshot](site/editions/3.0.6/data-lifecycle/snapshot/index.html) · [Snapshot changes](site/preview/data-lifecycle/snapshot/index.html)
+Reviewed November 25, 2026. The handbook has 32 released leaves, three master preview leaves, and 52 sourced relationships. Snapshot covers capture, pinning, restore and storage limits. Its example follows a captured row through TTL filtering, a Mix rewrite, and restore. The preview covers StorageV2 and mixed-version bulk Import, bucket-relative metadata keys, schema validation, and the StructArray restore fix. The master Compaction backlink records when snapshot protection keeps a manual rewrite target active. [Released Snapshot](site/editions/3.0.6/data-lifecycle/snapshot/index.html)
 
 - Confirmed both server revisions upstream and checked the new pinned source ranges against Git objects. Read the upstream tests as evidence.
 - Chrome followed the released Snapshot and both TTL and Compaction backlinks with the keyboard, exercised both edition switches, and followed the preview Compaction connection. Checked both leaves at six widths from 320 to 1440 px and inspected the desktop and mobile screenshots.
@@ -36,7 +42,7 @@ Reviewed November 25, 2026. The handbook has 32 released leaves, three master pr
 
 ## Compaction review
 
-Reviewed November 25, 2026. The handbook has 31 released leaves, two master preview leaves and 47 sourced relationships. The released Compaction page now covers mode selection, L0 delete propagation, force-merge size and job status, plus automatic and two-tier planning. The preview explains target-based manual rewrites, TIMESTAMPTZ clustering, the background task cap, Bloom-filter sizing, worker placement and the Storage V3 default. [Released Compaction](site/editions/3.0.6/data-lifecycle/compaction/index.html) · [Master compaction changes](site/preview/data-lifecycle/compaction/index.html)
+Reviewed November 25, 2026. The handbook has 31 released leaves, two master preview leaves and 47 sourced relationships. The released Compaction page now covers mode selection, L0 delete propagation, force-merge size and job status, plus automatic and two-tier planning. The preview explains target-based manual rewrites, TIMESTAMPTZ clustering, the background task cap, Bloom-filter sizing, worker placement and the Storage V3 default. [Released Compaction](site/editions/3.0.6/data-lifecycle/compaction/index.html)
 
 The preview edition now follows the pulled master snapshot `07efc619dc9942bdd9263e5a3cfdad90405aa170`. The existing auto-load page and its address were retained. Its write paths, test file, design excerpt and configuration setting were rechecked against the new pin. The two Compaction pages share a feature ID so the edition control opens the corresponding page. The preview also links back to the released TIMESTAMPTZ page. [Edition pins](inventory/editions.yaml) · [Source findings](inventory/README.md#source-findings)
 

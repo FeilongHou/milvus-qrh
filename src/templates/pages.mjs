@@ -44,7 +44,7 @@ export function treePage(topic, children, groups, trail, question) {
   return `${breadcrumbs(topic.html, trail)}
   <div class="tree-hero">${isHome ? `
     <header class="tree-intro">
-      <h1 id="page-heading" tabindex="-1">${topic.edition === 'preview' ? escape(topic.title) : 'Quick Reference Handbook'}</h1>
+      <h1 id="page-heading" tabindex="-1">Quick Reference Handbook</h1>
       <p>${escape(topic.summary)}</p>
     </header>` : ''}
     <div class="tree${groups ? ' grouped-tree' : ''}">
@@ -125,7 +125,7 @@ export function movedPage(page, topic) {
 `;
 }
 
-export function documentPage({ page, title, summary, body, edition, home, index, switchEdition, hasVisual, interactive }) {
+export function documentPage({ page, title, summary, body, edition, home, index, hasVisual, interactive }) {
   const href = target => relative(page, target);
   return `<!doctype html>
 <html lang="en" data-type="software" data-radius="sharp">
@@ -163,10 +163,7 @@ export function documentPage({ page, title, summary, body, edition, home, index,
     </form>
     <nav class="masthead-nav" aria-label="Handbook">
       <a class="link az-link" href="${href(index)}">A–Z</a>
-      <span class="edition-switch">
-        <span class="edition-label">${escape(edition.label)}</span>
-        <a class="link" href="${href(switchEdition.page)}">${escape(switchEdition.label)}</a>
-      </span>
+      <span class="edition-label">${escape(edition.label)}</span>
     </nav>
   </div>
 </header>
@@ -175,7 +172,7 @@ ${body}
 </main>
 <footer class="wrap footer">
   <a class="link" href="${href('catalog.json')}">Catalog</a>
-  <a class="link" href="${escape(edition.upstream)}">${edition.id === 'preview' ? 'Merged master revision' : `Milvus ${escape(edition.id)} release`}</a>
+  <a class="link" href="${escape(edition.upstream)}">Milvus ${escape(edition.id)} release</a>
 </footer>
 </body>
 </html>

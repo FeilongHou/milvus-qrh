@@ -19,5 +19,6 @@ Feature reference for Milvus 3.0.6.
 - [Data types](data-types/README.md) — Field types and their limits.
 - [Collections & schema](collections-schema/README.md) — Model collections and identify their rows.
 - [Operations](operations/README.md) — Write rows, fetch known keys, filter records or rank vectors.
+- [Indexes & retrieval](indexes-retrieval/README.md) — Choose how Milvus indexes data and ranks search results.
 - [Data lifecycle](data-lifecycle/README.md) — Load data, set retention, capture snapshots, and reclaim segment storage.
 <!-- qrh:children:end -->
