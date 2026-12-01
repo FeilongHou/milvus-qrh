@@ -7,8 +7,17 @@ summary: "Manages segment layout, propagates deletes, and reclaims eligible obso
 edition: "3.0.6"
 aliases: ["compact", "merge segments", "storage cleanup", "reclaim deleted rows", "mix compaction", "L0 compaction", "force merge", "clustering compaction", "two-tier compaction", "compaction state"]
 applicability: "Managed segments eligible for automatic or requested compaction."
-review: {"status": "reviewed against sources", "date": "2026-11-25"}
-sources: ["compaction-guide", "compaction-plans-guide", "compaction-list-guide", "compaction-modes", "compaction-force-size", "compaction-request", "compaction-state", "compaction-selection", "compaction-index-gate", "compaction-auto-config", "compaction-auto-loop", "compaction-tier-settings", "compaction-full-tier", "compaction-fragments", "compaction-l0-test", "compaction-mix", "compaction-filter", "ttl-compaction-rewrite", "ttl-compaction"]
+decision:
+  question: When is a deleted row removed from storage?
+  answer: "[Delete](../operations/delete.md) hides the row from eligible reads. A later compaction can omit
+    it when Milvus rewrites its segment. A [Snapshot](snapshot.md) that still references the old file can
+    keep that file in storage."
+  evidence:
+    - compaction-filter
+    - compaction-mix
+    - snapshot-file-gc
+review: {status: reviewed against sources, date: "2026-11-30", revision: "63100f8f5b4b675a12fe78fc9673b005ee318731"}
+sources: [snapshot-file-gc, "compaction-guide", "compaction-plans-guide", "compaction-list-guide", "compaction-modes", "compaction-force-size", "compaction-request", "compaction-state", "compaction-selection", "compaction-index-gate", "compaction-auto-config", "compaction-auto-loop", "compaction-tier-settings", "compaction-full-tier", "compaction-fragments", "compaction-l0-test", "compaction-mix", "compaction-filter", "ttl-compaction-rewrite", "ttl-compaction"]
 relationships: []
 ---
 
@@ -18,6 +27,12 @@ relationships: []
 Released 3.0.6
 
 Manages segment layout, propagates deletes, and reclaims eligible obsolete rows.
+
+## When is a deleted row removed from storage?
+
+[Delete](../operations/delete.md) hides the row from eligible reads. A later compaction can omit it when Milvus rewrites its segment. A [Snapshot](snapshot.md) that still references the old file can keep that file in storage.
+
+[Released compaction row filter](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/compaction/entity_filter.go#L50-L67) · [Released MixCompaction replacement test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_compact.py#L240-L298) · [Released guard against deleting a referenced segment](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/gc/garbage_collector.go#L1060-L1072)
 <!-- qrh:intro:end -->
 
 
@@ -60,6 +75,12 @@ An engineer chooses a manual compaction mode for a managed collection.
 
   [Released segment rewrite](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datanode/compactor/mix_compactor.go#L337-L390) · [Released compaction test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L1341-L1386)
 
+- **Can be delayed by →** [Snapshot](snapshot.md)
+
+  A protection window can delay a Mix rewrite. The snapshot can still retain the original files after a later rewrite. Mix skips referenced segments while `compaction_protection_seconds` is active. File retention follows snapshot references even after that window expires.
+
+  [Released compaction protection and reference lifetime](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/snapshot/meta.go#L1255-L1285) · [Released Mix segment eligibility](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/compaction/policy/helpers.go#L128-L138) · [Released guard against deleting a referenced segment](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/gc/garbage_collector.go#L1060-L1072)
+
 - **Reclaims rows deleted by →** [Delete](../operations/delete.md)
 
   A later segment rewrite can leave deleted rows out of the replacement. The rewrite processes the affected data.
@@ -76,8 +97,9 @@ An engineer chooses a manual compaction mode for a managed collection.
 <!-- qrh:sources:start -->
 ## Sources
 
-Reviewed against Milvus 3.0.6 sources on 2026-11-25.
+Reviewed against Milvus 3.0.6 sources on 2026-11-30.
 
+- [Released guard against deleting a referenced segment](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/gc/garbage_collector.go#L1060-L1072)
 - [Compaction reference](https://milvus.io/api-reference/pymilvus/v3.0.x/MilvusClient/Management/compact.md)
 - [PyMilvus per-job compaction plans](https://milvus.io/api-reference/pymilvus/v3.0.x/MilvusClient/Management/get_compaction_plans.md)
 - [PyMilvus compaction tasks by collection](https://milvus.io/api-reference/pymilvus/v3.0.x/MilvusClient/Management/list_compaction_tasks.md)

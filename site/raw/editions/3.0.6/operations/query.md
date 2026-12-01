@@ -7,10 +7,21 @@ summary: "Reads fields from rows matching a filter."
 edition: "3.0.6"
 aliases: ["filter records", "scalar query", "find matching rows", "condition", "read fields"]
 applicability: "A loaded collection or partition with the requested filter and output fields available."
-review: {"status": "reviewed against sources", "date": "2026-11-20"}
-sources: ["query-guide", "query-scalars", "query-unloaded", "load-fields"]
+decision:
+  question: How far can I page through matching rows?
+  answer: For paginated Query, `offset` plus `limit` can reach 16,384 by default in ordinary mode. The cap
+    applies even if more rows match. If you already know the primary keys, use [Get](get.md) to retrieve
+    those rows directly.
+  evidence:
+    - query-page-window
+    - query-window-config
+    - get-fields
+    - get-query
+review: {status: reviewed against sources, date: "2026-11-30", revision: "63100f8f5b4b675a12fe78fc9673b005ee318731"}
+sources: [query-page-window, query-window-config, get-fields, get-query, "query-guide", "query-scalars", "query-unloaded", "load-fields"]
 relationships:
   - id: "query-requires-load"
+    review: {status: reviewed against sources, date: "2026-11-20", revision: "63100f8f5b4b675a12fe78fc9673b005ee318731"}
     predicate: "requires"
     target: "load-collection"
     explanation: "Query reads matching rows and their requested fields."
@@ -25,6 +36,12 @@ relationships:
 Released 3.0.6
 
 Reads fields from rows matching a filter.
+
+## How far can I page through matching rows?
+
+For paginated Query, `offset` plus `limit` can reach 16,384 by default in ordinary mode. The cap applies even if more rows match. If you already know the primary keys, use [Get](get.md) to retrieve those rows directly.
+
+[Released paginated Query check](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dql/task_query.go#L468-L492) · [Released Query limits by collection mode](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/paramtable/quota_param.go#L1478-L1493) · [Released Get projection test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L4714-L4750) · [Released Get delegation to Query](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/milvusclient/read.go#L427-L429)
 <!-- qrh:intro:end -->
 
 
@@ -33,6 +50,7 @@ Reads fields from rows matching a filter.
 - **Selection.** A scalar filter decides which rows match. Search handles nearest-vector ranking.
 - **Fields.** Specify `output_fields` for the fields to return. Selective loading can restrict which fields Query can filter or return.
 - **Visibility.** A row can satisfy the filter and still be absent because it is deleted, expired or outside the read’s visibility scope.
+- **Pagination.** With a positive `limit`, the server checks the sum of `offset` and `limit`. The ordinary window defaults to 16,384. Collections using the `large_topk` query mode have a separate window that defaults to 1,000,000. [Released Query window settings](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/paramtable/quota_param.go#L1478-L1493) · [Released pagination check](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dql/task_query.go#L468-L492)
 
 ## Example
 
@@ -88,13 +106,23 @@ A dashboard needs all active products in a chosen category.
   Query can filter the field with TEXT_MATCH when match support is enabled. Enable enable_analyzer and enable_match for the field.
 
   [Released TEXT_MATCH setup test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_text_lob.py#L2295-L2327) · [Released TEXT filter guard](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/parser/planparserv2/parser_visitor.go#L101-L114)
+
+- **Compare with →** [Get](get.md)
+
+  Get selects rows by known primary keys. Query can select them by a condition on another loaded field. Choose the operation based on whether you already know the keys.
+
+  [Released Get projection test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L4714-L4750) · [Released Get delegation to Query](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/milvusclient/read.go#L427-L429) · [Released scalar-filter Query test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L1608-L1660)
 <!-- qrh:connections:end -->
 
 <!-- qrh:sources:start -->
 ## Sources
 
-Reviewed against Milvus 3.0.6 sources on 2026-11-20.
+Reviewed against Milvus 3.0.6 sources on 2026-11-30.
 
+- [Released paginated Query check](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dql/task_query.go#L468-L492)
+- [Released Query limits by collection mode](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/paramtable/quota_param.go#L1478-L1493)
+- [Released Get projection test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L4714-L4750)
+- [Released Get delegation to Query](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/milvusclient/read.go#L427-L429)
 - [Query guide](https://milvus.io/docs/get-and-scalar-query.md)
 - [Released scalar-filter Query test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L1608-L1660)
 - [Released unloaded Query test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L4416-L4444)

@@ -1,6 +1,38 @@
 # Milvus QRH pilot review
 
-Reviewed November 20, 2026. The local pilot publishes thirteen released leaves, one master preview, nine branch pages and twenty-two sourced relationships. See the inventory for per-branch coverage, the two pinned revisions and the remaining source work. [Editorial inventory](inventory/README.md) · [Edition pins](inventory/editions.yaml)
+The November 30, 2026 edition contains 32 released leaves, three master preview leaves, ten branches, and 57 sourced relationships. The inventory lists coverage by branch and the remaining editorial work. [Editorial inventory](inventory/README.md) · [Edition pins](inventory/editions.yaml)
+
+## Limitations and connections on every article
+
+Each feature page opens with an engineering question, an answer that states the relevant condition, and a link to a feature affected by it. The full Limits and Connections sections are accessible directly below the answer. Raw Markdown includes the same answer and citations. The catalog records its text, reviewed relationship IDs, and evidence.
+
+The review added five bidirectional connections. Insert links to Upsert for duplicate keys and to Snapshot for capture of recent writes. Get links to Query for selection by fields other than a key. Search links to Primary key for using a stored vector as input. StructArray links to Snapshot for target schemas that reject snapshot-sourced bulk import. The two pagination limits, the snapshot pin and compaction-protection durations, and the preview import URI rules are documented on their respective pages. [Search](site/editions/3.0.6/operations/search/index.html) · [Query](site/editions/3.0.6/operations/query/index.html) · [Snapshot](site/editions/3.0.6/data-lifecycle/snapshot/index.html)
+
+- Across all 35 feature pages at 390 × 844, the keyboard path reached the feature linked from the opening answer, its source disclosure and both section shortcuts. The lowest end of an answer was 715 px from the top on the disk-based run. Both editions’ branch trees reached the same features as their A–Z pages.
+- With JavaScript disabled, all 47 article, branch and index pages fit horizontally at 320 and 1440 px. Citations expanded on every article, and both historical HTML addresses reached their current destinations.
+- All 154 registered source ranges resolved at the two server pins. A fresh build reproduced 152 canonical and generated files byte for byte. The validator rejected 22 invalid fixtures, including a missing opening connection, a link to an unrelated feature, and an answer with only an unpinned guide for evidence. [Repeatable browser checks](scripts/check-browser.js)
+
+These checks measure visibility, navigation, and source traceability. Reader comprehension time would require a timed session with engineers.
+
+## Search and evidence review
+
+The released Search example compares a dense embedding, application-supplied sparse weights, and a plain-text BM25 query. The tagged BM25 test searches the sparse output field with the word “ranking”. The review inspected the tagged source and tests. [Released Search](site/editions/3.0.6/operations/search/index.html) · [Tagged BM25 test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_text_lob.py#L1033-L1056)
+
+- Chrome opened the expected sections by keyboard for `ttl_field`, `TEXT_MATCH`, `RestoreExternalSnapshot`, and `compaction_protection_seconds` from disk and under a local HTTP path prefix. A broad search exposed all 31 matches, and its last result opened. Each edition kept its own results and A–Z list. [Repeatable browser check](scripts/check-browser.js)
+- At 390 × 844, the timestamp article’s direct link to Entity-level TTL ended 473 px from the top. At 320 px with JavaScript disabled, the link worked and the Search comparison fit the viewport. Chrome used native file navigation and the shared-element transition on the served Operations branch.
+- A fresh build matched all 152 generated and canonical files byte for byte. All 19 invalid fixtures were rejected, including an edition pin change without a new article review and a stale relationship revision. The migration retained the previously published review dates and revisions. The edited Search article records its November 30 source review.
+
+## Snapshot review
+
+`GATE: FAIL 22 (round 1 of 3)` on the released Snapshot page. The gate flagged the example table as text cards, the unequal heights and inset headings of the example and limits columns, and the handbook’s article flow against software landing-page requirements for a full-screen hero, action buttons, and motion. It also flagged the ordinary article list indents. Both pages use the existing handbook template. No waivers were applied.
+
+Reviewed November 25, 2026. The handbook has 32 released leaves, three master preview leaves, and 52 sourced relationships. Snapshot covers capture, pinning, restore and storage limits. Its example follows a captured row through TTL filtering, a Mix rewrite, and restore. The preview covers StorageV2 and mixed-version bulk Import, bucket-relative metadata keys, schema validation, and the StructArray restore fix. The master Compaction backlink records when snapshot protection keeps a manual rewrite target active. [Released Snapshot](site/editions/3.0.6/data-lifecycle/snapshot/index.html) · [Snapshot changes](site/preview/data-lifecycle/snapshot/index.html)
+
+- Confirmed both server revisions upstream and checked the new pinned source ranges against Git objects. Read the upstream tests as evidence.
+- Chrome followed the released Snapshot and both TTL and Compaction backlinks with the keyboard, exercised both edition switches, and followed the preview Compaction connection. Checked both leaves at six widths from 320 to 1440 px and inspected the desktop and mobile screenshots.
+- Chrome verified direct file navigation with reduced motion, edition-scoped search from disk, the raw Markdown URL and edition backlink, and A–Z with JavaScript disabled.
+- The clean rebuild matched the site and canonical Markdown. The handbook tests passed and checked both Snapshot edition records, evidence in both relationship directions, and the raw mirrors. Copy lint reported zero failures and warnings on each Snapshot page.
+- The released Snapshot performance check passed at 1440 and 390 px with zero failures, warnings, broken requests, or layout shift.
 
 ## Compaction review
 

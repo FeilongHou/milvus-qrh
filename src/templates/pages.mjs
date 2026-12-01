@@ -68,7 +68,7 @@ export function treePage(topic, children, groups, trail, question) {
   </section>` : ''}`;
 }
 
-export function leafPage(topic, trail, edition, { article, visual, limits }) {
+export function leafPage(topic, trail, edition, { article, visual, limits, lead, answerHtml, answerId }) {
   return `${breadcrumbs(topic.html, trail)}
   <article class="reading${visual ? ' feature-article' : ''}">
     <header class="leaf-header">
@@ -77,7 +77,18 @@ export function leafPage(topic, trail, edition, { article, visual, limits }) {
         <h1 id="page-heading" tabindex="-1">${node(topic)}</h1>
         <a class="link raw-link" href="${relative(topic.html, topic.markdown)}">Read Markdown <span aria-hidden="true">↗</span></a>
       </div>
-      <p class="definition">${escape(topic.summary)}</p>
+      <p class="definition">${escape(topic.summary)}</p>${lead ? '\n      ' + lead.trimEnd() : ''}
+      <section class="decision" aria-labelledby="${answerId}">
+        <h2 id="${answerId}">${escape(topic.decision.question)}</h2>
+        <p>${answerHtml}</p>
+        <div class="decision-links">
+          <a class="link" href="#limits">Limits</a>
+          <a class="link" href="#connections">Connections (${topic.relationships.length + topic.incoming.length})</a>
+          <details><summary>Answer sources</summary>
+            <ul>${topic.opening.evidence.map(source => `<li><a class="link" href="${escape(source.url)}">${escape(source.label)}</a></li>`).join('')}</ul>
+          </details>
+        </div>
+      </section>
     </header>
     ${visual ? `<div class="feature-overview">
       ${visual}
@@ -144,7 +155,7 @@ export function documentPage({ page, title, summary, body, edition, home, index,
     <a class="wordmark" href="${href(home)}"><span class="mark" aria-hidden="true"></span>Milvus QRH</a>
     <form class="feature-search" role="search" action="${href(index)}" hidden>
       <label for="feature-search">Find a feature</label>
-      <input id="feature-search" type="search" placeholder="Name or alias…" autocomplete="off" aria-controls="search-results">
+      <input id="feature-search" type="search" placeholder="Name, alias or identifier…" autocomplete="off" aria-controls="search-results">
       <div id="search-results" class="search-results" hidden>
         <p id="search-status" role="status"></p>
         <ul role="list"></ul>

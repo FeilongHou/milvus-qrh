@@ -12,7 +12,7 @@ function clock(hours, label, time, value) {
 }
 
 function timestampDiagram(transcript) {
-  return `<section class="feature-visual timestamp-visual" data-visual="timestamp" aria-labelledby="timestamp-diagram">
+  return `<section id="timestamp-example" class="feature-visual timestamp-visual" data-visual="timestamp" aria-labelledby="timestamp-diagram">
     <header class="diagram-heading">
       <h2 id="timestamp-diagram">One instant, two offsets</h2>
       <span class="diagram-label">1 May 2025</span>

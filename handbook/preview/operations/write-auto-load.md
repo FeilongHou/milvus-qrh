@@ -7,10 +7,21 @@ summary: "Loads an unloaded collection when a supported write needs to read exis
 edition: "preview"
 aliases: ["automatic loading", "autoload", "auto-load", "unloaded upsert", "unloaded delete"]
 applicability: "Merged master preview with proxy.enableAutoLoad enabled, for expression deletes that need a read, partial upserts and full AutoID upserts."
-review: {"status": "reviewed against sources", "date": "2026-11-25"}
+decision:
+  question: Will an unloaded collection accept a partial upsert?
+  answer: On this master revision, enable `proxy.enableAutoLoad` to let a partial upsert load the collection
+    for its read. The default is off. [Upsert · Released 3.0.6](../../editions/3.0.6/operations/upsert.md)
+    requires the collection to be loaded before that operation.
+  evidence:
+    - preview-config
+    - preview-upsert
+    - preview-tests
+    - upsert-prep
+review: {status: reviewed against sources, date: "2026-11-30", revision: "07efc619dc9942bdd9263e5a3cfdad90405aa170"}
 sources: ["preview-pr", "preview-config", "preview-delete", "preview-upsert", "preview-tests", "preview-design", "upsert-prep", "delete-reads"]
 relationships:
   - id: "preview-auto-load-changes-load"
+    review: {status: reviewed against sources, date: "2026-11-25", revision: "07efc619dc9942bdd9263e5a3cfdad90405aa170"}
     predicate: "changes_loading_for"
     target: "load-collection"
     explanation: "Read-dependent writes can bring an unloaded collection to readiness."
@@ -20,6 +31,7 @@ relationships:
     targetEdition: "3.0.6"
     editionLabel: "Released 3.0.6"
   - id: "preview-auto-load-changes-upsert"
+    review: {status: reviewed against sources, date: "2026-11-25", revision: "07efc619dc9942bdd9263e5a3cfdad90405aa170"}
     predicate: "changes_loading_for"
     target: "upsert"
     explanation: "Partial and full AutoID Upsert can automatically load during their read stage."
@@ -29,6 +41,7 @@ relationships:
     targetEdition: "3.0.6"
     editionLabel: "Released 3.0.6"
   - id: "preview-auto-load-changes-delete"
+    review: {status: reviewed against sources, date: "2026-11-25", revision: "07efc619dc9942bdd9263e5a3cfdad90405aa170"}
     predicate: "changes_loading_for"
     target: "delete"
     explanation: "A Delete whose expression needs a read can automatically load before the write."
@@ -45,6 +58,12 @@ relationships:
 Preview · master
 
 Loads an unloaded collection when a supported write needs to read existing rows.
+
+## Will an unloaded collection accept a partial upsert?
+
+On this master revision, enable `proxy.enableAutoLoad` to let a partial upsert load the collection for its read. The default is off. [Upsert · Released 3.0.6](../../editions/3.0.6/operations/upsert.md) requires the collection to be loaded before that operation.
+
+[Master auto-load setting](https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/configs/milvus.yaml#L483-L487) · [Master Upsert read retry](https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/proxy/dml/task_upsert.go#L250-L283) · [Master public-handler auto-load tests](https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/proxy/dml_auto_load_test.go#L153-L238) · [Released Upsert mode routing](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert.go#L317-L373)
 <!-- qrh:intro:end -->
 
 
@@ -89,7 +108,7 @@ A client sends writes to an unloaded collection with auto-load enabled in the pr
 <!-- qrh:sources:start -->
 ## Sources
 
-Reviewed against master revision [07efc619dc9942bdd9263e5a3cfdad90405aa170](https://github.com/milvus-io/milvus/commit/07efc619dc9942bdd9263e5a3cfdad90405aa170) on 2026-11-25.
+Reviewed against master revision [07efc619dc9942bdd9263e5a3cfdad90405aa170](https://github.com/milvus-io/milvus/commit/07efc619dc9942bdd9263e5a3cfdad90405aa170) on 2026-11-30.
 
 - [PR 55392 and validation scope](https://github.com/milvus-io/milvus/pull/55392)
 - [Master auto-load setting](https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/configs/milvus.yaml#L483-L487)

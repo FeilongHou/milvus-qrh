@@ -7,10 +7,18 @@ summary: "Stores one signed integer from −32,768 to 32,767."
 edition: "3.0.6"
 aliases: ["16-bit integer", "short integer", "smallint"]
 applicability: "A scalar field or an ARRAY element with a signed 16-bit range."
-review: {"status": "reviewed against sources", "date": "2026-11-20"}
+decision:
+  question: Will 40,000 fit in this field?
+  answer: 40,000 exceeds the INT16 maximum of 32,767 and fails write validation. Use [INT32](int32.md) if
+    readings can grow that large.
+  evidence:
+    - type-integer-width
+    - type-write-checks
+review: {status: reviewed against sources, date: "2026-11-30", revision: "63100f8f5b4b675a12fe78fc9673b005ee318731"}
 sources: ["numeric-guide", "types-enum", "type-integer-width", "type-write-checks", "type-primary-types"]
 relationships:
   - id: "int16-compares-int32"
+    review: {status: reviewed against sources, date: "2026-11-20", revision: "63100f8f5b4b675a12fe78fc9673b005ee318731"}
     predicate: "compare_with"
     target: "int32"
     explanation: "INT32 accommodates signed integer values above 32,767 or below −32,768."
@@ -25,6 +33,12 @@ relationships:
 Released 3.0.6
 
 Stores one signed integer from −32,768 to 32,767.
+
+## Will 40,000 fit in this field?
+
+40,000 exceeds the INT16 maximum of 32,767 and fails write validation. Use [INT32](int32.md) if readings can grow that large.
+
+[Released integer write validation](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/fieldvalidator/validate_util.go#L1138-L1165) · [Released Insert validation options](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_insert.go#L337-L345)
 <!-- qrh:intro:end -->
 
 ## Limits
@@ -60,7 +74,7 @@ An instrument writes a signed reading.
 <!-- qrh:sources:start -->
 ## Sources
 
-Reviewed against Milvus 3.0.6 sources on 2026-11-20.
+Reviewed against Milvus 3.0.6 sources on 2026-11-30.
 
 - [Boolean and number guide](https://milvus.io/docs/number.md)
 - [Released type identifiers](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/field.go#L168-L215)

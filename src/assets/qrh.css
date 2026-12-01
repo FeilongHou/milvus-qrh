@@ -56,7 +56,7 @@ strong { font-weight: 600; }
 code, .code-name { font-family: var(--font-mono); font-size: 0.93em; }
 a { color: var(--link); }
 a, input { -webkit-tap-highlight-color: transparent; }
-a:focus-visible, input:focus-visible, button:focus-visible { outline: 2px solid var(--p-action); outline-offset: 3px; }
+a:focus-visible, input:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid var(--p-action); outline-offset: 3px; }
 
 .link {
   text-decoration: underline;
@@ -384,7 +384,6 @@ a:focus-visible, input:focus-visible, button:focus-visible { outline: 2px solid 
 .index-list { max-width: 850px; margin-bottom: 48px; }
 .footer { border-top: 1px solid var(--rule); display: flex; align-items: center; gap: 8px 24px; min-height: 68px; font-size: 14px; }
 
-@view-transition { navigation: auto; }
 ::view-transition-group(*) { animation-duration: 220ms; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
 ::view-transition-group(root),
 ::view-transition-old(root),

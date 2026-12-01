@@ -7,16 +7,52 @@ summary: "Adds new rows to a collection."
 edition: "3.0.6"
 aliases: ["add rows", "write entities", "append", "insert entities"]
 applicability: "Managed collections accepting writes, including a collection that is unloaded."
-review: {"status": "reviewed against sources", "date": "2026-11-20"}
-sources: ["insert-guide", "insert-auto-id", "insert-omissions", "duplicate-pk", "query-unloaded"]
+decision:
+  question: Will inserting the same product ID twice update it?
+  answer: Standard Insert can leave two rows with the same application-supplied ID. Use [Upsert](upsert.md)
+    to replace the row or update selected fields.
+  evidence:
+    - duplicate-pk
+    - upsert-prep
+    - upsert-partial-auto-id
+review: {status: reviewed against sources, date: "2026-11-30", revision: "63100f8f5b4b675a12fe78fc9673b005ee318731"}
+sources: [upsert-prep, upsert-partial-auto-id, "insert-guide", "insert-auto-id", "insert-omissions", "duplicate-pk", "query-unloaded"]
 relationships:
   - id: "insert-uses-primary-key"
+    review: {status: reviewed against sources, date: "2026-11-20", revision: "63100f8f5b4b675a12fe78fc9673b005ee318731"}
     predicate: "uses_key"
     target: "primary-key"
     explanation: "Each new row has a primary key."
     condition: "By default Milvus supplies it when AutoID is enabled."
     scope: "Managed collection Insert."
     evidence: ["insert-auto-id", "pk-validation"]
+  - id: insert-compares-upsert
+    predicate: compare_with
+    target: upsert
+    explanation: Standard Insert can append a second row with an existing key. Upsert uses the key to replace or
+      merge row values.
+    condition: Use an application-supplied key when comparing repeated writes for the same entity.
+    scope: Writes to a managed collection.
+    evidence:
+      - duplicate-pk
+      - upsert-prep
+    review:
+      status: reviewed against sources
+      date: 2026-11-30
+      revision: 63100f8f5b4b675a12fe78fc9673b005ee318731
+  - id: insert-snapshot-capture
+    predicate: captured_after_flush
+    target: snapshot
+    explanation: Recently inserted rows can still be waiting to reach storage when a snapshot starts.
+    condition: Pause writes and wait for a flush to finish before taking a snapshot that must include the latest rows.
+    scope: Collection capture in Milvus 3.0.6.
+    evidence:
+      - snapshot-capture
+      - snapshot-capture-design
+    review:
+      status: reviewed against sources
+      date: 2026-11-30
+      revision: 63100f8f5b4b675a12fe78fc9673b005ee318731
 ---
 
 <!-- qrh:intro:start -->
@@ -25,6 +61,12 @@ relationships:
 Released 3.0.6
 
 Adds new rows to a collection.
+
+## Will inserting the same product ID twice update it?
+
+Standard Insert can leave two rows with the same application-supplied ID. Use [Upsert](upsert.md) to replace the row or update selected fields.
+
+[Released duplicate-key and deletion test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L6007-L6055) · [Released Upsert mode routing](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert.go#L317-L373) · [Released partial AutoID merge test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert_test.go#L2874-L2929)
 <!-- qrh:intro:end -->
 
 
@@ -51,13 +93,27 @@ A row for product 42 already exists.
   Each new row has a primary key. By default Milvus supplies it when AutoID is enabled.
 
   [Released Insert AutoID test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_insert.py#L2014-L2051) · [Released primary-field validation](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L766-L798)
+
+- **Compare with →** [Upsert](upsert.md)
+
+  Standard Insert can append a second row with an existing key. Upsert uses the key to replace or merge row values. Use an application-supplied key when comparing repeated writes for the same entity.
+
+  [Released duplicate-key and deletion test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L6007-L6055) · [Released Upsert mode routing](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert.go#L317-L373)
+
+- **Captured after flush by →** [Snapshot](../data-lifecycle/snapshot.md)
+
+  Recently inserted rows can still be waiting to reach storage when a snapshot starts. Pause writes and wait for a flush to finish before taking a snapshot that must include the latest rows.
+
+  [Released capture boundary](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/handler.go#L759-L811) · [Released per-channel capture design](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/docs/design-docs/design_docs/20251114-snapshot_design.md#L37-L60)
 <!-- qrh:connections:end -->
 
 <!-- qrh:sources:start -->
 ## Sources
 
-Reviewed against Milvus 3.0.6 sources on 2026-11-20.
+Reviewed against Milvus 3.0.6 sources on 2026-11-30.
 
+- [Released Upsert mode routing](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert.go#L317-L373)
+- [Released partial AutoID merge test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert_test.go#L2874-L2929)
 - [Insert guide](https://milvus.io/docs/insert-update-delete.md)
 - [Released Insert AutoID test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_insert.py#L2014-L2051)
 - [Released Insert default-value test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_insert.py#L2421-L2496)

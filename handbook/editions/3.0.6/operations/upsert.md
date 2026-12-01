@@ -7,10 +7,20 @@ summary: "Inserts a row or updates the entity identified by its primary key."
 edition: "3.0.6"
 aliases: ["update row", "replace row", "merge", "partial update", "partial_update"]
 applicability: "Managed collections. Read-dependent modes require a loaded collection in 3.0.6."
-review: {"status": "reviewed against sources", "date": "2026-11-20"}
-sources: ["upsert-guide", "upsert-prep", "upsert-full-auto-id", "upsert-partial-auto-id", "upsert-partial-missing", "upsert-partial-retry"]
+decision:
+  question: Can I send just the price of an existing product?
+  answer: Send the key and price with `partial_update` enabled. Other fields keep their values. In 3.0.6,
+    [load the collection](../data-lifecycle/load-collection.md) first for this read. A full replacement
+    applies insertion rules to omitted fields.
+  evidence:
+    - upsert-prep
+    - upsert-partial-auto-id
+    - insert-omissions
+review: {status: reviewed against sources, date: "2026-11-30", revision: "63100f8f5b4b675a12fe78fc9673b005ee318731"}
+sources: [insert-omissions, "upsert-guide", "upsert-prep", "upsert-full-auto-id", "upsert-partial-auto-id", "upsert-partial-missing", "upsert-partial-retry"]
 relationships:
   - id: "upsert-uses-primary-key"
+    review: {status: reviewed against sources, date: "2026-11-20", revision: "63100f8f5b4b675a12fe78fc9673b005ee318731"}
     predicate: "uses_key"
     target: "primary-key"
     explanation: "The supplied key identifies which entity to update."
@@ -18,6 +28,7 @@ relationships:
     scope: "Full or partial Upsert in Milvus 3.0.6."
     evidence: ["upsert-full-auto-id", "upsert-partial-auto-id", "upsert-partial-missing"]
   - id: "upsert-requires-load"
+    review: {status: reviewed against sources, date: "2026-11-20", revision: "63100f8f5b4b675a12fe78fc9673b005ee318731"}
     predicate: "requires"
     target: "load-collection"
     explanation: "Milvus reads existing entities in full AutoID and partial Upsert."
@@ -32,6 +43,12 @@ relationships:
 Released 3.0.6
 
 Inserts a row or updates the entity identified by its primary key.
+
+## Can I send just the price of an existing product?
+
+Send the key and price with `partial_update` enabled. Other fields keep their values. In 3.0.6, [load the collection](../data-lifecycle/load-collection.md) first for this read. A full replacement applies insertion rules to omitted fields.
+
+[Released Upsert mode routing](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert.go#L317-L373) · [Released partial AutoID merge test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert_test.go#L2874-L2929) · [Released Insert default-value test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_insert.py#L2421-L2496)
 <!-- qrh:intro:end -->
 
 
@@ -66,6 +83,12 @@ An existing product has a title, price and embedding. Only its price changes.
 
   [Released Upsert mode routing](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert.go#L317-L373)
 
+- **Compare with →** [Insert](insert.md)
+
+  Standard Insert can append a second row with an existing key. Upsert uses the key to replace or merge row values. Use an application-supplied key when comparing repeated writes for the same entity.
+
+  [Released duplicate-key and deletion test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L6007-L6055) · [Released Upsert mode routing](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert.go#L317-L373)
+
 - **Loading changes in →** [Auto-load for read-dependent writes · Preview · master](../../../preview/operations/write-auto-load.md)
 
   Partial and full AutoID Upsert can automatically load during their read stage. Enable proxy.enableAutoLoad. Ordinary full Upsert with AutoID off still has no read stage.
@@ -76,8 +99,9 @@ An existing product has a title, price and embedding. Only its price changes.
 <!-- qrh:sources:start -->
 ## Sources
 
-Reviewed against Milvus 3.0.6 sources on 2026-11-20.
+Reviewed against Milvus 3.0.6 sources on 2026-11-30.
 
+- [Released Insert default-value test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_insert.py#L2421-L2496)
 - [Upsert guide](https://milvus.io/docs/upsert-entities.md)
 - [Released Upsert mode routing](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert.go#L317-L373)
 - [Released full AutoID key test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert_test.go#L2932-L2966)

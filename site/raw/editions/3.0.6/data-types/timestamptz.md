@@ -7,8 +7,18 @@ summary: An absolute timestamp stored as UTC at microsecond precision.
 edition: "3.0.6"
 aliases: [timestamp, timestamp with time zone, time zone, expiry timestamp]
 applicability: A field defined in the collection schema.
-review: {status: reviewed against sources, date: "2026-11-20"}
-sources: [timestamp-guide, timestamp-normalization, timestamp-input, timestamp-read-timezone, timestamp-output]
+decision:
+  question: Will a timestamp automatically expire a row?
+  answer: A timestamp records an instant. For [Entity-level TTL](../data-lifecycle/retention/entity-ttl.md),
+    set the managed collection’s `ttl_field` to this field. Its value then supplies that row’s deadline
+    for Search and Query.
+  evidence:
+    - ttl-validation
+    - ttl-properties
+    - ttl-query
+    - ttl-search
+review: {status: reviewed against sources, date: "2026-11-30", revision: "63100f8f5b4b675a12fe78fc9673b005ee318731"}
+sources: [ttl-validation, ttl-properties, ttl-query, ttl-search, timestamp-guide, timestamp-normalization, timestamp-input, timestamp-read-timezone, timestamp-output]
 relationships: []
 ---
 
@@ -18,6 +28,12 @@ relationships: []
 Released 3.0.6
 
 An absolute timestamp stored as UTC at microsecond precision.
+
+## Will a timestamp automatically expire a row?
+
+A timestamp records an instant. For [Entity-level TTL](../data-lifecycle/retention/entity-ttl.md), set the managed collection’s `ttl_field` to this field. Its value then supplies that row’s deadline for Search and Query.
+
+[Released field validation](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L342-L358) · [Released property names](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/common/common.go#L379-L390) · [Released Query test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L1156-L1197) · [Released Search tests](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L1200-L1301)
 <!-- qrh:intro:end -->
 
 ## Limits
@@ -48,8 +64,12 @@ On 1 May 2025, 04:00 UTC and 12:00 in Shanghai represent the same stored instant
 <!-- qrh:sources:start -->
 ## Sources
 
-Reviewed against Milvus 3.0.6 sources on 2026-11-20.
+Reviewed against Milvus 3.0.6 sources on 2026-11-30.
 
+- [Released field validation](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L342-L358)
+- [Released property names](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/common/common.go#L379-L390)
+- [Released Query test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L1156-L1197)
+- [Released Search tests](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L1200-L1301)
 - [TIMESTAMPTZ guide](https://milvus.io/docs/timestamptz-field.md)
 - [Released UTC conversion](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/timestamptz/timestamptz.go#L116-L124)
 - [Released input parsing](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/timestamptz/timestamptz.go#L48-L98)

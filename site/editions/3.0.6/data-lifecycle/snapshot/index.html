@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="sharp">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="theme-color" content="#dfdedb">
+  <meta name="description" content="Captures one collection at a point in time by keeping its schema, index metadata, and references to stored segment files.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Snapshot">
+  <meta property="og:description" content="Captures one collection at a point in time by keeping its schema, index metadata, and references to stored segment files.">
+  <title>Snapshot · Milvus QRH</title>
+  <link rel="icon" type="image/png" href="../../../../assets/favicon.png">
+  <link rel="stylesheet" href="../../../../assets/qrh.css">
+  <script src="../../../../assets/search-data.js" defer></script>
+  <script src="../../../../assets/qrh.js" defer></script>
+  <link rel="stylesheet" href="../../../../assets/feature-visuals.css">
+</head>
+<body data-edition="3.0.6">
+<!-- Developer handbook. Stone-blueprint, Instrument Sans, DM Mono, sharp geometry. -->
+<header class="masthead">
+  <div class="wrap masthead-inner">
+    <a href="#main" class="skip-link">Skip to content</a>
+    <a class="wordmark" href="../../../../index.html"><span class="mark" aria-hidden="true"></span>Milvus QRH</a>
+    <form class="feature-search" role="search" action="../../a-z/index.html" hidden>
+      <label for="feature-search">Find a feature</label>
+      <input id="feature-search" type="search" placeholder="Name, alias or identifier…" autocomplete="off" aria-controls="search-results">
+      <div id="search-results" class="search-results" hidden>
+        <p id="search-status" role="status"></p>
+        <ul role="list"></ul>
+      </div>
+    </form>
+    <nav class="masthead-nav" aria-label="Handbook">
+      <a class="link az-link" href="../../a-z/index.html">A–Z</a>
+      <span class="edition-switch">
+        <span class="edition-label">Released 3.0.6</span>
+        <a class="link" href="../../../../preview/data-lifecycle/snapshot/index.html">Preview · master</a>
+      </span>
+    </nav>
+  </div>
+</header>
+<main class="wrap" id="main" tabindex="-1">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><ol role="list"><li><a class="link" href="../../../../index.html">Milvus</a></li><li><a class="link" href="../index.html">Data lifecycle</a></li><li aria-current="page">Snapshot</li></ol></nav>
+  <article class="reading feature-article">
+    <header class="leaf-header">
+      <p class="edition-label">Released 3.0.6</p>
+      <div class="leaf-title">
+        <h1 id="page-heading" tabindex="-1"><span class="node-label" style="view-transition-name: feature-snapshot">Snapshot</span></h1>
+        <a class="link raw-link" href="../../../../raw/editions/3.0.6/data-lifecycle/snapshot.md">Read Markdown <span aria-hidden="true">↗</span></a>
+      </div>
+      <p class="definition">Captures one collection at a point in time by keeping its schema, index metadata, and references to stored segment files.</p>
+      <section class="decision" aria-labelledby="will-a-snapshot-include-the-rows-i-just-inserted">
+        <h2 id="will-a-snapshot-include-the-rows-i-just-inserted">Will a snapshot include the rows I just inserted?</h2>
+        <p>A successful <a href="../../operations/insert/index.html" class="link">insert</a> can still be waiting to reach storage. Snapshot creation does not flush writes. To include the latest rows, pause writes, flush the collection, and wait for the flush to finish before capture.</p>
+        <div class="decision-links">
+          <a class="link" href="#limits">Limits</a>
+          <a class="link" href="#connections">Connections (6)</a>
+          <details><summary>Answer sources</summary>
+            <ul><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/docs/design-docs/design_docs/20251114-snapshot_design.md#L37-L60">Released per-channel capture design</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/handler.go#L759-L811">Released capture boundary</a></li></ul>
+          </details>
+        </div>
+      </section>
+    </header>
+    <div class="feature-overview">
+      <section class="feature-visual scenario-visual" aria-labelledby="example">
+    <header class="diagram-heading"><h2 id="example">Example</h2></header>
+    <p>A collection snapshot captures a session before its entity-level TTL deadline. A later Mix compaction rewrites the affected segment after any snapshot compaction protection has ended.</p>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Collection outcome</th>
+<th>Snapshot reference</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Capture</td>
+<td>Session is visible</td>
+<td>References the original segment</td>
+</tr>
+<tr>
+<td>TTL expires</td>
+<td>Search and Query filter the session</td>
+<td>Original file is retained</td>
+</tr>
+<tr>
+<td>Mix rewrites the segment</td>
+<td>Replacement omits the session</td>
+<td>Original file is still retained</td>
+</tr>
+<tr>
+<td>Restore</td>
+<td>New collection has the row data. Its deadline can still hide it from reads</td>
+<td>Original file is still retained</td>
+</tr>
+</tbody>
+</table>
+
+  </section>
+      <aside class="feature-limits" aria-labelledby="limits"><h2 id="limits">Limits</h2>
+<ul role="list">
+<li><strong>Capture.</strong> A snapshot is immutable. Creation does not flush writes. Pause writes and wait for a flush to finish when the checkpoint must include the latest rows. Capture uses per-channel positions. <code>create_ts</code> reports the earliest of those positions.</li>
+<li><strong>Restore.</strong> <code>RestoreSnapshot</code> starts an asynchronous job for a new collection in the same cluster. The captured schema, shard count, partition count, and TTL setting carry over.</li>
+<li><strong>Retention.</strong> A referenced snapshot shares the source files. Dropping the source collection cascades to its snapshots. An active pin defers snapshot cleanup. A positive pin <code>ttl_seconds</code> is capped at 30 days. A value of zero keeps the pin active until unpinned. <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task_snapshot.go#L919-L928" class="link">Released pin TTL cap</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/snapshot/meta.go#L1574-L1585" class="link">Released pin expiry rule</a></li>
+<li><strong>Compaction.</strong> Optional <code>compaction_protection_seconds</code> delays eligible rewrites of referenced segments. The server cap is <code>dataCoord.snapshot.maxCompactionProtectionSeconds</code>, seven days by default. Garbage collection continues to honor snapshot references after the window ends. <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/configs/milvus.yaml#L924-L926" class="link">Released protection cap</a></li>
+</ul>
+</aside>
+    </div>
+    <div class="feature-details"><h2 id="export-external-view-and-import">Export, external view, and Import</h2>
+<ul role="list">
+<li><strong><code>RestoreExternalSnapshot</code> and <code>ExportSnapshot</code>.</strong> URI-based restore accepts a referenced snapshot or an exported bundle. Export makes a self-contained copy. Across buckets, Milvus needs compatible storage that supports provider-side copy and permissions to read the source and write the target. Cross-provider copy is unsupported. Export rejects snapshots of external collections.</li>
+<li><strong><code>milvus-table</code>.</strong> A snapshot-backed external collection reads a snapshot from a normal StorageV3 collection. Refreshing or creating one from a snapshot of another external collection is unsupported.</li>
+<li><strong>Snapshot-sourced Import.</strong> Import rewrites rows into an existing target collection. In 3.0.6 it accepts StorageV3 data segments and requires one complete snapshot metadata URI. The target supplies the schema, partitions, and indexes. A target with element-nullable StructArray subfields or nested scalar arrays rejects this import. <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/importutilv2/util.go#L31-L69" class="link">Released schema check</a></li>
+</ul>
+<h2 id="connections">Connections</h2>
+<ul role="list">
+<li>
+<p><strong>Restored visibility limited by →</strong> <a href="../retention/entity-ttl/index.html" class="link">Entity-level TTL</a></p>
+<p>Restore copies the stored expiry field and its collection designation. Search and Query can still skip captured rows whose deadlines have passed. The restored collection has a <code>ttl_field</code> and the row has a non-null deadline.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/snapshot/manager.go#L1084-L1125" class="link">Released restore schema and properties</a> · <a href="https://milvus.io/docs/manage-snapshots.md" class="link">Manage snapshots</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L1200-L1301" class="link">Released Search tests</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L1156-L1197" class="link">Released Query test</a></p>
+</li>
+<li>
+<p><strong>Restored visibility limited by →</strong> <a href="../retention/collection-ttl/index.html" class="link">Collection-level TTL</a></p>
+<p>Restore preserves the captured collection retention setting. Age-based filtering can still hide historical rows. The captured <code>collection.ttl.seconds</code> is positive and the restored row is past its retention interval when read.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/snapshot/manager.go#L1084-L1125" class="link">Released restore schema and properties</a> · <a href="https://milvus.io/docs/snapshots.md" class="link">Milvus snapshot overview and limits</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L86-L135" class="link">Released collection TTL visibility test</a></p>
+</li>
+<li>
+<p><strong>Can delay →</strong> <a href="../compaction/index.html" class="link">Compaction</a></p>
+<p>A protection window can delay a Mix rewrite. The snapshot can still retain the original files after a later rewrite. Mix skips referenced segments while <code>compaction_protection_seconds</code> is active. File retention follows snapshot references even after that window expires.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/snapshot/meta.go#L1255-L1285" class="link">Released compaction protection and reference lifetime</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/compaction/policy/helpers.go#L128-L138" class="link">Released Mix segment eligibility</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/gc/garbage_collector.go#L1060-L1072" class="link">Released guard against deleting a referenced segment</a></p>
+</li>
+<li>
+<p><strong>Import target restricted by →</strong> <a href="../../data-types/struct-array/index.html" class="link">StructArray</a></p>
+<p>Snapshot-sourced import checks the target StructArray schema before accepting the job. A nested scalar array or an element-nullable subfield in the target prevents this import.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/importutilv2/util.go#L31-L69" class="link">Released snapshot import schema check</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/field_schema.go#L247-L261" class="link">Released element and nested array layout check</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task_import_test.go#L723-L775" class="link">Released StructArray import rejection test</a></p>
+</li>
+<li>
+<p><strong>Captures flushed rows from →</strong> <a href="../../operations/insert/index.html" class="link">Insert</a></p>
+<p>Recently inserted rows can still be waiting to reach storage when a snapshot starts. Pause writes and wait for a flush to finish before taking a snapshot that must include the latest rows.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/handler.go#L759-L811" class="link">Released capture boundary</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/docs/design-docs/design_docs/20251114-snapshot_design.md#L37-L60" class="link">Released per-channel capture design</a></p>
+</li>
+<li>
+<p><strong>Changes in →</strong> <a href="../../../../preview/data-lifecycle/snapshot/index.html" class="link">Snapshot changes · Preview · master</a></p>
+<p>Master adds snapshot-sourced Import for StorageV2 and mixed StorageV2/StorageV3 data segments. The 3.0.6 Import path accepts StorageV3 data segments. Use snapshot-sourced bulk Import to write into an existing collection.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datacoord/bulkimport/snapshot.go#L371-L400" class="link">Master StorageV2 and StorageV3 data segment admission</a> · <a href="https://github.com/milvus-io/milvus/pull/55175" class="link">Master StorageV2 and mixed snapshot Import change</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/bulkimport/snapshot.go#L346-L363" class="link">Released StorageV3 data segment guard</a></p>
+</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<p>Reviewed against Milvus 3.0.6 sources on 2026-11-30.</p>
+<ul role="list">
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/importutilv2/util.go#L31-L69" class="link">Released snapshot import schema check</a></li>
+<li><a href="https://milvus.io/docs/snapshots.md" class="link">Milvus snapshot overview and limits</a></li>
+<li><a href="https://milvus.io/docs/manage-snapshots.md" class="link">Manage snapshots</a></li>
+<li><a href="https://milvus.io/docs/snapshot-use-cases.md#data-processing-with-external-collections" class="link">Snapshot-backed external collections</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/docs/design-docs/design_docs/20251114-snapshot_design.md#L37-L60" class="link">Released per-channel capture design</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/handler.go#L759-L811" class="link">Released capture boundary</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/snapshot/manager.go#L1022-L1038" class="link">Released new-collection requirement</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/snapshot/manager.go#L1084-L1125" class="link">Released restore schema and properties</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/milvusclient/snapshot.go#L122-L194" class="link">Released Go restore and export API</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/docs/design-docs/design_docs/20260609-external-snapshot-export-restore.md#L10-L47" class="link">Released URI restore and export design</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task_snapshot.go#L919-L928" class="link">Released snapshot pin limit</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/snapshot/meta.go#L1574-L1585" class="link">Released snapshot pin expiry</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/snapshot/meta.go#L719-L754" class="link">Released source collection drop and active pins</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/configs/milvus.yaml#L924-L926" class="link">Released maximum compaction protection setting</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/services.go#L2395-L2414" class="link">Released compaction protection request validation</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/snapshot/meta.go#L1255-L1285" class="link">Released compaction protection and reference lifetime</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/gc/garbage_collector.go#L1060-L1072" class="link">Released guard against deleting a referenced segment</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/docs/design-docs/design_docs/20260902-snapshot-sourced-storagev3-backup-import.md#L251-L309" class="link">Released snapshot Import request and target</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/bulkimport/snapshot.go#L346-L363" class="link">Released StorageV3 data segment guard</a></li>
+</ul>
+</div>
+  </article>
+</main>
+<footer class="wrap footer">
+  <a class="link" href="../../../../catalog.json">Catalog</a>
+  <a class="link" href="https://github.com/milvus-io/milvus/releases/tag/v3.0.6">Milvus 3.0.6 release</a>
+</footer>
+</body>
+</html>

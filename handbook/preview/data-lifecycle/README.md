@@ -3,7 +3,7 @@ id: "data-lifecycle"
 parent: "milvus"
 kind: "branch"
 title: "Data lifecycle"
-summary: "Review changes to segment rewrites and background work on master."
+summary: "Review changes to snapshots, segment rewrites, and background work on master."
 edition: "preview"
 ---
 
@@ -12,9 +12,10 @@ edition: "preview"
 
 Preview · master
 
-Review changes to segment rewrites and background work on master.
+Review changes to snapshots, segment rewrites, and background work on master.
 <!-- qrh:intro:end -->
 
 <!-- qrh:children:start -->
 - [Compaction changes](compaction.md) — Adds durable manual rewrite targets and time-based clustering to the reviewed master revision.
+- [Snapshot changes](snapshot.md) — Extends snapshot-sourced Import to StorageV2 and mixed snapshots, and fixes restore of evolved StructArray schemas.
 <!-- qrh:children:end -->

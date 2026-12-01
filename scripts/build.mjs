@@ -87,10 +87,18 @@ function lineage(topic) {
   return sequence;
 }
 
+function checkReview(review, editionId, evidence, label) {
+  demand(review.status !== 'pending', `Review pending: ${label}`);
+  demand(review.revision === editionById.get(editionId).serverRevision, `Stale review revision: ${label}`);
+  demand(evidence.some(id => sources[id].edition === editionId && sources[id].revision === review.revision &&
+    ['server', 'test'].includes(sources[id].type)), `Missing edition-pinned evidence: ${label}`);
+}
+
 for (const topic of topics.values()) {
   topic.lineage = lineage(topic);
   topic.trail = topic.lineage.map(ancestor => ancestor.title);
   for (const id of topic.sources ?? []) demand(Object.hasOwn(sources, id), `Unknown source: ${id}`);
+  if (topic.kind === 'leaf') checkReview(topic.review, topic.edition, topic.sources, topic.filename);
   for (const relation of topic.relationships ?? []) {
     const { id, target, targetEdition = topic.edition, editionLabel, predicate, evidence } = relation;
     const destination = getTopic(targetEdition, target);
@@ -101,11 +109,9 @@ for (const topic of topics.values()) {
       `Unlabeled or mismatched edition crossing: ${id}`);
     demand(Object.hasOwn(predicates, predicate), `Invalid predicate: ${predicate}`);
     demand(evidence.every(id => Object.hasOwn(sources, id)), `Unknown relationship citation: ${id}`);
-    demand(evidence.some(id => sources[id].edition === topic.edition && ['server', 'test'].includes(sources[id].type)),
-      `Missing edition-pinned evidence: ${id}`);
+    checkReview(relation.review, topic.edition, evidence, id);
     const edge = {
       ...relation, edition: topic.edition, targetEdition, from: topic.id,
-      review: { ...topic.review, revision: editionById.get(topic.edition).serverRevision },
     };
     edges.set(id, edge);
     destination.incoming.push(edge);
@@ -113,9 +119,11 @@ for (const topic of topics.values()) {
 }
 
 const md = new MarkdownIt({ html: true });
+function headingId(title) {
+  return title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-$/, '');
+}
 md.renderer.rules.heading_open = (tokens, index, options, env, renderer) => {
-  const slug = tokens[index + 1].content.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-$/, '');
-  tokens[index].attrSet('id', slug);
+  tokens[index].attrSet('id', headingId(tokens[index + 1].content));
   return renderer.renderToken(tokens, index, options);
 };
 md.renderer.rules.bullet_list_open = (tokens, index, options, env, renderer) => {
@@ -155,6 +163,33 @@ function sourceLink(id) {
   return `[${label}](${url})`;
 }
 
+function prepareDecision(topic) {
+  const { question, answer, evidence } = topic.decision;
+  demand(evidence.every(id => Object.hasOwn(sources, id)), `Unknown answer evidence in ${topic.file}`);
+  checkReview(topic.review, topic.edition, evidence, `opening answer in ${topic.filename}`);
+  const inline = md.parseInline(answer, topic)[0].children;
+  const related = [...topic.relationships.map(edge => edges.get(edge.id)), ...topic.incoming];
+  const connections = new Set();
+  for (const token of inline) {
+    demand(['text', 'code_inline', 'link_open', 'link_close'].includes(token.type), `Invalid answer markup in ${topic.file}`);
+    if (token.type === 'code_inline') demand(/^[a-z_][a-z0-9_.-]*$/i.test(token.content), `Expected an identifier in ${topic.file}`);
+    if (token.type !== 'link_open') continue;
+    const href = token.attrGet('href');
+    const target = topicByMarkdown.get(path.join(path.dirname(topic.filename), href));
+    const matches = related.filter(edge => target && target !== topic && (
+      (edge.edition === target.edition && edge.from === target.id) ||
+      (edge.targetEdition === target.edition && edge.target === target.id)));
+    demand(matches.length, `Opening answer must link to a reviewed relationship in ${topic.file}: ${href}`);
+    for (const edge of matches) connections.add(edge.id);
+  }
+  demand(connections.size, `Missing opening answer connection in ${topic.file}`);
+  topic.opening = {
+    question, answer: inline.map(token => token.content).join(''),
+    relationships: [...connections], evidence: evidence.map(id => sources[id]),
+  };
+  return md.renderer.renderInline(inline, md.options, topic);
+}
+
 function relationMarkdown(topic, edge, direction) {
   const id = direction === 'forward' ? edge.target : edge.from;
   const other = getTopic(direction === 'forward' ? edge.targetEdition : edge.edition, id);
@@ -164,18 +199,50 @@ function relationMarkdown(topic, edge, direction) {
     `  ${edge.explanation} ${edge.condition}\n\n  ${edge.evidence.map(sourceLink).join(' · ')}`;
 }
 
+// Index authored sections. Generated backlinks may describe behavior in a different edition.
+function identifierSections(tokens) {
+  const sections = [];
+  let section = { title: '', anchor: 'page-heading', terms: new Set() };
+  sections.push(section);
+  for (let i = 0; i < tokens.length; i++) {
+    if (tokens[i].type === 'heading_open') {
+      const title = tokens[i + 1].content;
+      if (title === 'Connections' || title === 'Sources') break;
+      section = { title, anchor: headingId(title), terms: new Set() };
+      sections.push(section);
+    }
+    let inLink = false;
+    for (const child of tokens[i].children ?? []) {
+      if (child.type === 'link_open') inLink = true;
+      if (child.type === 'link_close') inLink = false;
+      if (inLink) continue;
+      if (child.type === 'code_inline') section.terms.add(child.content);
+      if (child.type === 'text') {
+        for (const [word] of child.content.matchAll(/\b[A-Za-z][A-Za-z0-9]*(?:[._][A-Za-z0-9]+)*\b/g)) {
+          if (/[._]|[a-z][A-Z]/.test(word) || /^[A-Z][A-Z0-9]+$/.test(word)) section.terms.add(word);
+        }
+      }
+    }
+  }
+  return sections.filter(section => section.terms.size).map(({ title, anchor, terms }) => ({
+    title, anchor, terms: [...terms],
+  }));
+}
+
 function renderLeaf(topic, tokens) {
   const render = part => md.renderer.render(part, md.options, topic);
   const exampleHeading = Object.hasOwn(visualExamples, topic.id) ? visualExamples[topic.id] : 'Example';
+  const limits = tokens.findIndex((token, i) => token.type === 'heading_open' && tokens[i + 1].content === 'Limits');
   const example = tokens.findIndex((token, i) =>
     token.type === 'heading_open' && tokens[i + 1].content === exampleHeading);
   const end = tokens.findIndex((token, i) => i > example && token.type === 'heading_open' && token.tag === 'h2');
-  demand(example > 0 && end > example, `Missing walkthrough section in ${topic.file}`);
+  demand(limits >= 0 && example > limits && end > example, `Missing limits or walkthrough section in ${topic.file}`);
   const interactive = Object.hasOwn(visualExamples, topic.id);
   const transcript = render(tokens.slice(example + 3, end));
 
   return {
-    limits: render(tokens.slice(0, example)),
+    lead: render(tokens.slice(0, limits)),
+    limits: render(tokens.slice(limits, example)),
     visual: interactive ? featureVisual(topic.id, transcript) : scenarioVisual(transcript),
     interactive,
     article: render(tokens.slice(end)),
@@ -194,6 +261,7 @@ const question = {
 };
 function switchFor(edition, id) {
   const other = edition === released ? preview : released;
+  if (!id) return { page: indexFor(other), label: other === preview ? 'Preview A–Z' : 'Released A–Z' };
   const match = id && id !== 'milvus' ? getTopic(other.id, id) : null;
   return {
     page: match?.html ?? getTopic(other.id, 'milvus').html,
@@ -204,7 +272,13 @@ function switchFor(edition, id) {
 for (const topic of topics.values()) {
   const edition = editionById.get(topic.edition);
   const root = getTopic(edition.id, 'milvus');
-  const introduction = `# ${topic.title}\n\n${edition.label}\n\n${topic.summary}`;
+  let introduction = `# ${topic.title}\n\n${edition.label}\n\n${topic.summary}`;
+  let answerHtml;
+  if (topic.kind === 'leaf') {
+    answerHtml = prepareDecision(topic);
+    const { question, answer, evidence } = topic.decision;
+    introduction += `\n\n## ${question}\n\n${answer}\n\n${evidence.map(sourceLink).join(' · ')}`;
+  }
   let body = block(topic.body, 'intro', introduction);
   const children = [...topics.values()].filter(child => child.edition === topic.edition && child.parent === topic.id);
   const ordering = topic === root ? branchOrder : topic.id === 'operations' ? operationsOrder : null;
@@ -228,9 +302,11 @@ for (const topic of topics.values()) {
       ...topic.incoming.map(edge => relationMarkdown(topic, edge, 'inverse')),
     ];
     body = block(body, 'connections', `## Connections\n\n${relationships.join('\n\n')}`);
-    const review = edition === preview
-      ? `Reviewed against master revision [${edition.serverRevision}](${edition.upstream}) on ${topic.review.date}.`
-      : `Reviewed against Milvus ${edition.id} sources on ${topic.review.date}.`;
+    const observed = topic.review.status === 'observed on build';
+    const baseline = edition === preview
+      ? `master revision [${topic.review.revision}](https://github.com/milvus-io/milvus/commit/${topic.review.revision})`
+      : `Milvus ${edition.id}${observed ? '' : ' sources'}`;
+    const review = `${observed ? 'Observed on' : 'Reviewed against'} ${baseline} on ${topic.review.date}.`;
     body = block(body, 'sources', `## Sources\n\n${review}\n\n` + topic.sources.map(id => `- ${sourceLink(id)}`).join('\n'));
   }
   const materialized = `---\n${topic.front}\n---\n\n${body}`;
@@ -247,9 +323,14 @@ for (const topic of topics.values()) {
     }
   }
   const leaf = topic.kind === 'leaf' ? renderLeaf(topic, tokens) : null;
+  if (leaf) {
+    // Prefer the detailed limits section when an identifier also appears in the opening answer.
+    const { question, answer } = topic.decision;
+    topic.identifierSections = [...identifierSections(tokens), ...identifierSections(md.parse(`## ${question}\n\n${answer}`, topic))];
+  }
   const pageBody = topic.kind === 'branch'
     ? treePage(topic, children, groups, topic.lineage, edition === released ? question : null)
-    : leafPage(topic, topic.lineage, edition, leaf);
+    : leafPage(topic, topic.lineage, edition, { ...leaf, answerHtml, answerId: headingId(topic.decision.question) });
   outputs.set(topic.html, documentPage({
     page: topic.html, title: topic.parent || edition === preview ? topic.title : 'Quick Reference Handbook',
     summary: topic.summary, body: pageBody, edition, home: root.html, index: indexFor(edition),
@@ -263,7 +344,8 @@ const entries = [...topics.values()].map(topic => ({
   html: topic.html, markdown: topic.markdown,
   ...(topic.review ? {
     applicability: topic.applicability,
-    verification: { ...topic.review, revision: editionById.get(topic.edition).serverRevision },
+    decision: topic.opening,
+    verification: topic.review,
     sources: topic.sources.map(id => sources[id]),
     outgoing: topic.relationships.map(edge => edge.id),
     incoming: topic.incoming.map(edge => edge.id),
@@ -278,8 +360,9 @@ const editionEntries = editions.map(edition => ({
   index: indexFor(edition),
 }));
 outputs.set('catalog.json', JSON.stringify({ schemaVersion: 1, editions: editionEntries, topics: entries, relationships }, null, 2) + '\n');
-const searchEntries = entries.filter(topic => topic.kind === 'leaf').map(topic => ({
-  title: topic.title, definition: topic.definition, aliases: topic.aliases, trail: topic.trail,
+const searchEntries = leaves.map(topic => ({
+  title: topic.title, definition: topic.summary, aliases: topic.aliases, trail: topic.trail,
+  applicability: topic.applicability, sections: topic.identifierSections,
   edition: topic.edition, editionLabel: editionById.get(topic.edition).label, html: topic.html,
 }));
 outputs.set('assets/search-data.js', `window.qrhSearch = ${JSON.stringify(searchEntries)};\n`);

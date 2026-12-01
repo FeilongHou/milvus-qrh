@@ -7,10 +7,20 @@ summary: "Stores a string under a schema-defined UTF-8 byte limit."
 edition: "3.0.6"
 aliases: ["string", "var char", "string field", "max_length", "short string"]
 applicability: "A string field with max_length. It can serve as the primary field of a managed collection."
-review: {"status": "reviewed against sources", "date": "2026-11-20"}
+decision:
+  question: Does a four-character label fit a four-byte field?
+  answer: Count UTF-8 bytes. Four ASCII letters fit, while three two-byte characters exceed a `max_length`
+    of four. Set a byte budget for application-supplied strings, including a VARCHAR [primary
+    key](../collections-schema/identity/primary-key.md).
+  evidence:
+    - type-varchar-schema
+    - type-varchar-write
+    - type-primary-types
+review: {status: reviewed against sources, date: "2026-11-30", revision: "63100f8f5b4b675a12fe78fc9673b005ee318731"}
 sources: ["varchar-guide", "type-varchar-schema", "type-varchar-config", "type-varchar-write", "type-primary-types"]
 relationships:
   - id: "varchar-eligible-primary-key"
+    review: {status: reviewed against sources, date: "2026-11-20", revision: "63100f8f5b4b675a12fe78fc9673b005ee318731"}
     predicate: "eligible_key_type"
     target: "primary-key"
     explanation: "VARCHAR is one of the two types eligible for the primary field."
@@ -25,6 +35,12 @@ relationships:
 Released 3.0.6
 
 Stores a string under a schema-defined UTF-8 byte limit.
+
+## Does a four-character label fit a four-byte field?
+
+Count UTF-8 bytes. Four ASCII letters fit, while three two-byte characters exceed a `max_length` of four. Set a byte budget for application-supplied strings, including a VARCHAR [primary key](../collections-schema/identity/primary-key.md).
+
+[Released max_length schema validation](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L287-L316) · [Released VARCHAR length check](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/fieldvalidator/validate_util.go#L1020-L1056) · [Released primary key type check](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L766-L786)
 <!-- qrh:intro:end -->
 
 ## Limits
@@ -61,7 +77,7 @@ A category label has a four-byte budget.
 <!-- qrh:sources:start -->
 ## Sources
 
-Reviewed against Milvus 3.0.6 sources on 2026-11-20.
+Reviewed against Milvus 3.0.6 sources on 2026-11-30.
 
 - [VARCHAR guide](https://milvus.io/docs/string.md)
 - [Released max_length schema validation](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L287-L316)

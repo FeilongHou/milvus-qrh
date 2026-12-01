@@ -16,6 +16,15 @@ deleted_rows_reclaimed_by:
 changes_compaction_for:
   forward: Changes behavior of
   inverse: Changes in
+changes_snapshot_for:
+  forward: Changes behavior of
+  inverse: Changes in
+restored_visibility_limited_by:
+  forward: Restored visibility limited by
+  inverse: Limits restored visibility in
+can_delay_compaction:
+  forward: Can delay
+  inverse: Can be delayed by
 can_cluster_by:
   forward: Can cluster by
   inverse: Clustering support in
@@ -43,3 +52,9 @@ produces:
 uses_for_elements:
   forward: Can use for elements
   inverse: Can supply elements to
+captured_after_flush:
+  forward: Captured after flush by
+  inverse: Captures flushed rows from
+limits_snapshot_import:
+  forward: Can block import from
+  inverse: Import target restricted by

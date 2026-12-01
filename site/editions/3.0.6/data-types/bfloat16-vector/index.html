@@ -25,7 +25,7 @@
     <a class="wordmark" href="../../../../index.html"><span class="mark" aria-hidden="true"></span>Milvus QRH</a>
     <form class="feature-search" role="search" action="../../a-z/index.html" hidden>
       <label for="feature-search">Find a feature</label>
-      <input id="feature-search" type="search" placeholder="Name or alias…" autocomplete="off" aria-controls="search-results">
+      <input id="feature-search" type="search" placeholder="Name, alias or identifier…" autocomplete="off" aria-controls="search-results">
       <div id="search-results" class="search-results" hidden>
         <p id="search-status" role="status"></p>
         <ul role="list"></ul>
@@ -50,6 +50,17 @@
         <a class="link raw-link" href="../../../../raw/editions/3.0.6/data-types/bfloat16-vector.md">Read Markdown <span aria-hidden="true">↗</span></a>
       </div>
       <p class="definition">Stores a fixed-length dense vector of bfloat16 values.</p>
+      <section class="decision" aria-labelledby="can-i-reuse-float16-bytes-in-this-field">
+        <h2 id="can-i-reuse-float16-bytes-in-this-field">Can I reuse FLOAT16 bytes in this field?</h2>
+        <p>BFLOAT16 and <a href="../float16-vector/index.html" class="link">FLOAT16_VECTOR</a> both use two bytes per component. Their bit layouts differ. Convert your model output to bfloat16 and keep the declared dimension when supplying vectors for <a href="../../operations/search/index.html" class="link">Search</a>.</p>
+        <div class="decision-links">
+          <a class="link" href="#limits">Limits</a>
+          <a class="link" href="#connections">Connections (2)</a>
+          <details><summary>Answer sources</summary>
+            <ul><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/vectors.go#L49-L99">Released float16 and bfloat16 representations</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L240-L284">Released dimension validation</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_search_v2.py#L203-L234">Released BFLOAT16_VECTOR Search test</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/convension.go#L115-L154">Released half-precision conversion routines</a></li></ul>
+          </details>
+        </div>
+      </section>
     </header>
     <div class="feature-overview">
       <section class="feature-visual scenario-visual" aria-labelledby="example">
@@ -97,8 +108,9 @@
 </li>
 </ul>
 <h2 id="sources">Sources</h2>
-<p>Reviewed against Milvus 3.0.6 sources on 2026-11-20.</p>
+<p>Reviewed against Milvus 3.0.6 sources on 2026-11-30.</p>
 <ul role="list">
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/convension.go#L115-L154" class="link">Released half-precision conversion routines</a></li>
 <li><a href="https://milvus.io/docs/dense-vector.md" class="link">Dense-vector guide</a></li>
 <li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/field.go#L168-L215" class="link">Released type identifiers</a></li>
 <li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/vectors.go#L49-L99" class="link">Released float16 and bfloat16 representations</a></li>

@@ -25,7 +25,7 @@
     <a class="wordmark" href="../../index.html"><span class="mark" aria-hidden="true"></span>Milvus QRH</a>
     <form class="feature-search" role="search" action="../../a-z/index.html" hidden>
       <label for="feature-search">Find a feature</label>
-      <input id="feature-search" type="search" placeholder="Name or alias…" autocomplete="off" aria-controls="search-results">
+      <input id="feature-search" type="search" placeholder="Name, alias or identifier…" autocomplete="off" aria-controls="search-results">
       <div id="search-results" class="search-results" hidden>
         <p id="search-status" role="status"></p>
         <ul role="list"></ul>
@@ -50,6 +50,17 @@
         <a class="link raw-link" href="../../../raw/preview/operations/write-auto-load.md">Read Markdown <span aria-hidden="true">↗</span></a>
       </div>
       <p class="definition">Loads an unloaded collection when a supported write needs to read existing rows.</p>
+      <section class="decision" aria-labelledby="will-an-unloaded-collection-accept-a-partial-upsert">
+        <h2 id="will-an-unloaded-collection-accept-a-partial-upsert">Will an unloaded collection accept a partial upsert?</h2>
+        <p>On this master revision, enable <code>proxy.enableAutoLoad</code> to let a partial upsert load the collection for its read. The default is off. <a href="../../../editions/3.0.6/operations/upsert/index.html" class="link">Upsert · Released 3.0.6</a> requires the collection to be loaded before that operation.</p>
+        <div class="decision-links">
+          <a class="link" href="#limits">Limits</a>
+          <a class="link" href="#connections">Connections (3)</a>
+          <details><summary>Answer sources</summary>
+            <ul><li><a class="link" href="https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/configs/milvus.yaml#L483-L487">Master auto-load setting</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/proxy/dml/task_upsert.go#L250-L283">Master Upsert read retry</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/proxy/dml_auto_load_test.go#L153-L238">Master public-handler auto-load tests</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert.go#L317-L373">Released Upsert mode routing</a></li></ul>
+          </details>
+        </div>
+      </section>
     </header>
     <div class="feature-overview">
       <section class="feature-visual scenario-visual" aria-labelledby="example">
@@ -103,7 +114,7 @@
 </li>
 </ul>
 <h2 id="sources">Sources</h2>
-<p>Reviewed against master revision <a href="https://github.com/milvus-io/milvus/commit/07efc619dc9942bdd9263e5a3cfdad90405aa170" class="link">07efc619dc9942bdd9263e5a3cfdad90405aa170</a> on 2026-11-25.</p>
+<p>Reviewed against master revision <a href="https://github.com/milvus-io/milvus/commit/07efc619dc9942bdd9263e5a3cfdad90405aa170" class="link">07efc619dc9942bdd9263e5a3cfdad90405aa170</a> on 2026-11-30.</p>
 <ul role="list">
 <li><a href="https://github.com/milvus-io/milvus/pull/55392" class="link">PR 55392 and validation scope</a></li>
 <li><a href="https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/configs/milvus.yaml#L483-L487" class="link">Master auto-load setting</a></li>

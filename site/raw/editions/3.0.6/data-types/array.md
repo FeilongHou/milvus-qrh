@@ -7,10 +7,21 @@ summary: "Stores an ordered list of values of one declared scalar type."
 edition: "3.0.6"
 aliases: ["array field", "list field", "scalar array", "max_capacity", "array of int", "array of strings"]
 applicability: "A field with element_type and max_capacity. VARCHAR elements also require max_length."
-review: {"status": "reviewed against sources", "date": "2026-11-20"}
-sources: ["array-guide", "type-array-elements", "type-array-capacity", "type-array-config", "type-array-nesting", "type-array-write", "type-array-filter"]
+decision:
+  question: Can a row hold more items than the declared capacity?
+  answer: A row may hold zero through `max_capacity` items of one scalar type. A fourth tag exceeds a
+    capacity of three. To keep a label and an embedding together for each item, use
+    [StructArray](struct-array.md).
+  evidence:
+    - type-array-capacity
+    - type-array-write
+    - type-array-elements
+    - type-struct-schema
+review: {status: reviewed against sources, date: "2026-11-30", revision: "63100f8f5b4b675a12fe78fc9673b005ee318731"}
+sources: [type-struct-schema, "array-guide", "type-array-elements", "type-array-capacity", "type-array-config", "type-array-nesting", "type-array-write", "type-array-filter"]
 relationships:
   - id: "array-filters-search"
+    review: {status: reviewed against sources, date: "2026-11-20", revision: "63100f8f5b4b675a12fe78fc9673b005ee318731"}
     predicate: "filterable_by"
     target: "search"
     explanation: "ARRAY_CONTAINS can restrict the candidates for a vector search."
@@ -25,6 +36,12 @@ relationships:
 Released 3.0.6
 
 Stores an ordered list of values of one declared scalar type.
+
+## Can a row hold more items than the declared capacity?
+
+A row may hold zero through `max_capacity` items of one scalar type. A fourth tag exceeds a capacity of three. To keep a label and an embedding together for each item, use [StructArray](struct-array.md).
+
+[Released capacity validation](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L319-L342) · [Released ARRAY write length check](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/fieldvalidator/validate_util.go#L1818-L1849) · [Released ARRAY element types](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/field_schema.go#L108-L130) · [Released StructArray schema validation](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L628-L673)
 <!-- qrh:intro:end -->
 
 ## Limits
@@ -62,8 +79,9 @@ A product stores up to three category tags.
 <!-- qrh:sources:start -->
 ## Sources
 
-Reviewed against Milvus 3.0.6 sources on 2026-11-20.
+Reviewed against Milvus 3.0.6 sources on 2026-11-30.
 
+- [Released StructArray schema validation](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L628-L673)
 - [ARRAY guide](https://milvus.io/docs/array_data_type.md)
 - [Released ARRAY element types](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/field_schema.go#L108-L130)
 - [Released capacity validation](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L319-L342)

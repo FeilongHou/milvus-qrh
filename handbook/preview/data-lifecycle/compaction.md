@@ -7,10 +7,20 @@ summary: "Adds durable manual rewrite targets and time-based clustering to the r
 edition: "preview"
 aliases: ["compaction", "target-based compaction", "manual rewrite target", "compaction backlog", "deferred bloom filter", "timestamp clustering", "Storage V3 compaction"]
 applicability: "Reviewed master snapshot. The target rewrite path, backlog cap, deferred Bloom-filter sizing and segment pruning have separate controls."
-review: {"status": "reviewed against sources", "date": "2026-11-25"}
+decision:
+  question: Can a manual rewrite be executing with zero plans?
+  answer: With target-based compaction enabled, a plain manual request can stay active before a plan exists.
+    A [snapshot protection window](snapshot.md) can keep a matching segment waiting. Check the target
+    status as well as the plan count.
+  evidence:
+    - preview-compaction-controls
+    - preview-compaction-status-test
+    - preview-compaction-target-snapshot
+review: {status: reviewed against sources, date: "2026-11-30", revision: "07efc619dc9942bdd9263e5a3cfdad90405aa170"}
 sources: ["preview-compaction-target-design", "preview-compaction-controls", "preview-compaction-request", "preview-compaction-target", "preview-compaction-scope", "preview-compaction-target-snapshot", "preview-compaction-status-test", "preview-compaction-type", "preview-compaction-time-test", "preview-compaction-time-design", "preview-compaction-prune", "preview-compaction-bloom", "preview-compaction-bloom-config", "preview-compaction-v3", "preview-compaction-storage-policy", "preview-compaction-placement", "preview-compaction-plan-allocations"]
 relationships:
   - id: "preview-target-changes-compaction"
+    review: {status: reviewed against sources, date: "2026-11-25", revision: "07efc619dc9942bdd9263e5a3cfdad90405aa170"}
     predicate: "changes_compaction_for"
     target: "compaction"
     targetEdition: "3.0.6"
@@ -20,6 +30,7 @@ relationships:
     scope: "Managed collections at the reviewed master revision."
     evidence: ["preview-compaction-request", "preview-compaction-status-test", "compaction-request"]
   - id: "preview-compaction-can-cluster-by-timestamptz"
+    review: {status: reviewed against sources, date: "2026-11-25", revision: "07efc619dc9942bdd9263e5a3cfdad90405aa170"}
     predicate: "can_cluster_by"
     target: "timestamptz"
     targetEdition: "3.0.6"
@@ -36,6 +47,12 @@ relationships:
 Preview · master
 
 Adds durable manual rewrite targets and time-based clustering to the reviewed master revision.
+
+## Can a manual rewrite be executing with zero plans?
+
+With target-based compaction enabled, a plain manual request can stay active before a plan exists. A [snapshot protection window](snapshot.md) can keep a matching segment waiting. Check the target status as well as the plan count.
+
+[Master target and backlog controls](https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/configs/milvus.yaml#L921-L939) · [Master target state tests](https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datacoord/compaction/inspector_test.go#L253-L275) · [Master test for a protected segment](https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datacoord/compaction/targets/reconciler_test.go#L303-L337)
 <!-- qrh:intro:end -->
 
 ## Limits
@@ -78,12 +95,18 @@ A plain manual request arrives with target-based compaction enabled.
   Master can cluster segments by the absolute instants in a TIMESTAMPTZ field. Designate the field as the clustering key on master. Segment pruning for compatible time-range filters also requires queryNode.enableSegmentPrune.
 
   [Master clustering-key whitelist](https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/pkg/util/typeutil/schema.go#L737-L751) · [Master timestamp clustering order test](https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datanode/compactor/clustering_compactor_test.go#L1287-L1300) · [Master timestamp clustering design](https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/docs/design-docs/design_docs/20261016-timestamptz-clustering-key.md#L11-L30) · [Master segment pruning default](https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/configs/milvus.yaml#L840-L844) · [Released clustering-key whitelist](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/schema.go#L712-L724)
+
+- **Can be delayed by →** [Snapshot changes](snapshot.md)
+
+  A matching segment protected by a snapshot can keep a manual rewrite target active until the segment becomes eligible. Target-based compaction is enabled and the snapshot protects a segment matched by an active target.
+
+  [Master test for a protected segment](https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datacoord/compaction/targets/reconciler_test.go#L303-L337) · [Master target and backlog controls](https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/configs/milvus.yaml#L921-L939)
 <!-- qrh:connections:end -->
 
 <!-- qrh:sources:start -->
 ## Sources
 
-Reviewed against master revision [07efc619dc9942bdd9263e5a3cfdad90405aa170](https://github.com/milvus-io/milvus/commit/07efc619dc9942bdd9263e5a3cfdad90405aa170) on 2026-11-25.
+Reviewed against master revision [07efc619dc9942bdd9263e5a3cfdad90405aa170](https://github.com/milvus-io/milvus/commit/07efc619dc9942bdd9263e5a3cfdad90405aa170) on 2026-11-30.
 
 - [Master target-based compaction design](https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/docs/design-docs/design_docs/20260603-target-basecompaction.md#L12-L38)
 - [Master target and backlog controls](https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/configs/milvus.yaml#L921-L939)

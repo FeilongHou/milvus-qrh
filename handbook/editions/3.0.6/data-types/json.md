@@ -7,10 +7,18 @@ summary: "Stores a document whose keys and value types can vary by row."
 edition: "3.0.6"
 aliases: ["json field", "document field", "json path", "metadata document", "semi structured"]
 applicability: "A declared JSON field. Path filters evaluate the stored document."
-review: {"status": "reviewed against sources", "date": "2026-11-20"}
+decision:
+  question: Does a missing list of tags count as an empty list?
+  answer: An empty array matches a length-of-zero test. A missing path or a scalar at that path makes the
+    test unknown, so [Query](../operations/query.md) excludes the row. Store an empty array when zero tags
+    is the intended meaning.
+  evidence:
+    - type-json-path
+review: {status: reviewed against sources, date: "2026-11-30", revision: "63100f8f5b4b675a12fe78fc9673b005ee318731"}
 sources: ["json-guide", "types-enum", "type-json-write", "type-json-config", "type-json-path"]
 relationships:
   - id: "json-path-filters-query"
+    review: {status: reviewed against sources, date: "2026-11-20", revision: "63100f8f5b4b675a12fe78fc9673b005ee318731"}
     predicate: "filterable_by"
     target: "query"
     explanation: "Query can test JSON paths, and a missing or inapplicable path can evaluate to unknown."
@@ -25,6 +33,12 @@ relationships:
 Released 3.0.6
 
 Stores a document whose keys and value types can vary by row.
+
+## Does a missing list of tags count as an empty list?
+
+An empty array matches a length-of-zero test. A missing path or a scalar at that path makes the test unknown, so [Query](../operations/query.md) excludes the row. Store an empty array when zero tags is the intended meaning.
+
+[Released JSON path filtering test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/expressions/test_milvus_client_json_filtering.py#L216-L247)
 <!-- qrh:intro:end -->
 
 ## Limits
@@ -55,7 +69,7 @@ A metadata document may store an array of tags.
 <!-- qrh:sources:start -->
 ## Sources
 
-Reviewed against Milvus 3.0.6 sources on 2026-11-20.
+Reviewed against Milvus 3.0.6 sources on 2026-11-30.
 
 - [JSON guide](https://milvus.io/docs/json-field-overview.md)
 - [Released type identifiers](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/field.go#L168-L215)

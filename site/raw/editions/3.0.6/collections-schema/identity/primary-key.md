@@ -7,8 +7,17 @@ summary: "Identifies rows for lookup, deletion and upsert."
 edition: "3.0.6"
 aliases: ["pk", "primary field", "id", "AutoID"]
 applicability: "A managed collection has one primary field. External collections have separate rules."
-review: {"status": "reviewed against sources", "date": "2026-11-20"}
-sources: ["pk-guide", "pk-validation", "insert-auto-id", "duplicate-pk"]
+decision:
+  question: Does a primary key prevent duplicate inserts?
+  answer: Standard [Insert](../../operations/insert.md) accepts another row with the same key. To update a
+    product under its existing ID, use [Upsert](../../operations/upsert.md). A managed collection has
+    exactly one primary field, either INT64 or VARCHAR.
+  evidence:
+    - duplicate-pk
+    - pk-validation
+    - upsert-prep
+review: {status: reviewed against sources, date: "2026-11-30", revision: "63100f8f5b4b675a12fe78fc9673b005ee318731"}
+sources: [upsert-prep, "pk-guide", "pk-validation", "insert-auto-id", "duplicate-pk"]
 relationships: []
 ---
 
@@ -18,6 +27,12 @@ relationships: []
 Released 3.0.6
 
 Identifies rows for lookup, deletion and upsert.
+
+## Does a primary key prevent duplicate inserts?
+
+Standard [Insert](../../operations/insert.md) accepts another row with the same key. To update a product under its existing ID, use [Upsert](../../operations/upsert.md). A managed collection has exactly one primary field, either INT64 or VARCHAR.
+
+[Released duplicate-key and deletion test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L6007-L6055) · [Released primary-field validation](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L766-L798) · [Released Upsert mode routing](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert.go#L317-L373)
 <!-- qrh:intro:end -->
 
 
@@ -69,6 +84,12 @@ An application keeps product identifiers from another system.
 
   [Released Insert AutoID test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_insert.py#L2014-L2051) · [Released primary-field validation](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L766-L798)
 
+- **Identifies rows for →** [Search](../../operations/search.md)
+
+  Search can use the stored vector of an existing row as its query vector. Supply the primary key through ids and select the indexed vector field. Supplying query data in the same request is rejected.
+
+  [Released search by stored primary key](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_search_by_pk.py#L168-L200) · [Released mutually exclusive search inputs](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_search_by_pk.py#L462-L490)
+
 - **Identifies rows for →** [Upsert](../../operations/upsert.md)
 
   The supplied key identifies which entity to update. With AutoID, the released server preserves an existing key and allocates one for an eligible missing row.
@@ -79,8 +100,9 @@ An application keeps product identifiers from another system.
 <!-- qrh:sources:start -->
 ## Sources
 
-Reviewed against Milvus 3.0.6 sources on 2026-11-20.
+Reviewed against Milvus 3.0.6 sources on 2026-11-30.
 
+- [Released Upsert mode routing](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert.go#L317-L373)
 - [Primary field and AutoID guide](https://milvus.io/docs/primary-field.md)
 - [Released primary-field validation](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L766-L798)
 - [Released Insert AutoID test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_insert.py#L2014-L2051)

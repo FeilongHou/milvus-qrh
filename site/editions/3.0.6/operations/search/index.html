@@ -6,10 +6,10 @@
   <meta name="page-type" content="software">
   <meta name="site-kind" content="software">
   <meta name="theme-color" content="#dfdedb">
-  <meta name="description" content="Ranks similar entities for a query vector.">
+  <meta name="description" content="Ranks entities by similarity or, for BM25 full-text search, by relevance to the query text.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Search">
-  <meta property="og:description" content="Ranks similar entities for a query vector.">
+  <meta property="og:description" content="Ranks entities by similarity or, for BM25 full-text search, by relevance to the query text.">
   <title>Search · Milvus QRH</title>
   <link rel="icon" type="image/png" href="../../../../assets/favicon.png">
   <link rel="stylesheet" href="../../../../assets/qrh.css">
@@ -25,7 +25,7 @@
     <a class="wordmark" href="../../../../index.html"><span class="mark" aria-hidden="true"></span>Milvus QRH</a>
     <form class="feature-search" role="search" action="../../a-z/index.html" hidden>
       <label for="feature-search">Find a feature</label>
-      <input id="feature-search" type="search" placeholder="Name or alias…" autocomplete="off" aria-controls="search-results">
+      <input id="feature-search" type="search" placeholder="Name, alias or identifier…" autocomplete="off" aria-controls="search-results">
       <div id="search-results" class="search-results" hidden>
         <p id="search-status" role="status"></p>
         <ul role="list"></ul>
@@ -49,40 +49,65 @@
         <h1 id="page-heading" tabindex="-1"><span class="node-label" style="view-transition-name: feature-search">Search</span></h1>
         <a class="link raw-link" href="../../../../raw/editions/3.0.6/operations/search.md">Read Markdown <span aria-hidden="true">↗</span></a>
       </div>
-      <p class="definition">Ranks similar entities for a query vector.</p>
+      <p class="definition">Ranks entities by similarity or, for BM25 full-text search, by relevance to the query text.</p>
+      <section class="decision" aria-labelledby="do-i-need-to-send-a-vector-if-i-already-have-a-product-id">
+        <h2 id="do-i-need-to-send-a-vector-if-i-already-have-a-product-id">Do I need to send a vector if I already have a product ID?</h2>
+        <p>For a stored embedding, supply the existing <a href="../../collections-schema/identity/primary-key/index.html" class="link">primary key</a> using <code>ids</code> and select its vector field. Milvus ranks neighbors using that row’s vector. Send either IDs or query data in one request.</p>
+        <div class="decision-links">
+          <a class="link" href="#limits">Limits</a>
+          <a class="link" href="#connections">Connections (12)</a>
+          <details><summary>Answer sources</summary>
+            <ul><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_search_by_pk.py#L168-L200">Released search by stored primary key</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_search_by_pk.py#L462-L490">Released mutually exclusive search inputs</a></li></ul>
+          </details>
+        </div>
+      </section>
     </header>
     <div class="feature-overview">
       <section class="feature-visual scenario-visual" aria-labelledby="example">
     <header class="diagram-heading"><h2 id="example">Example</h2></header>
-    <p>You have an embedding for a new product.</p>
+    <p>You want to find similar products in a catalog. Choose the search field based on what you have.</p>
 <table>
 <thead>
 <tr>
-<th>Request</th>
-<th>What you get</th>
+<th>Your input</th>
+<th>Search field</th>
+<th>How products rank</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Search with the embedding</td>
-<td>A ranked list of similar products</td>
+<td>A 128-component embedding</td>
+<td>A 128-dimensional <code>FLOAT_VECTOR</code> field</td>
+<td>By vector similarity under the index metric</td>
 </tr>
 <tr>
-<td>Search with an added category filter</td>
-<td>Similar products within that category</td>
+<td>Weighted terms from your sparse model</td>
+<td>The <code>SPARSE_FLOAT_VECTOR</code> field populated by that model</td>
+<td>By inner product over shared coordinates</td>
 </tr>
 <tr>
-<td>Query with the category filter</td>
-<td>Rows matching the category condition</td>
+<td>The words “wireless headphones”</td>
+<td>The sparse output field of the BM25 function</td>
+<td>By relevance to the analyzed query terms</td>
+</tr>
+<tr>
+<td>The ID of a product already in the catalog</td>
+<td>Its stored embedding field</td>
+<td>By similarity to that product’s vector</td>
 </tr>
 </tbody>
 </table>
+<p>Add a category filter to rank only matching products. To retrieve products by category alone, use <a href="../query/index.html" class="link">Query</a>.</p>
 
   </section>
       <aside class="feature-limits" aria-labelledby="limits"><h2 id="limits">Limits</h2>
 <ul role="list">
-<li><strong>Field and dimension.</strong> Target the intended vector field. Its type and length must match the input.</li>
+<li><strong>Dense or binary vectors.</strong> Match the target field’s dimension. For a binary field, <code>dim</code> counts bits. A 128-bit field takes 16 packed bytes per query vector.</li>
+<li><strong>Application-supplied sparse vectors.</strong> Supply weighted coordinates for the <code>SPARSE_FLOAT_VECTOR</code> field and use inner product (IP). The schema omits <code>dim</code>.</li>
+<li><strong>BM25 full-text search.</strong> Send the query as plain text and target the BM25 function’s sparse output field. Milvus analyzes the text and scores documents using BM25. <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_text_lob.py#L1033-L1056" class="link">Released raw-text Search test</a></li>
 <li><strong>Metric.</strong> Use the index’s similarity metric. An explicit mismatched <code>metric_type</code> is rejected.</li>
+<li><strong>Search by ID.</strong> An existing row’s primary key can supply its stored vector for a neighbor search. Sending both <code>ids</code> and <code>data</code> fails validation. <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_search_by_pk.py#L168-L200" class="link">Released search-by-ID test</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_search_by_pk.py#L462-L490" class="link">Released input check</a></li>
+<li><strong>Pagination.</strong> In ordinary single-vector Search, the requested hit count plus <code>offset</code> must fit the top-K cap. It defaults to 16,384. Collections using the <code>large_topk</code> query mode have a separate cap that defaults to 1,000,000. <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/paramtable/quota_param.go#L1445-L1465" class="link">Released Search limits</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dql/search_util.go#L530-L551" class="link">Released Search pagination check</a></li>
 <li><strong>Candidate set.</strong> Filtering, load state, consistency and expiry can change which rows are eligible. Approximate indexes can also affect ranking and recall.</li>
 </ul>
 </aside>
@@ -130,6 +155,11 @@
 <p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_sparse_inverted_index.py#L1042-L1057" class="link">Released sparse metric validation test</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_text_lob.py#L1033-L1085" class="link">Released TEXT to BM25 test</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_sparse_inverted_index.py#L312-L332" class="link">Released SINDI empty and disjoint query tests</a></p>
 </li>
 <li>
+<p><strong>Uses →</strong> <a href="../../collections-schema/identity/primary-key/index.html" class="link">Primary key</a></p>
+<p>Search can use the stored vector of an existing row as its query vector. Supply the primary key through ids and select the indexed vector field. Supplying query data in the same request is rejected.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_search_by_pk.py#L168-L200" class="link">Released search by stored primary key</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_search_by_pk.py#L462-L490" class="link">Released mutually exclusive search inputs</a></p>
+</li>
+<li>
 <p><strong>Results affected by →</strong> <a href="../../data-lifecycle/retention/collection-ttl/index.html" class="link">Collection-level TTL</a></p>
 <p>Search excludes eligible rows once their retention interval has elapsed. Age is evaluated against the read’s time.</p>
 <p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L86-L135" class="link">Released collection TTL visibility test</a></p>
@@ -146,13 +176,22 @@
 </li>
 </ul>
 <h2 id="sources">Sources</h2>
-<p>Reviewed against Milvus 3.0.6 sources on 2026-11-20.</p>
+<p>Reviewed against Milvus 3.0.6 sources on 2026-11-30.</p>
 <ul role="list">
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_search_by_pk.py#L168-L200" class="link">Released search by stored primary key</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_search_by_pk.py#L462-L490" class="link">Released mutually exclusive search inputs</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dql/search_util.go#L530-L551" class="link">Released Search pagination check</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/paramtable/quota_param.go#L1445-L1465" class="link">Released Search limits by collection mode</a></li>
 <li><a href="https://milvus.io/docs/single-vector-search.md" class="link">Basic vector search guide</a></li>
+<li><a href="https://milvus.io/docs/full-text-search.md" class="link">Full-text search guide</a></li>
 <li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_search.py#L480-L496" class="link">Released Search dimension-mismatch test</a></li>
 <li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_search.py#L545-L561" class="link">Released Search metric-mismatch test</a></li>
 <li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_search_load.py#L79-L122" class="link">Released Search loading test</a></li>
 <li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/vectors.go#L30-L42" class="link">Released FloatVector representation</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/vectors.go#L101-L117" class="link">Released bit-count representation</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L240-L284" class="link">Released dimension validation</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_sparse_inverted_index.py#L1042-L1057" class="link">Released sparse metric validation test</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_text_lob.py#L1033-L1085" class="link">Released TEXT to BM25 test</a></li>
 </ul>
 </div>
   </article>

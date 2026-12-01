@@ -25,7 +25,7 @@
     <a class="wordmark" href="../../../../index.html"><span class="mark" aria-hidden="true"></span>Milvus QRH</a>
     <form class="feature-search" role="search" action="../../a-z/index.html" hidden>
       <label for="feature-search">Find a feature</label>
-      <input id="feature-search" type="search" placeholder="Name or alias…" autocomplete="off" aria-controls="search-results">
+      <input id="feature-search" type="search" placeholder="Name, alias or identifier…" autocomplete="off" aria-controls="search-results">
       <div id="search-results" class="search-results" hidden>
         <p id="search-status" role="status"></p>
         <ul role="list"></ul>
@@ -50,6 +50,17 @@
         <a class="link raw-link" href="../../../../raw/editions/3.0.6/operations/query.md">Read Markdown <span aria-hidden="true">↗</span></a>
       </div>
       <p class="definition">Reads fields from rows matching a filter.</p>
+      <section class="decision" aria-labelledby="how-far-can-i-page-through-matching-rows">
+        <h2 id="how-far-can-i-page-through-matching-rows">How far can I page through matching rows?</h2>
+        <p>For paginated Query, <code>offset</code> plus <code>limit</code> can reach 16,384 by default in ordinary mode. The cap applies even if more rows match. If you already know the primary keys, use <a href="../get/index.html" class="link">Get</a> to retrieve those rows directly.</p>
+        <div class="decision-links">
+          <a class="link" href="#limits">Limits</a>
+          <a class="link" href="#connections">Connections (8)</a>
+          <details><summary>Answer sources</summary>
+            <ul><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dql/task_query.go#L468-L492">Released paginated Query check</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/paramtable/quota_param.go#L1478-L1493">Released Query limits by collection mode</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L4714-L4750">Released Get projection test</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/milvusclient/read.go#L427-L429">Released Get delegation to Query</a></li></ul>
+          </details>
+        </div>
+      </section>
     </header>
     <div class="feature-overview">
       <section class="feature-visual scenario-visual" aria-labelledby="example">
@@ -84,6 +95,7 @@
 <li><strong>Selection.</strong> A scalar filter decides which rows match. Search handles nearest-vector ranking.</li>
 <li><strong>Fields.</strong> Specify <code>output_fields</code> for the fields to return. Selective loading can restrict which fields Query can filter or return.</li>
 <li><strong>Visibility.</strong> A row can satisfy the filter and still be absent because it is deleted, expired or outside the read’s visibility scope.</li>
+<li><strong>Pagination.</strong> With a positive <code>limit</code>, the server checks the sum of <code>offset</code> and <code>limit</code>. The ordinary window defaults to 16,384. Collections using the <code>large_topk</code> query mode have a separate window that defaults to 1,000,000. <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/paramtable/quota_param.go#L1478-L1493" class="link">Released Query window settings</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dql/task_query.go#L468-L492" class="link">Released pagination check</a></li>
 </ul>
 </aside>
     </div>
@@ -124,10 +136,19 @@
 <p>Query can filter the field with TEXT_MATCH when match support is enabled. Enable enable_analyzer and enable_match for the field.</p>
 <p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_text_lob.py#L2295-L2327" class="link">Released TEXT_MATCH setup test</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/parser/planparserv2/parser_visitor.go#L101-L114" class="link">Released TEXT filter guard</a></p>
 </li>
+<li>
+<p><strong>Compare with →</strong> <a href="../get/index.html" class="link">Get</a></p>
+<p>Get selects rows by known primary keys. Query can select them by a condition on another loaded field. Choose the operation based on whether you already know the keys.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L4714-L4750" class="link">Released Get projection test</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/milvusclient/read.go#L427-L429" class="link">Released Get delegation to Query</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L1608-L1660" class="link">Released scalar-filter Query test</a></p>
+</li>
 </ul>
 <h2 id="sources">Sources</h2>
-<p>Reviewed against Milvus 3.0.6 sources on 2026-11-20.</p>
+<p>Reviewed against Milvus 3.0.6 sources on 2026-11-30.</p>
 <ul role="list">
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dql/task_query.go#L468-L492" class="link">Released paginated Query check</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/paramtable/quota_param.go#L1478-L1493" class="link">Released Query limits by collection mode</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L4714-L4750" class="link">Released Get projection test</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/milvusclient/read.go#L427-L429" class="link">Released Get delegation to Query</a></li>
 <li><a href="https://milvus.io/docs/get-and-scalar-query.md" class="link">Query guide</a></li>
 <li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L1608-L1660" class="link">Released scalar-filter Query test</a></li>
 <li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L4416-L4444" class="link">Released unloaded Query test</a></li>

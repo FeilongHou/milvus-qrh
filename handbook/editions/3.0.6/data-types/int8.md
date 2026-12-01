@@ -7,10 +7,18 @@ summary: "Stores one signed integer from −128 to 127."
 edition: "3.0.6"
 aliases: ["8-bit integer", "byte integer", "signed byte", "8 bit number"]
 applicability: "A scalar field or an ARRAY element whose full range fits signed eight bits."
-review: {"status": "reviewed against sources", "date": "2026-11-20"}
+decision:
+  question: Can I store an unsigned byte from 0 to 255?
+  answer: INT8 ends at 127. A value of 128 fails write validation. Choose [INT16](int16.md) if the source
+    can produce values through 255.
+  evidence:
+    - type-integer-width
+    - type-write-checks
+review: {status: reviewed against sources, date: "2026-11-30", revision: "63100f8f5b4b675a12fe78fc9673b005ee318731"}
 sources: ["numeric-guide", "types-enum", "type-integer-width", "type-write-checks", "type-primary-types", "type-array-elements"]
 relationships:
   - id: "int8-compares-int16"
+    review: {status: reviewed against sources, date: "2026-11-20", revision: "63100f8f5b4b675a12fe78fc9673b005ee318731"}
     predicate: "compare_with"
     target: "int16"
     explanation: "INT8 and INT16 both hold signed whole numbers. INT16 has a wider range."
@@ -18,6 +26,7 @@ relationships:
     scope: "Scalar integers."
     evidence: ["type-integer-width", "type-write-checks"]
   - id: "int8-compares-int8-vector"
+    review: {status: reviewed against sources, date: "2026-11-20", revision: "63100f8f5b4b675a12fe78fc9673b005ee318731"}
     predicate: "compare_with"
     target: "int8-vector"
     explanation: "INT8 holds one value. INT8_VECTOR holds a fixed-length vector of signed bytes."
@@ -32,6 +41,12 @@ relationships:
 Released 3.0.6
 
 Stores one signed integer from −128 to 127.
+
+## Can I store an unsigned byte from 0 to 255?
+
+INT8 ends at 127. A value of 128 fails write validation. Choose [INT16](int16.md) if the source can produce values through 255.
+
+[Released integer write validation](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/fieldvalidator/validate_util.go#L1138-L1165) · [Released Insert validation options](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_insert.go#L337-L345)
 <!-- qrh:intro:end -->
 
 ## Limits
@@ -68,7 +83,7 @@ An application stores a numeric category code.
 <!-- qrh:sources:start -->
 ## Sources
 
-Reviewed against Milvus 3.0.6 sources on 2026-11-20.
+Reviewed against Milvus 3.0.6 sources on 2026-11-30.
 
 - [Boolean and number guide](https://milvus.io/docs/number.md)
 - [Released type identifiers](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/field.go#L168-L215)

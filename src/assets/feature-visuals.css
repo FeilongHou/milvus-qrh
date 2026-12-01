@@ -2,6 +2,14 @@
 .feature-article .leaf-header { border: 0; padding-bottom: 12px; }
 .feature-article .leaf-title h1 { margin-bottom: 10px; }
 
+.decision { max-width: 68ch; margin-top: 18px; border-inline-start: 3px solid var(--p-accent); padding-inline-start: 14px; }
+.reading .decision h2 { margin: 0 0 5px; font-size: clamp(20px, 2.3vw, 29px); }
+.decision-links { display: flex; flex-wrap: wrap; gap: 0 18px; align-items: baseline; margin-top: 4px; font-size: 15px; }
+.decision-links > a, .decision-links summary { display: inline-flex; align-items: center; min-height: 44px; }
+.decision-links summary { display: list-item; align-content: center; cursor: pointer; }
+.decision-links details[open] { flex-basis: 100%; }
+.decision-links details a { display: inline-block; padding-block: 8px; }
+
 .feature-overview {
   display: grid;
   grid-template-columns: minmax(0, 2.25fr) minmax(16rem, 1fr);

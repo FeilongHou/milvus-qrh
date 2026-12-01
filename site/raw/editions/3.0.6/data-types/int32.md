@@ -7,10 +7,19 @@ summary: "Stores a signed 32-bit integer."
 edition: "3.0.6"
 aliases: ["32-bit integer", "signed 32-bit", "integer field"]
 applicability: "A scalar field or an ARRAY element with a signed 32-bit range."
-review: {"status": "reviewed against sources", "date": "2026-11-20"}
+decision:
+  question: Can I store the full range of an unsigned 32-bit counter?
+  answer: INT32 tops out at 2,147,483,647. Use [INT64](int64.md) for a counter that can reach 3,000,000,000,
+    or for a managed collection’s numeric primary key.
+  evidence:
+    - types-enum
+    - type-integer-width
+    - type-primary-types
+review: {status: reviewed against sources, date: "2026-11-30", revision: "63100f8f5b4b675a12fe78fc9673b005ee318731"}
 sources: ["numeric-guide", "types-enum", "type-integer-width", "type-primary-types"]
 relationships:
   - id: "int32-compares-int64"
+    review: {status: reviewed against sources, date: "2026-11-20", revision: "63100f8f5b4b675a12fe78fc9673b005ee318731"}
     predicate: "compare_with"
     target: "int64"
     explanation: "INT64 has the wider signed range and can serve as a primary key."
@@ -25,6 +34,12 @@ relationships:
 Released 3.0.6
 
 Stores a signed 32-bit integer.
+
+## Can I store the full range of an unsigned 32-bit counter?
+
+INT32 tops out at 2,147,483,647. Use [INT64](int64.md) for a counter that can reach 3,000,000,000, or for a managed collection’s numeric primary key.
+
+[Released type identifiers](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/field.go#L168-L215) · [Released integer write validation](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/fieldvalidator/validate_util.go#L1138-L1165) · [Released primary key type check](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L766-L786)
 <!-- qrh:intro:end -->
 
 ## Limits
@@ -60,7 +75,7 @@ A source system exports an unsigned counter.
 <!-- qrh:sources:start -->
 ## Sources
 
-Reviewed against Milvus 3.0.6 sources on 2026-11-20.
+Reviewed against Milvus 3.0.6 sources on 2026-11-30.
 
 - [Boolean and number guide](https://milvus.io/docs/number.md)
 - [Released type identifiers](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/field.go#L168-L215)

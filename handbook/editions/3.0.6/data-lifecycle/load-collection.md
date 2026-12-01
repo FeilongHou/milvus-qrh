@@ -7,7 +7,15 @@ summary: "Makes collection indexes and fields available for reads."
 edition: "3.0.6"
 aliases: ["load", "loaded collection", "load fields", "collection not loaded", "release collection"]
 applicability: "Collections prepared for Search, Query, Get or a write that reads existing rows."
-review: {"status": "reviewed against sources", "date": "2026-11-20"}
+decision:
+  question: Can I leave a filter field out of the load?
+  answer: Include every field that [Query](../operations/query.md) will filter or return. A selective load
+    also needs the primary key, at least one indexed vector field, and any partition or clustering key.
+  evidence:
+    - load-fields
+    - load-indexes
+    - query-unloaded
+review: {status: reviewed against sources, date: "2026-11-30", revision: "63100f8f5b4b675a12fe78fc9673b005ee318731"}
 sources: ["load-guide", "load-indexes", "load-fields", "query-unloaded", "search-unloaded"]
 relationships: []
 ---
@@ -18,6 +26,12 @@ relationships: []
 Released 3.0.6
 
 Makes collection indexes and fields available for reads.
+
+## Can I leave a filter field out of the load?
+
+Include every field that [Query](../operations/query.md) will filter or return. A selective load also needs the primary key, at least one indexed vector field, and any partition or clustering key.
+
+[Released selective-loading validation](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/metacache/meta_cache.go#L295-L329) · [Released load and index requirements](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L3248-L3298) · [Released unloaded Query test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L4416-L4444)
 <!-- qrh:intro:end -->
 
 
@@ -79,7 +93,7 @@ A collection has one embedding field and a category used by filters.
 <!-- qrh:sources:start -->
 ## Sources
 
-Reviewed against Milvus 3.0.6 sources on 2026-11-20.
+Reviewed against Milvus 3.0.6 sources on 2026-11-30.
 
 - [Load and release guide](https://milvus.io/docs/load-and-release.md)
 - [Released load and index requirements](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L3248-L3298)

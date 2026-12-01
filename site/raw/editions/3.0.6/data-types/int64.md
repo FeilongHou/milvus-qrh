@@ -7,10 +7,19 @@ summary: "Stores a signed 64-bit integer and can serve as a primary key."
 edition: "3.0.6"
 aliases: ["64-bit integer", "long integer", "bigint", "numeric id"]
 applicability: "A scalar field, an ARRAY element or the integer primary field of a managed collection."
-review: {"status": "reviewed against sources", "date": "2026-11-20"}
+decision:
+  question: Can I use numeric IDs without losing their identity?
+  answer: A numeric [primary key](../collections-schema/identity/primary-key.md) accepts signed INT64
+    values. Preserve all 64 bits through the client. If leading zeroes carry meaning, choose a VARCHAR
+    primary field so that “0042” and “42” stay distinct.
+  evidence:
+    - type-integer-width
+    - type-primary-types
+review: {status: reviewed against sources, date: "2026-11-30", revision: "63100f8f5b4b675a12fe78fc9673b005ee318731"}
 sources: ["numeric-guide", "types-enum", "type-integer-width", "type-primary-types"]
 relationships:
   - id: "int64-eligible-primary-key"
+    review: {status: reviewed against sources, date: "2026-11-20", revision: "63100f8f5b4b675a12fe78fc9673b005ee318731"}
     predicate: "eligible_key_type"
     target: "primary-key"
     explanation: "INT64 is the signed integer type eligible for the primary field."
@@ -25,6 +34,12 @@ relationships:
 Released 3.0.6
 
 Stores a signed 64-bit integer and can serve as a primary key.
+
+## Can I use numeric IDs without losing their identity?
+
+A numeric [primary key](../collections-schema/identity/primary-key.md) accepts signed INT64 values. Preserve all 64 bits through the client. If leading zeroes carry meaning, choose a VARCHAR primary field so that “0042” and “42” stay distinct.
+
+[Released integer write validation](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/fieldvalidator/validate_util.go#L1138-L1165) · [Released primary key type check](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L766-L786)
 <!-- qrh:intro:end -->
 
 ## Limits
@@ -67,7 +82,7 @@ A catalog imports an external identifier.
 <!-- qrh:sources:start -->
 ## Sources
 
-Reviewed against Milvus 3.0.6 sources on 2026-11-20.
+Reviewed against Milvus 3.0.6 sources on 2026-11-30.
 
 - [Boolean and number guide](https://milvus.io/docs/number.md)
 - [Released type identifiers](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/field.go#L168-L215)

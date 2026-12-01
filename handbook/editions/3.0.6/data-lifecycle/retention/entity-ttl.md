@@ -7,10 +7,21 @@ summary: Expires rows at individually stored deadlines.
 edition: "3.0.6"
 aliases: [row-level TTL, row TTL, per-row expiration, entity expiration, time to live]
 applicability: A managed collection with a TIMESTAMPTZ field designated by its ttl_field property.
-review: {status: reviewed against sources, date: "2026-11-20"}
-sources: [ttl-guide, ttl-properties, ttl-validation, ttl-null, ttl-mixed]
+decision:
+  question: Can some rows keep their data indefinitely?
+  answer: Under this policy, a row with a null deadline has no expiry time. Set `ttl_field` to one nullable
+    [TIMESTAMPTZ](../../data-types/timestamptz.md) field. After a non-null deadline passes, reads filter
+    that row and a later [compaction](../compaction.md) can reclaim its data.
+  evidence:
+    - ttl-validation
+    - ttl-mixed
+    - ttl-query
+    - ttl-compaction-rewrite
+review: {status: reviewed against sources, date: "2026-11-30", revision: "63100f8f5b4b675a12fe78fc9673b005ee318731"}
+sources: [ttl-query, ttl-compaction-rewrite, ttl-guide, ttl-properties, ttl-validation, ttl-null, ttl-mixed]
 relationships:
   - id: entity-ttl-requires-timestamptz
+    review: {status: reviewed against sources, date: "2026-11-20", revision: "63100f8f5b4b675a12fe78fc9673b005ee318731"}
     predicate: requires
     target: timestamptz
     explanation: Its value is the row’s absolute deadline.
@@ -18,6 +29,7 @@ relationships:
     scope: One designated field per managed collection.
     evidence: [ttl-validation, ttl-properties]
   - id: entity-ttl-affects-search
+    review: {status: reviewed against sources, date: "2026-11-20", revision: "63100f8f5b4b675a12fe78fc9673b005ee318731"}
     predicate: affects_results_of
     target: search
     explanation: Vector Search excludes expired rows with or without a user-supplied filter.
@@ -25,6 +37,7 @@ relationships:
     scope: Vector Search in the collection with entity-level TTL.
     evidence: [ttl-search]
   - id: entity-ttl-affects-query
+    review: {status: reviewed against sources, date: "2026-11-20", revision: "63100f8f5b4b675a12fe78fc9673b005ee318731"}
     predicate: affects_results_of
     target: query
     explanation: Query skips expired rows even when they match its filter.
@@ -32,6 +45,7 @@ relationships:
     scope: Query in the collection with entity-level TTL.
     evidence: [ttl-query]
   - id: entity-ttl-exclusive-collection-ttl
+    review: {status: reviewed against sources, date: "2026-11-20", revision: "63100f8f5b4b675a12fe78fc9673b005ee318731"}
     predicate: exclusive_with
     target: collection-ttl
     explanation: Collection-level TTL applies a common duration from each row’s insertion time.
@@ -39,6 +53,7 @@ relationships:
     scope: The same collection.
     evidence: [ttl-exclusive-create, ttl-exclusive-alter, ttl-duration]
   - id: entity-ttl-reclaimed-by-compaction
+    review: {status: reviewed against sources, date: "2026-11-20", revision: "63100f8f5b4b675a12fe78fc9673b005ee318731"}
     predicate: reclaimed_by
     target: compaction
     explanation: Compaction omits expired rows from the rewritten segments.
@@ -53,6 +68,12 @@ relationships:
 Released 3.0.6
 
 Expires rows at individually stored deadlines.
+
+## Can some rows keep their data indefinitely?
+
+Under this policy, a row with a null deadline has no expiry time. Set `ttl_field` to one nullable [TIMESTAMPTZ](../../data-types/timestamptz.md) field. After a non-null deadline passes, reads filter that row and a later [compaction](../compaction.md) can reclaim its data.
+
+[Released field validation](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L342-L358) · [Released mixed-deadline test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L732-L780) · [Released Query test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L1156-L1197) · [Released segment rewrite](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datanode/compactor/mix_compactor.go#L337-L390)
 <!-- qrh:intro:end -->
 
 ## Limits
@@ -99,13 +120,21 @@ Expires rows at individually stored deadlines.
   Compaction omits expired rows from the rewritten segments. The rewrite must process the affected segments.
 
   [Released segment rewrite](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datanode/compactor/mix_compactor.go#L337-L390) · [Released compaction test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L1341-L1386)
+
+- **Limits restored visibility in →** [Snapshot](../snapshot.md)
+
+  Restore copies the stored expiry field and its collection designation. Search and Query can still skip captured rows whose deadlines have passed. The restored collection has a `ttl_field` and the row has a non-null deadline.
+
+  [Released restore schema and properties](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/snapshot/manager.go#L1084-L1125) · [Manage snapshots](https://milvus.io/docs/manage-snapshots.md) · [Released Search tests](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L1200-L1301) · [Released Query test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L1156-L1197)
 <!-- qrh:connections:end -->
 
 <!-- qrh:sources:start -->
 ## Sources
 
-Reviewed against Milvus 3.0.6 sources on 2026-11-20.
+Reviewed against Milvus 3.0.6 sources on 2026-11-30.
 
+- [Released Query test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L1156-L1197)
+- [Released segment rewrite](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datanode/compactor/mix_compactor.go#L337-L390)
 - [TTL guide](https://milvus.io/docs/set-collection-ttl.md)
 - [Released property names](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/common/common.go#L379-L390)
 - [Released field validation](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L342-L358)

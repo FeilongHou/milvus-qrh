@@ -6,10 +6,10 @@
   <meta name="page-type" content="software">
   <meta name="site-kind" content="software">
   <meta name="theme-color" content="#dfdedb">
-  <meta name="description" content="Load data, set retention, and reclaim segment storage.">
+  <meta name="description" content="Load data, set retention, capture snapshots, and reclaim segment storage.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Data lifecycle">
-  <meta property="og:description" content="Load data, set retention, and reclaim segment storage.">
+  <meta property="og:description" content="Load data, set retention, capture snapshots, and reclaim segment storage.">
   <title>Data lifecycle · Milvus QRH</title>
   <link rel="icon" type="image/png" href="../../../assets/favicon.png">
   <link rel="stylesheet" href="../../../assets/qrh.css">
@@ -24,7 +24,7 @@
     <a class="wordmark" href="../../../index.html"><span class="mark" aria-hidden="true"></span>Milvus QRH</a>
     <form class="feature-search" role="search" action="../a-z/index.html" hidden>
       <label for="feature-search">Find a feature</label>
-      <input id="feature-search" type="search" placeholder="Name or alias…" autocomplete="off" aria-controls="search-results">
+      <input id="feature-search" type="search" placeholder="Name, alias or identifier…" autocomplete="off" aria-controls="search-results">
       <div id="search-results" class="search-results" hidden>
         <p id="search-status" role="status"></p>
         <ul role="list"></ul>
@@ -61,6 +61,11 @@
     <li><a class="feature-row" href="retention/index.html">
       <span class="node-label" style="view-transition-name: feature-retention">Retention</span>
       <span class="feature-description">Set a deadline for each row or a duration for a collection.</span>
+      <span class="row-arrow" aria-hidden="true">↗</span>
+    </a></li>
+    <li><a class="feature-row" href="snapshot/index.html">
+      <span class="node-label" style="view-transition-name: feature-snapshot">Snapshot</span>
+      <span class="feature-description">Captures one collection at a point in time by keeping its schema, index metadata, and references to stored segment files.</span>
       <span class="row-arrow" aria-hidden="true">↗</span>
     </a></li>
   </ul>

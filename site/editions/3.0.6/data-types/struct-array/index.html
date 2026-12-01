@@ -25,7 +25,7 @@
     <a class="wordmark" href="../../../../index.html"><span class="mark" aria-hidden="true"></span>Milvus QRH</a>
     <form class="feature-search" role="search" action="../../a-z/index.html" hidden>
       <label for="feature-search">Find a feature</label>
-      <input id="feature-search" type="search" placeholder="Name or alias…" autocomplete="off" aria-controls="search-results">
+      <input id="feature-search" type="search" placeholder="Name, alias or identifier…" autocomplete="off" aria-controls="search-results">
       <div id="search-results" class="search-results" hidden>
         <p id="search-status" role="status"></p>
         <ul role="list"></ul>
@@ -50,6 +50,17 @@
         <a class="link raw-link" href="../../../../raw/editions/3.0.6/data-types/struct-array.md">Read Markdown <span aria-hidden="true">↗</span></a>
       </div>
       <p class="definition">Stores an ordered list of records with the same declared subfields.</p>
+      <section class="decision" aria-labelledby="can-a-chunk-omit-its-embedding">
+        <h2 id="can-a-chunk-omit-its-embedding">Can a chunk omit its embedding?</h2>
+        <p>A chunk may omit a subfield only when that subfield allows null elements. A nullable parent allows the whole chunk list to be null. Element-nullable subfields also prevent <a href="../../data-lifecycle/snapshot/index.html" class="link">snapshot-sourced import</a> into that target in 3.0.6.</p>
+        <div class="decision-links">
+          <a class="link" href="#limits">Limits</a>
+          <a class="link" href="#connections">Connections (3)</a>
+          <details><summary>Answer sources</summary>
+            <ul><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/importutilv2/util.go#L31-L69">Released snapshot import schema check</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/field_schema.go#L247-L261">Released element and nested array layout check</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task_import_test.go#L723-L775">Released StructArray import rejection test</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/struct_subfield_fill.go#L45-L117">Released StructArray subfield filling</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L685-L763">Released StructArray capacity and parent null rules</a></li></ul>
+          </details>
+        </div>
+      </section>
     </header>
     <div class="feature-overview">
       <section class="feature-visual scenario-visual" aria-labelledby="example">
@@ -85,6 +96,7 @@
 <li><strong>Null scope.</strong> Parent <code>nullable</code> allows a null array, distinct from an empty array. A struct element must be a record. Element-nullable subfields can be omitted within that record.</li>
 <li><strong>Nested lists.</strong> A struct may contain one extra scalar ARRAY level with its own <code>max_capacity</code>. Use Storage V2 for nested or element-nullable subfields. External collections reject these modes. Storage V3 also rejects their native list layout when <code>common.storage.enableGrowingSourceFlush</code> is active.</li>
 <li><strong>Search.</strong> Use indexed vector subfields for element-level search. Element-nullable vector subfields use regular vector metrics. EmbeddingList search requires a compatible index and non-element-nullable vectors.</li>
+<li><strong>Bulk import.</strong> A target with nested scalar arrays or element-nullable subfields rejects snapshot-sourced and binlog backup imports. Top-level nullability alone does not trigger this check. <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/importutilv2/util.go#L31-L69" class="link">Released import validation</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/field_schema.go#L247-L261" class="link">Released array layout check</a></li>
 </ul>
 </aside>
     </div>
@@ -96,14 +108,22 @@
 <p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L628-L673" class="link">Released StructArray schema validation</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/field_schema.go#L108-L130" class="link">Released ARRAY element types</a></p>
 </li>
 <li>
+<p><strong>Can block import from →</strong> <a href="../../data-lifecycle/snapshot/index.html" class="link">Snapshot</a></p>
+<p>Snapshot-sourced import checks the target StructArray schema before accepting the job. A nested scalar array or an element-nullable subfield in the target prevents this import.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/importutilv2/util.go#L31-L69" class="link">Released snapshot import schema check</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/field_schema.go#L247-L261" class="link">Released element and nested array layout check</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task_import_test.go#L723-L775" class="link">Released StructArray import rejection test</a></p>
+</li>
+<li>
 <p><strong>Searchable by →</strong> <a href="../../operations/search/index.html" class="link">Search</a></p>
 <p>Search can rank the vector subfield at the struct-element level and return the element offset. Address the indexed vector subfield and use a compatible query and metric.</p>
 <p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L628-L673" class="link">Released StructArray schema validation</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_struct_array_nullable.py#L4140-L4176" class="link">Released StructArray element Search test</a></p>
 </li>
 </ul>
 <h2 id="sources">Sources</h2>
-<p>Reviewed against Milvus 3.0.6 sources on 2026-11-20.</p>
+<p>Reviewed against Milvus 3.0.6 sources on 2026-11-30.</p>
 <ul role="list">
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/importutilv2/util.go#L31-L69" class="link">Released snapshot import schema check</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/field_schema.go#L247-L261" class="link">Released element and nested array layout check</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task_import_test.go#L723-L775" class="link">Released StructArray import rejection test</a></li>
 <li><a href="https://milvus.io/docs/array-of-structs.md" class="link">StructArray overview</a></li>
 <li><a href="https://milvus.io/docs/structarray-limits.md" class="link">StructArray limits</a></li>
 <li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L628-L673" class="link">Released StructArray schema validation</a></li>

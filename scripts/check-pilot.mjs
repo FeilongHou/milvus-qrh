@@ -18,14 +18,14 @@ const dataTypeIds = [
 ];
 assert.deepEqual(leafIds('3.0.6'), [
   ...dataTypeIds, 'collection-ttl', 'compaction', 'delete', 'entity-ttl', 'get', 'insert',
-  'load-collection', 'primary-key', 'query', 'search', 'upsert',
+  'load-collection', 'primary-key', 'query', 'search', 'snapshot', 'upsert',
 ].sort());
 assert.deepEqual(topics.filter(topic => topic.edition === '3.0.6' && topic.parent === 'data-types')
   .map(topic => topic.id).sort(), [...dataTypeIds].sort());
 assert.deepEqual(rows.filter(row => row.source === 'public-type' && row.status === 'reviewed')
   .map(row => row.feature).sort(), [...dataTypeIds].sort());
 assert.ok(!rows.some(row => row.branch === 'Data types' && row.status === 'queued'));
-assert.deepEqual(leafIds('preview'), ['compaction', 'write-auto-load']);
+assert.deepEqual(leafIds('preview'), ['compaction', 'snapshot', 'write-auto-load']);
 assert.deepEqual(find('3.0.6', 'timestamptz').trail, ['Milvus', 'Data types', 'TIMESTAMPTZ']);
 const previewRevision = '07efc619dc9942bdd9263e5a3cfdad90405aa170';
 assert.equal(editions.find(edition => edition.id === 'preview').serverRevision, previewRevision);
@@ -40,6 +40,37 @@ assert.equal(targetCompaction.targetEdition, '3.0.6');
 assert.equal(targetCompaction.review.revision, previewRevision);
 assert.match(targetCompaction.condition, /enableTargetBasedCompaction/);
 
+const releaseSnapshot = find('3.0.6', 'snapshot');
+const previewSnapshot = find('preview', 'snapshot');
+assert.equal(releaseSnapshot.html, 'editions/3.0.6/data-lifecycle/snapshot/index.html');
+assert.equal(previewSnapshot.html, 'preview/data-lifecycle/snapshot/index.html');
+const snapshotEdges = edition => relationships.filter(edge => edge.from === 'snapshot' && edge.edition === edition);
+assert.deepEqual(snapshotEdges('3.0.6').map(edge => [edge.target, edge.targetEdition]).sort(), [
+  ['collection-ttl', '3.0.6'], ['compaction', '3.0.6'], ['entity-ttl', '3.0.6'],
+]);
+assert.deepEqual(snapshotEdges('preview').map(edge => [edge.target, edge.targetEdition]).sort(), [
+  ['compaction', 'preview'], ['snapshot', '3.0.6'],
+]);
+
+const indexScript = await read('site/assets/search-data.js');
+const searchIndex = JSON.parse(indexScript.match(/^window\.qrhSearch = (.+);\n$/)[1]);
+for (const entry of searchIndex) {
+  const html = await read('site/' + entry.html);
+  for (const section of entry.sections) assert.ok(html.includes(`id="${section.anchor}"`), entry.html + '#' + section.anchor);
+}
+for (const [edition, id, term, anchor] of [
+  ['3.0.6', 'entity-ttl', 'ttl_field', 'limits'],
+  ['3.0.6', 'text', 'TEXT_MATCH', 'limits'],
+  ['3.0.6', 'snapshot', 'RestoreExternalSnapshot', 'export-external-view-and-import'],
+  ['3.0.6', 'snapshot', 'compaction_protection_seconds', 'limits'],
+  ['preview', 'write-auto-load', 'proxy.enableAutoLoad', 'limits'],
+]) {
+  const entry = searchIndex.find(entry => entry.html === find(edition, id).html);
+  assert.ok(entry.sections.some(section => section.anchor === anchor && section.terms.includes(term)), term);
+}
+assert.ok(!searchIndex.some(entry => entry.edition === '3.0.6' &&
+  entry.sections.some(section => section.terms.includes('proxy.enableAutoLoad'))));
+
 for (const topic of topics) {
   const raw = await read('site/' + topic.markdown);
   assert.equal(raw, await read(topic.markdown.replace(/^raw\//, 'handbook/')));
@@ -47,6 +78,18 @@ for (const topic of topics) {
   assert.match(raw, new RegExp('^# ' + topic.title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$', 'm'));
   assert.ok(!/<pre[\s>]/.test(html), 'Code block in ' + topic.html);
   if (topic.kind === 'leaf') {
+    const front = yaml(raw.split('\n---\n')[0].slice(4));
+    assert.equal(topic.decision.question, front.decision.question);
+    assert.ok(raw.includes('## ' + topic.decision.question + '\n\n' + front.decision.answer));
+    assert.ok(topic.decision.answer && topic.decision.relationships.length);
+    assert.ok(topic.decision.relationships.every(id => [...topic.incoming, ...topic.outgoing].includes(id)));
+    assert.deepEqual(topic.decision.evidence.map(source => source.id), front.decision.evidence);
+    assert.ok(topic.decision.evidence.some(source => source.revision === topic.verification.revision));
+    assert.ok(html.indexOf('class="decision"') > 0 && html.indexOf('class="decision"') < html.indexOf('class="feature-overview"'));
+    assert.deepEqual(topic.verification, front.review);
+    for (const edge of front.relationships) {
+      assert.deepEqual(relationships.find(record => record.id === edge.id).review, edge.review);
+    }
     assert.ok(rows.some(row => row.edition === topic.edition && row.feature === topic.id &&
       row.status === 'reviewed' && row.page === topic.markdown), 'Missing inventory disposition: ' + topic.id);
   }
@@ -106,6 +149,13 @@ try {
     ['source', ttl, original => original.replace('ttl-mixed]', 'missing-source]'), /Unknown source/],
     ['citation', ttl, original => original.replace('evidence: [ttl-validation, ttl-properties]', 'evidence: [missing-source]'), /Unknown relationship citation/],
     ['evidence', ttl, original => original.replace('evidence: [ttl-validation, ttl-properties]', 'evidence: [ttl-guide]'), /Missing edition-pinned evidence/],
+    ['leaf evidence', timestamp, original => original.replace(/^sources: .+$/m, 'sources: [timestamp-guide]'), /Missing edition-pinned evidence/],
+    ['edition pin advance', 'inventory/editions.yaml', original => original.replaceAll(previewRevision, '1'.repeat(40)), /Stale review revision/],
+    ['stale relationship review', ttl, original => original.replace(/(    review: .+revision: ")[0-9a-f]{40}/, '$1' + 'a'.repeat(40)), /Stale review revision: entity-ttl-requires-timestamptz/],
+    ['pending leaf', timestamp, original => original.replace('reviewed against sources', 'pending'), /Review pending/],
+    ['answer without relationship', timestamp, original => original.replace(/(  answer: )[\s\S]+?(\n  evidence:)/, '$1An unlinked answer.$2'), /Missing opening answer connection/],
+    ['unrelated answer link', timestamp, original => original.replace('](../data-lifecycle/retention/entity-ttl.md)', '](float.md)'), /Opening answer must link to a reviewed relationship/],
+    ['unverified answer', timestamp, original => original.replace(/(  evidence:)\n(?:    - [^\n]+\n)+/, '$1 [timestamp-guide]\n'), /Missing edition-pinned evidence: opening answer/],
     ['edition label', preview, original => original.replace(/    editionLabel:.*\n/, ''), /editionLabel/],
     ['Markdown link', timestamp, original => original + '\n[Missing](missing.md)\n', /Broken Markdown link/],
     ['fragment', timestamp, original => original + '\n[Missing](#missing)\n', /Broken fragment/],

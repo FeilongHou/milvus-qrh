@@ -90,12 +90,58 @@
       "html": "editions/3.0.6/collections-schema/identity/primary-key/index.html",
       "markdown": "raw/editions/3.0.6/collections-schema/identity/primary-key.md",
       "applicability": "A managed collection has one primary field. External collections have separate rules.",
+      "decision": {
+        "question": "Does a primary key prevent duplicate inserts?",
+        "answer": "Standard Insert accepts another row with the same key. To update a product under its existing ID, use Upsert. A managed collection has exactly one primary field, either INT64 or VARCHAR.",
+        "relationships": [
+          "insert-uses-primary-key",
+          "upsert-uses-primary-key"
+        ],
+        "evidence": [
+          {
+            "id": "duplicate-pk",
+            "label": "Released duplicate-key and deletion test",
+            "type": "test",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L6007-L6055",
+            "symbol": "test_milvus_client_count_duplicate_ids",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "pk-validation",
+            "label": "Released primary-field validation",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L766-L798",
+            "symbol": "validatePrimaryKey",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "upsert-prep",
+            "label": "Released Upsert mode routing",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert.go#L317-L373",
+            "symbol": "UpsertTask.prepareUpsert",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          }
+        ]
+      },
       "verification": {
         "status": "reviewed against sources",
-        "date": "2026-11-20",
+        "date": "2026-11-30",
         "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
       },
       "sources": [
+        {
+          "id": "upsert-prep",
+          "label": "Released Upsert mode routing",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert.go#L317-L373",
+          "symbol": "UpsertTask.prepareUpsert",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
         {
           "id": "pk-guide",
           "label": "Primary field and AutoID guide",
@@ -137,6 +183,7 @@
         "delete-uses-primary-key",
         "get-uses-primary-key",
         "insert-uses-primary-key",
+        "search-uses-existing-primary-key",
         "upsert-uses-primary-key"
       ]
     },
@@ -145,7 +192,7 @@
       "parent": "milvus",
       "kind": "branch",
       "title": "Data lifecycle",
-      "definition": "Load data, set retention, and reclaim segment storage.",
+      "definition": "Load data, set retention, capture snapshots, and reclaim segment storage.",
       "edition": "3.0.6",
       "aliases": [],
       "trail": [
@@ -182,12 +229,58 @@
       "html": "editions/3.0.6/data-lifecycle/compaction/index.html",
       "markdown": "raw/editions/3.0.6/data-lifecycle/compaction.md",
       "applicability": "Managed segments eligible for automatic or requested compaction.",
+      "decision": {
+        "question": "When is a deleted row removed from storage?",
+        "answer": "Delete hides the row from eligible reads. A later compaction can omit it when Milvus rewrites its segment. A Snapshot that still references the old file can keep that file in storage.",
+        "relationships": [
+          "delete-reclaimed-by-compaction",
+          "snapshot-can-delay-compaction"
+        ],
+        "evidence": [
+          {
+            "id": "compaction-filter",
+            "label": "Released compaction row filter",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/compaction/entity_filter.go#L50-L67",
+            "symbol": "EntityFilterImpl.Filtered",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "compaction-mix",
+            "label": "Released MixCompaction replacement test",
+            "type": "test",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_compact.py#L240-L298",
+            "symbol": "test_milvus_client_compact_mix_preserves_topology_and_data",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "snapshot-file-gc",
+            "label": "Released guard against deleting a referenced segment",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/gc/garbage_collector.go#L1060-L1072",
+            "symbol": "IsSegmentGCBlocked in garbage collection",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          }
+        ]
+      },
       "verification": {
         "status": "reviewed against sources",
-        "date": "2026-11-25",
+        "date": "2026-11-30",
         "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
       },
       "sources": [
+        {
+          "id": "snapshot-file-gc",
+          "label": "Released guard against deleting a referenced segment",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/gc/garbage_collector.go#L1060-L1072",
+          "symbol": "IsSegmentGCBlocked in garbage collection",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
         {
           "id": "compaction-guide",
           "label": "Compaction reference",
@@ -355,6 +448,7 @@
       "incoming": [
         "collection-ttl-reclaimed-by-compaction",
         "entity-ttl-reclaimed-by-compaction",
+        "snapshot-can-delay-compaction",
         "delete-reclaimed-by-compaction",
         "preview-target-changes-compaction"
       ]
@@ -381,9 +475,45 @@
       "html": "editions/3.0.6/data-lifecycle/load-collection/index.html",
       "markdown": "raw/editions/3.0.6/data-lifecycle/load-collection.md",
       "applicability": "Collections prepared for Search, Query, Get or a write that reads existing rows.",
+      "decision": {
+        "question": "Can I leave a filter field out of the load?",
+        "answer": "Include every field that Query will filter or return. A selective load also needs the primary key, at least one indexed vector field, and any partition or clustering key.",
+        "relationships": [
+          "query-requires-load"
+        ],
+        "evidence": [
+          {
+            "id": "load-fields",
+            "label": "Released selective-loading validation",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/metacache/meta_cache.go#L295-L329",
+            "symbol": "SchemaInfo.validateLoadFields",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "load-indexes",
+            "label": "Released load and index requirements",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L3248-L3298",
+            "symbol": "LoadCollectionTask.Execute",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "query-unloaded",
+            "label": "Released unloaded Query test",
+            "type": "test",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L4416-L4444",
+            "symbol": "test_milvus_client_query_without_loading",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          }
+        ]
+      },
       "verification": {
         "status": "reviewed against sources",
-        "date": "2026-11-20",
+        "date": "2026-11-30",
         "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
       },
       "sources": [
@@ -478,9 +608,54 @@
       "html": "editions/3.0.6/data-lifecycle/retention/collection-ttl/index.html",
       "markdown": "raw/editions/3.0.6/data-lifecycle/retention/collection-ttl.md",
       "applicability": "Managed collections using a positive collection.ttl.seconds value.",
+      "decision": {
+        "question": "Do all rows expire at the same time?",
+        "answer": "Each ordinary insert starts its own clock. With collection.ttl.seconds set to 7,200, a row inserted at 09:00 reaches its deadline at 11:00. For deadlines chosen by the application, switch to Entity-level TTL.",
+        "relationships": [
+          "entity-ttl-exclusive-collection-ttl"
+        ],
+        "evidence": [
+          {
+            "id": "collection-ttl-limits",
+            "label": "Released collection TTL property validation",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L326-L340",
+            "symbol": "validateCollectionTTL",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "compaction-age",
+            "label": "Released compaction age calculation",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/compaction/entity_filter.go#L104-L121",
+            "symbol": "EntityFilterImpl.isEntityExpired",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "collection-ttl-reads",
+            "label": "Released collection TTL visibility test",
+            "type": "test",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L86-L135",
+            "symbol": "test_milvus_client_ttl_default",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "ttl-exclusive-create",
+            "label": "Released creation check",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L360-L374",
+            "symbol": "CreateCollectionTask.validateTTL",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          }
+        ]
+      },
       "verification": {
         "status": "reviewed against sources",
-        "date": "2026-11-20",
+        "date": "2026-11-30",
         "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
       },
       "sources": [
@@ -533,7 +708,8 @@
         "collection-ttl-reclaimed-by-compaction"
       ],
       "incoming": [
-        "entity-ttl-exclusive-collection-ttl"
+        "entity-ttl-exclusive-collection-ttl",
+        "snapshot-restore-observes-collection-ttl"
       ]
     },
     {
@@ -559,12 +735,76 @@
       "html": "editions/3.0.6/data-lifecycle/retention/entity-ttl/index.html",
       "markdown": "raw/editions/3.0.6/data-lifecycle/retention/entity-ttl.md",
       "applicability": "A managed collection with a TIMESTAMPTZ field designated by its ttl_field property.",
+      "decision": {
+        "question": "Can some rows keep their data indefinitely?",
+        "answer": "Under this policy, a row with a null deadline has no expiry time. Set ttl_field to one nullable TIMESTAMPTZ field. After a non-null deadline passes, reads filter that row and a later compaction can reclaim its data.",
+        "relationships": [
+          "entity-ttl-requires-timestamptz",
+          "entity-ttl-reclaimed-by-compaction"
+        ],
+        "evidence": [
+          {
+            "id": "ttl-validation",
+            "label": "Released field validation",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L342-L358",
+            "symbol": "validateTTLField",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "ttl-mixed",
+            "label": "Released mixed-deadline test",
+            "type": "test",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L732-L780",
+            "symbol": "test_insert_mixed_entity_ttl_values",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "ttl-query",
+            "label": "Released Query test",
+            "type": "test",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L1156-L1197",
+            "symbol": "test_query_filter_expired_entity_data",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "ttl-compaction-rewrite",
+            "label": "Released segment rewrite",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datanode/compactor/mix_compactor.go#L337-L390",
+            "symbol": "mixCompactionTask.writeSegment",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          }
+        ]
+      },
       "verification": {
         "status": "reviewed against sources",
-        "date": "2026-11-20",
+        "date": "2026-11-30",
         "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
       },
       "sources": [
+        {
+          "id": "ttl-query",
+          "label": "Released Query test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L1156-L1197",
+          "symbol": "test_query_filter_expired_entity_data",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "ttl-compaction-rewrite",
+          "label": "Released segment rewrite",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datanode/compactor/mix_compactor.go#L337-L390",
+          "symbol": "mixCompactionTask.writeSegment",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
         {
           "id": "ttl-guide",
           "label": "TTL guide",
@@ -615,7 +855,242 @@
         "entity-ttl-exclusive-collection-ttl",
         "entity-ttl-reclaimed-by-compaction"
       ],
-      "incoming": []
+      "incoming": [
+        "snapshot-restore-observes-entity-ttl"
+      ]
+    },
+    {
+      "id": "snapshot",
+      "parent": "data-lifecycle",
+      "kind": "leaf",
+      "title": "Snapshot",
+      "definition": "Captures one collection at a point in time by keeping its schema, index metadata, and references to stored segment files.",
+      "edition": "3.0.6",
+      "aliases": [
+        "snapshots",
+        "point-in-time recovery",
+        "restore snapshot",
+        "external snapshot restore",
+        "export snapshot",
+        "pin snapshot",
+        "snapshot backup",
+        "snapshot import",
+        "milvus-table"
+      ],
+      "trail": [
+        "Milvus",
+        "Data lifecycle",
+        "Snapshot"
+      ],
+      "html": "editions/3.0.6/data-lifecycle/snapshot/index.html",
+      "markdown": "raw/editions/3.0.6/data-lifecycle/snapshot.md",
+      "applicability": "Collection-level capture. Named restore creates a new collection in the same cluster. URI-based restore and export depend on the object store.",
+      "decision": {
+        "question": "Will a snapshot include the rows I just inserted?",
+        "answer": "A successful insert can still be waiting to reach storage. Snapshot creation does not flush writes. To include the latest rows, pause writes, flush the collection, and wait for the flush to finish before capture.",
+        "relationships": [
+          "insert-snapshot-capture"
+        ],
+        "evidence": [
+          {
+            "id": "snapshot-capture-design",
+            "label": "Released per-channel capture design",
+            "type": "design",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/docs/design-docs/design_docs/20251114-snapshot_design.md#L37-L60",
+            "symbol": "Creation Workflow",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "snapshot-capture",
+            "label": "Released capture boundary",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/handler.go#L759-L811",
+            "symbol": "ServerHandler.GenSnapshot",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          }
+        ]
+      },
+      "verification": {
+        "status": "reviewed against sources",
+        "date": "2026-11-30",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "sources": [
+        {
+          "id": "struct-import-guard",
+          "label": "Released snapshot import schema check",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/importutilv2/util.go#L31-L69",
+          "symbol": "ValidateImportSchema",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "snapshot-guide",
+          "label": "Milvus snapshot overview and limits",
+          "type": "guide",
+          "url": "https://milvus.io/docs/snapshots.md"
+        },
+        {
+          "id": "snapshot-manage",
+          "label": "Manage snapshots",
+          "type": "guide",
+          "url": "https://milvus.io/docs/manage-snapshots.md"
+        },
+        {
+          "id": "snapshot-external-view",
+          "label": "Snapshot-backed external collections",
+          "type": "guide",
+          "url": "https://milvus.io/docs/snapshot-use-cases.md#data-processing-with-external-collections"
+        },
+        {
+          "id": "snapshot-capture-design",
+          "label": "Released per-channel capture design",
+          "type": "design",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/docs/design-docs/design_docs/20251114-snapshot_design.md#L37-L60",
+          "symbol": "Creation Workflow",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "snapshot-capture",
+          "label": "Released capture boundary",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/handler.go#L759-L811",
+          "symbol": "ServerHandler.GenSnapshot",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "snapshot-restore-target",
+          "label": "Released new-collection requirement",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/snapshot/manager.go#L1022-L1038",
+          "symbol": "Manager.validateRestoreTargetAbsent",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "snapshot-restore-properties",
+          "label": "Released restore schema and properties",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/snapshot/manager.go#L1084-L1125",
+          "symbol": "Manager.RestoreCollection",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "snapshot-go-api",
+          "label": "Released Go restore and export API",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/milvusclient/snapshot.go#L122-L194",
+          "symbol": "RestoreSnapshot, RestoreExternalSnapshot and ExportSnapshot",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "snapshot-external-design",
+          "label": "Released URI restore and export design",
+          "type": "design",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/docs/design-docs/design_docs/20260609-external-snapshot-export-restore.md#L10-L47",
+          "symbol": "Problem and Goals",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "snapshot-pin-limit",
+          "label": "Released snapshot pin limit",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task_snapshot.go#L919-L928",
+          "symbol": "PinSnapshotDataTask.PreExecute",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "snapshot-pin-expiry",
+          "label": "Released snapshot pin expiry",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/snapshot/meta.go#L1574-L1585",
+          "symbol": "SnapshotMeta.PinSnapshot",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "snapshot-drop-cascade",
+          "label": "Released source collection drop and active pins",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/snapshot/meta.go#L719-L754",
+          "symbol": "SnapshotMeta.DropSnapshotsByCollection",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "snapshot-protection-config",
+          "label": "Released maximum compaction protection setting",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/configs/milvus.yaml#L924-L926",
+          "symbol": "dataCoord.snapshot.maxCompactionProtectionSeconds",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "snapshot-protection-validation",
+          "label": "Released compaction protection request validation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/services.go#L2395-L2414",
+          "symbol": "Server.CreateSnapshot",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "snapshot-protection-window",
+          "label": "Released compaction protection and reference lifetime",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/snapshot/meta.go#L1255-L1285",
+          "symbol": "IsSegmentCompactionProtected and IsSegmentGCBlocked",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "snapshot-file-gc",
+          "label": "Released guard against deleting a referenced segment",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/gc/garbage_collector.go#L1060-L1072",
+          "symbol": "IsSegmentGCBlocked in garbage collection",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "snapshot-import-contract",
+          "label": "Released snapshot Import request and target",
+          "type": "design",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/docs/design-docs/design_docs/20260902-snapshot-sourced-storagev3-backup-import.md#L251-L309",
+          "symbol": "Import and Restore contracts",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "snapshot-import-v3",
+          "label": "Released StorageV3 data segment guard",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/bulkimport/snapshot.go#L346-L363",
+          "symbol": "snapshot-source Import storage version validation",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "outgoing": [
+        "snapshot-restore-observes-entity-ttl",
+        "snapshot-restore-observes-collection-ttl",
+        "snapshot-can-delay-compaction"
+      ],
+      "incoming": [
+        "struct-array-limits-snapshot-import",
+        "insert-snapshot-capture",
+        "preview-snapshot-changes-snapshot"
+      ]
     },
     {
       "id": "data-types",
@@ -655,12 +1130,66 @@
       "html": "editions/3.0.6/data-types/array/index.html",
       "markdown": "raw/editions/3.0.6/data-types/array.md",
       "applicability": "A field with element_type and max_capacity. VARCHAR elements also require max_length.",
+      "decision": {
+        "question": "Can a row hold more items than the declared capacity?",
+        "answer": "A row may hold zero through max_capacity items of one scalar type. A fourth tag exceeds a capacity of three. To keep a label and an embedding together for each item, use StructArray.",
+        "relationships": [
+          "struct-array-can-use-array"
+        ],
+        "evidence": [
+          {
+            "id": "type-array-capacity",
+            "label": "Released capacity validation",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L319-L342",
+            "symbol": "getMaxCapacityPerRow",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "type-array-write",
+            "label": "Released ARRAY write length check",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/fieldvalidator/validate_util.go#L1818-L1849",
+            "symbol": "verifyCapacityPerRow",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "type-array-elements",
+            "label": "Released ARRAY element types",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/field_schema.go#L108-L130",
+            "symbol": "ValidateArrayElementType",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "type-struct-schema",
+            "label": "Released StructArray schema validation",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L628-L673",
+            "symbol": "ValidateFieldsInStruct",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          }
+        ]
+      },
       "verification": {
         "status": "reviewed against sources",
-        "date": "2026-11-20",
+        "date": "2026-11-30",
         "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
       },
       "sources": [
+        {
+          "id": "type-struct-schema",
+          "label": "Released StructArray schema validation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L628-L673",
+          "symbol": "ValidateFieldsInStruct",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
         {
           "id": "array-guide",
           "label": "ARRAY guide",
@@ -749,12 +1278,67 @@
       "html": "editions/3.0.6/data-types/bfloat16-vector/index.html",
       "markdown": "raw/editions/3.0.6/data-types/bfloat16-vector.md",
       "applicability": "A dense vector field declared with dim and the bfloat16 representation.",
+      "decision": {
+        "question": "Can I reuse FLOAT16 bytes in this field?",
+        "answer": "BFLOAT16 and FLOAT16_VECTOR both use two bytes per component. Their bit layouts differ. Convert your model output to bfloat16 and keep the declared dimension when supplying vectors for Search.",
+        "relationships": [
+          "float16-compares-bfloat16",
+          "search-can-target-bfloat16-vector"
+        ],
+        "evidence": [
+          {
+            "id": "type-half-representation",
+            "label": "Released float16 and bfloat16 representations",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/vectors.go#L49-L99",
+            "symbol": "Float16Vector and BFloat16Vector",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "vector-dim",
+            "label": "Released dimension validation",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L240-L284",
+            "symbol": "validateDimension",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "type-bfloat-search",
+            "label": "Released BFLOAT16_VECTOR Search test",
+            "type": "test",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_search_v2.py#L203-L234",
+            "symbol": "test_search_bfloat16_vectors",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "half-encodings",
+            "label": "Released half-precision conversion routines",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/convension.go#L115-L154",
+            "symbol": "Float16BytesToFloat32Vector and BFloat16BytesToFloat32Vector",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          }
+        ]
+      },
       "verification": {
         "status": "reviewed against sources",
-        "date": "2026-11-20",
+        "date": "2026-11-30",
         "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
       },
       "sources": [
+        {
+          "id": "half-encodings",
+          "label": "Released half-precision conversion routines",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/convension.go#L115-L154",
+          "symbol": "Float16BytesToFloat32Vector and BFloat16BytesToFloat32Vector",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
         {
           "id": "dense-guide",
           "label": "Dense-vector guide",
@@ -835,9 +1419,45 @@
       "html": "editions/3.0.6/data-types/binary-vector/index.html",
       "markdown": "raw/editions/3.0.6/data-types/binary-vector.md",
       "applicability": "A vector field declared with a bit-count dim divisible by eight.",
+      "decision": {
+        "question": "How many bytes does a 128-dimensional fingerprint need?",
+        "answer": "Supply 16 packed bytes. dim counts bits and must be a multiple of eight. Use the same bit length for Search and a metric supported by the binary index, such as Hamming distance for BIN_FLAT.",
+        "relationships": [
+          "search-can-target-binary-vector"
+        ],
+        "evidence": [
+          {
+            "id": "vector-dim",
+            "label": "Released dimension validation",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L240-L284",
+            "symbol": "validateDimension",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "type-binary-representation",
+            "label": "Released bit-count representation",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/vectors.go#L101-L117",
+            "symbol": "BinaryVector.Dim",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "type-binary-metrics",
+            "label": "Released binary flat index metric test",
+            "type": "test",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/indexparamcheck/bin_flat_checker_test.go#L23-L76",
+            "symbol": "Test_binFlatChecker_CheckTrain",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          }
+        ]
+      },
       "verification": {
         "status": "reviewed against sources",
-        "date": "2026-11-20",
+        "date": "2026-11-30",
         "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
       },
       "sources": [
@@ -920,9 +1540,27 @@
       "html": "editions/3.0.6/data-types/boolean/index.html",
       "markdown": "raw/editions/3.0.6/data-types/boolean.md",
       "applicability": "A scalar flag or an ARRAY element. A nullable field also allows null.",
+      "decision": {
+        "question": "Can I filter a flag using the number zero?",
+        "answer": "Use a Boolean false value in Query. The release rejects integer zero in a Boolean membership filter. On a nullable flag, a missing value is a separate state.",
+        "relationships": [
+          "boolean-filters-query"
+        ],
+        "evidence": [
+          {
+            "id": "type-boolean-query",
+            "label": "Released Boolean Query test",
+            "type": "test",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L1663-L1705",
+            "symbol": "test_milvus_client_query_expr_by_bool_field",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          }
+        ]
+      },
       "verification": {
         "status": "reviewed against sources",
-        "date": "2026-11-20",
+        "date": "2026-11-30",
         "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
       },
       "sources": [
@@ -986,12 +1624,48 @@
       "html": "editions/3.0.6/data-types/double/index.html",
       "markdown": "raw/editions/3.0.6/data-types/double.md",
       "applicability": "An approximate scalar numeric field or ARRAY element requiring more precision than FLOAT.",
+      "decision": {
+        "question": "Is DOUBLE exact enough for a monetary amount?",
+        "answer": "Many decimal fractions round in binary64. If every cent must survive a write and read exactly, store whole cents in INT64 and keep the scaled amount within its signed range.",
+        "relationships": [
+          "double-compares-int64"
+        ],
+        "evidence": [
+          {
+            "id": "type-float-width",
+            "label": "Released FLOAT and DOUBLE validation",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/fieldvalidator/validate_util.go#L1167-L1193",
+            "symbol": "checkFloatFieldData and checkDoubleFieldData",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "type-integer-width",
+            "label": "Released integer write validation",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/fieldvalidator/validate_util.go#L1138-L1165",
+            "symbol": "checkIntegerFieldData and checkLongFieldData",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          }
+        ]
+      },
       "verification": {
         "status": "reviewed against sources",
-        "date": "2026-11-20",
+        "date": "2026-11-30",
         "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
       },
       "sources": [
+        {
+          "id": "type-integer-width",
+          "label": "Released integer write validation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/fieldvalidator/validate_util.go#L1138-L1165",
+          "symbol": "checkIntegerFieldData and checkLongFieldData",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
         {
           "id": "numeric-guide",
           "label": "Boolean and number guide",
@@ -1063,9 +1737,45 @@
       "html": "editions/3.0.6/data-types/float-vector/index.html",
       "markdown": "raw/editions/3.0.6/data-types/float-vector.md",
       "applicability": "A dense vector field declared with dim.",
+      "decision": {
+        "question": "Can I send a 384-component embedding to a 768-dimensional field?",
+        "answer": "Search rejects that dimension mismatch. Each stored embedding and each query vector for this field must have 768 components. Use a field declared for 384 dimensions if that is what your model emits.",
+        "relationships": [
+          "search-targets-float-vector"
+        ],
+        "evidence": [
+          {
+            "id": "vector-dim",
+            "label": "Released dimension validation",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L240-L284",
+            "symbol": "validateDimension",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "search-dim",
+            "label": "Released Search dimension-mismatch test",
+            "type": "test",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_search.py#L480-L496",
+            "symbol": "test_search_param_invalid_dim",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "vector-representation",
+            "label": "Released FloatVector representation",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/vectors.go#L30-L42",
+            "symbol": "FloatVector",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          }
+        ]
+      },
       "verification": {
         "status": "reviewed against sources",
-        "date": "2026-11-20",
+        "date": "2026-11-30",
         "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
       },
       "sources": [
@@ -1138,12 +1848,48 @@
       "html": "editions/3.0.6/data-types/float/index.html",
       "markdown": "raw/editions/3.0.6/data-types/float.md",
       "applicability": "An approximate scalar numeric field or ARRAY element.",
+      "decision": {
+        "question": "Will consecutive large counters stay distinct?",
+        "answer": "16,777,216 and 16,777,217 round to the same FLOAT. DOUBLE keeps those two readings distinct. For exact counts, choose an integer type that covers the full range.",
+        "relationships": [
+          "float-compares-double"
+        ],
+        "evidence": [
+          {
+            "id": "type-float-width",
+            "label": "Released FLOAT and DOUBLE validation",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/fieldvalidator/validate_util.go#L1167-L1193",
+            "symbol": "checkFloatFieldData and checkDoubleFieldData",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "type-integer-width",
+            "label": "Released integer write validation",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/fieldvalidator/validate_util.go#L1138-L1165",
+            "symbol": "checkIntegerFieldData and checkLongFieldData",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          }
+        ]
+      },
       "verification": {
         "status": "reviewed against sources",
-        "date": "2026-11-20",
+        "date": "2026-11-30",
         "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
       },
       "sources": [
+        {
+          "id": "type-integer-width",
+          "label": "Released integer write validation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/fieldvalidator/validate_util.go#L1138-L1165",
+          "symbol": "checkIntegerFieldData and checkLongFieldData",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
         {
           "id": "numeric-guide",
           "label": "Boolean and number guide",
@@ -1213,12 +1959,48 @@
       "html": "editions/3.0.6/data-types/float16-vector/index.html",
       "markdown": "raw/editions/3.0.6/data-types/float16-vector.md",
       "applicability": "A dense vector field declared with dim and the binary16 representation.",
+      "decision": {
+        "question": "What changes if I store embeddings in half precision?",
+        "answer": "Converting to binary16 rounds components and can overflow its finite range. BFLOAT16_VECTOR uses the same two bytes per component with a wider exponent range and fewer precision bits. Choose the encoding when you define the field.",
+        "relationships": [
+          "float16-compares-bfloat16"
+        ],
+        "evidence": [
+          {
+            "id": "type-half-representation",
+            "label": "Released float16 and bfloat16 representations",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/vectors.go#L49-L99",
+            "symbol": "Float16Vector and BFloat16Vector",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "half-encodings",
+            "label": "Released half-precision conversion routines",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/convension.go#L115-L154",
+            "symbol": "Float16BytesToFloat32Vector and BFloat16BytesToFloat32Vector",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          }
+        ]
+      },
       "verification": {
         "status": "reviewed against sources",
-        "date": "2026-11-20",
+        "date": "2026-11-30",
         "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
       },
       "sources": [
+        {
+          "id": "half-encodings",
+          "label": "Released half-precision conversion routines",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/convension.go#L115-L154",
+          "symbol": "Float16BytesToFloat32Vector and BFloat16BytesToFloat32Vector",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
         {
           "id": "dense-guide",
           "label": "Dense-vector guide",
@@ -1292,9 +2074,42 @@
       "html": "editions/3.0.6/data-types/geometry/index.html",
       "markdown": "raw/editions/3.0.6/data-types/geometry.md",
       "applicability": "A field for storing geographic or planar shapes and evaluating spatial predicates.",
+      "decision": {
+        "question": "Can I send a latitude–longitude pair as two numbers?",
+        "answer": "Supply a shape in Well-Known Text. For a geographic point, give longitude first, then latitude. A reversed pair can describe a different place and change whether a spatial Query includes the row.",
+        "relationships": [
+          "geometry-filters-query"
+        ],
+        "evidence": [
+          {
+            "id": "type-geometry-write",
+            "label": "Released WKT validation and storage conversion",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/fieldvalidator/validate_util.go#L1058-L1089",
+            "symbol": "checkGeometryFieldData",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "type-geometry-query",
+            "label": "Released spatial Query with RTREE test",
+            "type": "test",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_geometry.py#L1038-L1059",
+            "symbol": "RTREE spatial Query test",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "geometry-guide",
+            "label": "GEOMETRY guide",
+            "type": "guide",
+            "url": "https://milvus.io/docs/geometry-field.md"
+          }
+        ]
+      },
       "verification": {
         "status": "reviewed against sources",
-        "date": "2026-11-20",
+        "date": "2026-11-30",
         "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
       },
       "sources": [
@@ -1357,9 +2172,36 @@
       "html": "editions/3.0.6/data-types/int16/index.html",
       "markdown": "raw/editions/3.0.6/data-types/int16.md",
       "applicability": "A scalar field or an ARRAY element with a signed 16-bit range.",
+      "decision": {
+        "question": "Will 40,000 fit in this field?",
+        "answer": "40,000 exceeds the INT16 maximum of 32,767 and fails write validation. Use INT32 if readings can grow that large.",
+        "relationships": [
+          "int16-compares-int32"
+        ],
+        "evidence": [
+          {
+            "id": "type-integer-width",
+            "label": "Released integer write validation",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/fieldvalidator/validate_util.go#L1138-L1165",
+            "symbol": "checkIntegerFieldData and checkLongFieldData",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "type-write-checks",
+            "label": "Released Insert validation options",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_insert.go#L337-L345",
+            "symbol": "InsertTask.PreExecute",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          }
+        ]
+      },
       "verification": {
         "status": "reviewed against sources",
-        "date": "2026-11-20",
+        "date": "2026-11-30",
         "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
       },
       "sources": [
@@ -1433,9 +2275,45 @@
       "html": "editions/3.0.6/data-types/int32/index.html",
       "markdown": "raw/editions/3.0.6/data-types/int32.md",
       "applicability": "A scalar field or an ARRAY element with a signed 32-bit range.",
+      "decision": {
+        "question": "Can I store the full range of an unsigned 32-bit counter?",
+        "answer": "INT32 tops out at 2,147,483,647. Use INT64 for a counter that can reach 3,000,000,000, or for a managed collection’s numeric primary key.",
+        "relationships": [
+          "int32-compares-int64"
+        ],
+        "evidence": [
+          {
+            "id": "types-enum",
+            "label": "Released type identifiers",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/field.go#L168-L215",
+            "symbol": "FieldType",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "type-integer-width",
+            "label": "Released integer write validation",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/fieldvalidator/validate_util.go#L1138-L1165",
+            "symbol": "checkIntegerFieldData and checkLongFieldData",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "type-primary-types",
+            "label": "Released primary key type check",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L766-L786",
+            "symbol": "validatePrimaryKey",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          }
+        ]
+      },
       "verification": {
         "status": "reviewed against sources",
-        "date": "2026-11-20",
+        "date": "2026-11-30",
         "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
       },
       "sources": [
@@ -1501,9 +2379,36 @@
       "html": "editions/3.0.6/data-types/int64/index.html",
       "markdown": "raw/editions/3.0.6/data-types/int64.md",
       "applicability": "A scalar field, an ARRAY element or the integer primary field of a managed collection.",
+      "decision": {
+        "question": "Can I use numeric IDs without losing their identity?",
+        "answer": "A numeric primary key accepts signed INT64 values. Preserve all 64 bits through the client. If leading zeroes carry meaning, choose a VARCHAR primary field so that “0042” and “42” stay distinct.",
+        "relationships": [
+          "int64-eligible-primary-key"
+        ],
+        "evidence": [
+          {
+            "id": "type-integer-width",
+            "label": "Released integer write validation",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/fieldvalidator/validate_util.go#L1138-L1165",
+            "symbol": "checkIntegerFieldData and checkLongFieldData",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "type-primary-types",
+            "label": "Released primary key type check",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L766-L786",
+            "symbol": "validatePrimaryKey",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          }
+        ]
+      },
       "verification": {
         "status": "reviewed against sources",
-        "date": "2026-11-20",
+        "date": "2026-11-30",
         "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
       },
       "sources": [
@@ -1570,9 +2475,45 @@
       "html": "editions/3.0.6/data-types/int8-vector/index.html",
       "markdown": "raw/editions/3.0.6/data-types/int8-vector.md",
       "applicability": "A dense vector field declared with dim and populated with signed 8-bit components.",
+      "decision": {
+        "question": "Can I use unsigned byte embeddings here?",
+        "answer": "Each component must represent a signed value from −128 to 127. Use the same encoding and dimension at write time and in Search, with an index that accepts INT8_VECTOR.",
+        "relationships": [
+          "search-can-target-int8-vector"
+        ],
+        "evidence": [
+          {
+            "id": "type-int8-vector",
+            "label": "Released signed-byte vector representation",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/vectors.go#L135-L151",
+            "symbol": "Int8Vector",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "type-int8-index",
+            "label": "Released INT8_VECTOR index checks",
+            "type": "test",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_index.py#L200-L246",
+            "symbol": "test_milvus_client_int8_vector_create_not_supported_cpu_index",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "vector-dim",
+            "label": "Released dimension validation",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L240-L284",
+            "symbol": "validateDimension",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          }
+        ]
+      },
       "verification": {
         "status": "reviewed against sources",
-        "date": "2026-11-20",
+        "date": "2026-11-30",
         "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
       },
       "sources": [
@@ -1655,9 +2596,36 @@
       "html": "editions/3.0.6/data-types/int8/index.html",
       "markdown": "raw/editions/3.0.6/data-types/int8.md",
       "applicability": "A scalar field or an ARRAY element whose full range fits signed eight bits.",
+      "decision": {
+        "question": "Can I store an unsigned byte from 0 to 255?",
+        "answer": "INT8 ends at 127. A value of 128 fails write validation. Choose INT16 if the source can produce values through 255.",
+        "relationships": [
+          "int8-compares-int16"
+        ],
+        "evidence": [
+          {
+            "id": "type-integer-width",
+            "label": "Released integer write validation",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/fieldvalidator/validate_util.go#L1138-L1165",
+            "symbol": "checkIntegerFieldData and checkLongFieldData",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "type-write-checks",
+            "label": "Released Insert validation options",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_insert.go#L337-L345",
+            "symbol": "InsertTask.PreExecute",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          }
+        ]
+      },
       "verification": {
         "status": "reviewed against sources",
-        "date": "2026-11-20",
+        "date": "2026-11-30",
         "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
       },
       "sources": [
@@ -1741,9 +2709,27 @@
       "html": "editions/3.0.6/data-types/json/index.html",
       "markdown": "raw/editions/3.0.6/data-types/json.md",
       "applicability": "A declared JSON field. Path filters evaluate the stored document.",
+      "decision": {
+        "question": "Does a missing list of tags count as an empty list?",
+        "answer": "An empty array matches a length-of-zero test. A missing path or a scalar at that path makes the test unknown, so Query excludes the row. Store an empty array when zero tags is the intended meaning.",
+        "relationships": [
+          "json-path-filters-query"
+        ],
+        "evidence": [
+          {
+            "id": "type-json-path",
+            "label": "Released JSON path filtering test",
+            "type": "test",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/expressions/test_milvus_client_json_filtering.py#L216-L247",
+            "symbol": "test_json_array_missing_path_unknown_query and test_varchar_missing_path_unknown_query",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          }
+        ]
+      },
       "verification": {
         "status": "reviewed against sources",
-        "date": "2026-11-20",
+        "date": "2026-11-30",
         "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
       },
       "sources": [
@@ -1818,9 +2804,45 @@
       "html": "editions/3.0.6/data-types/sparse-vector/index.html",
       "markdown": "raw/editions/3.0.6/data-types/sparse-vector.md",
       "applicability": "A sparse vector field with no dim, supplied by the application or generated by a function such as BM25.",
+      "decision": {
+        "question": "Do all sparse vectors need the same number of entries?",
+        "answer": "Omit dim. Rows can have different numbers of coordinates, and the encoded indices must be unique and increasing. For Search with application-supplied sparse embeddings, use non-negative weights and inner product.",
+        "relationships": [
+          "sparse-vector-searchable"
+        ],
+        "evidence": [
+          {
+            "id": "vector-dim",
+            "label": "Released dimension validation",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L240-L284",
+            "symbol": "validateDimension",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "type-sparse-values",
+            "label": "Released sparse coordinate validation",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/schema.go#L3883-L3908",
+            "symbol": "ValidateSparseFloatRows",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "type-sparse-metric",
+            "label": "Released sparse metric validation test",
+            "type": "test",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_sparse_inverted_index.py#L1042-L1057",
+            "symbol": "test_sparse_index_rejects_unsupported_metric",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          }
+        ]
+      },
       "verification": {
         "status": "reviewed against sources",
-        "date": "2026-11-20",
+        "date": "2026-11-30",
         "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
       },
       "sources": [
@@ -1907,12 +2929,93 @@
       "html": "editions/3.0.6/data-types/struct-array/index.html",
       "markdown": "raw/editions/3.0.6/data-types/struct-array.md",
       "applicability": "An ARRAY whose element type is STRUCT, with a declared struct_schema and max_capacity.",
+      "decision": {
+        "question": "Can a chunk omit its embedding?",
+        "answer": "A chunk may omit a subfield only when that subfield allows null elements. A nullable parent allows the whole chunk list to be null. Element-nullable subfields also prevent snapshot-sourced import into that target in 3.0.6.",
+        "relationships": [
+          "struct-array-limits-snapshot-import"
+        ],
+        "evidence": [
+          {
+            "id": "struct-import-guard",
+            "label": "Released snapshot import schema check",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/importutilv2/util.go#L31-L69",
+            "symbol": "ValidateImportSchema",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "struct-native-list",
+            "label": "Released element and nested array layout check",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/field_schema.go#L247-L261",
+            "symbol": "IsNativeListArrayField",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "struct-import-test",
+            "label": "Released StructArray import rejection test",
+            "type": "test",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task_import_test.go#L723-L775",
+            "symbol": "TestImportTask_PreExecuteRejectsNativeListArraySchema",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "type-struct-omission",
+            "label": "Released StructArray subfield filling",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/struct_subfield_fill.go#L45-L117",
+            "symbol": "validateStructSubFieldNames and fillOmittedStructSubFields",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "type-struct-shape",
+            "label": "Released StructArray capacity and parent null rules",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L685-L763",
+            "symbol": "validateStructArrayFieldMaxCapacity and validateStructArrayField",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          }
+        ]
+      },
       "verification": {
         "status": "reviewed against sources",
-        "date": "2026-11-20",
+        "date": "2026-11-30",
         "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
       },
       "sources": [
+        {
+          "id": "struct-import-guard",
+          "label": "Released snapshot import schema check",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/importutilv2/util.go#L31-L69",
+          "symbol": "ValidateImportSchema",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "struct-native-list",
+          "label": "Released element and nested array layout check",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/field_schema.go#L247-L261",
+          "symbol": "IsNativeListArrayField",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "struct-import-test",
+          "label": "Released StructArray import rejection test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task_import_test.go#L723-L775",
+          "symbol": "TestImportTask_PreExecuteRejectsNativeListArraySchema",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
         {
           "id": "struct-array-guide",
           "label": "StructArray overview",
@@ -1981,7 +3084,8 @@
         }
       ],
       "outgoing": [
-        "struct-array-can-use-array"
+        "struct-array-can-use-array",
+        "struct-array-limits-snapshot-import"
       ],
       "incoming": [
         "struct-array-search-elements"
@@ -2009,12 +3113,67 @@
       "html": "editions/3.0.6/data-types/text/index.html",
       "markdown": "raw/editions/3.0.6/data-types/text.md",
       "applicability": "A managed collection with Storage V3 enabled through common.storage.useLoonFFI.",
+      "decision": {
+        "question": "Can I use TEXT for a category I filter by exact value?",
+        "answer": "Use VARCHAR for an exact category filter. TEXT requires Storage V3 in this release. For word matching, enable the analyzer and match support, then use TEXT_MATCH in Query.",
+        "relationships": [
+          "text-compares-varchar",
+          "text-filters-query"
+        ],
+        "evidence": [
+          {
+            "id": "type-text-storage",
+            "label": "Released TEXT storage requirement",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L100-L105",
+            "symbol": "validateTextStorageV3Enabled",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "type-text-filter",
+            "label": "Released TEXT filter guard",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/parser/planparserv2/parser_visitor.go#L101-L114",
+            "symbol": "field lookup with allowText",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "type-text-match",
+            "label": "Released TEXT_MATCH setup test",
+            "type": "test",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_text_lob.py#L2295-L2327",
+            "symbol": "test_text_lob_text_match_requires_enable_match",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "type-varchar-schema",
+            "label": "Released max_length schema validation",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L287-L316",
+            "symbol": "validateMaxLengthPerRow",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          }
+        ]
+      },
       "verification": {
         "status": "reviewed against sources",
-        "date": "2026-11-20",
+        "date": "2026-11-30",
         "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
       },
       "sources": [
+        {
+          "id": "type-varchar-schema",
+          "label": "Released max_length schema validation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L287-L316",
+          "symbol": "validateMaxLengthPerRow",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
         {
           "id": "text-guide",
           "label": "TEXT guide",
@@ -2131,12 +3290,93 @@
       "html": "editions/3.0.6/data-types/timestamptz/index.html",
       "markdown": "raw/editions/3.0.6/data-types/timestamptz.md",
       "applicability": "A field defined in the collection schema.",
+      "decision": {
+        "question": "Will a timestamp automatically expire a row?",
+        "answer": "A timestamp records an instant. For Entity-level TTL, set the managed collection’s ttl_field to this field. Its value then supplies that row’s deadline for Search and Query.",
+        "relationships": [
+          "entity-ttl-requires-timestamptz"
+        ],
+        "evidence": [
+          {
+            "id": "ttl-validation",
+            "label": "Released field validation",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L342-L358",
+            "symbol": "validateTTLField",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "ttl-properties",
+            "label": "Released property names",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/common/common.go#L379-L390",
+            "symbol": "CollectionTTLFieldKey and CollectionTTLConfigKey",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "ttl-query",
+            "label": "Released Query test",
+            "type": "test",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L1156-L1197",
+            "symbol": "test_query_filter_expired_entity_data",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "ttl-search",
+            "label": "Released Search tests",
+            "type": "test",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L1200-L1301",
+            "symbol": "test_search_filter_expired_entity_data and test_search_without_filter_expired_entity_data",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          }
+        ]
+      },
       "verification": {
         "status": "reviewed against sources",
-        "date": "2026-11-20",
+        "date": "2026-11-30",
         "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
       },
       "sources": [
+        {
+          "id": "ttl-validation",
+          "label": "Released field validation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L342-L358",
+          "symbol": "validateTTLField",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "ttl-properties",
+          "label": "Released property names",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/common/common.go#L379-L390",
+          "symbol": "CollectionTTLFieldKey and CollectionTTLConfigKey",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "ttl-query",
+          "label": "Released Query test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L1156-L1197",
+          "symbol": "test_query_filter_expired_entity_data",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "ttl-search",
+          "label": "Released Search tests",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L1200-L1301",
+          "symbol": "test_search_filter_expired_entity_data and test_search_without_filter_expired_entity_data",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
         {
           "id": "timestamp-guide",
           "label": "TIMESTAMPTZ guide",
@@ -2208,9 +3448,45 @@
       "html": "editions/3.0.6/data-types/varchar/index.html",
       "markdown": "raw/editions/3.0.6/data-types/varchar.md",
       "applicability": "A string field with max_length. It can serve as the primary field of a managed collection.",
+      "decision": {
+        "question": "Does a four-character label fit a four-byte field?",
+        "answer": "Count UTF-8 bytes. Four ASCII letters fit, while three two-byte characters exceed a max_length of four. Set a byte budget for application-supplied strings, including a VARCHAR primary key.",
+        "relationships": [
+          "varchar-eligible-primary-key"
+        ],
+        "evidence": [
+          {
+            "id": "type-varchar-schema",
+            "label": "Released max_length schema validation",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L287-L316",
+            "symbol": "validateMaxLengthPerRow",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "type-varchar-write",
+            "label": "Released VARCHAR length check",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/fieldvalidator/validate_util.go#L1020-L1056",
+            "symbol": "checkVarCharFieldData and checkTextFieldData",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "type-primary-types",
+            "label": "Released primary key type check",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L766-L786",
+            "symbol": "validatePrimaryKey",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          }
+        ]
+      },
       "verification": {
         "status": "reviewed against sources",
-        "date": "2026-11-20",
+        "date": "2026-11-30",
         "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
       },
       "sources": [
@@ -2300,9 +3576,46 @@
       "html": "editions/3.0.6/operations/delete/index.html",
       "markdown": "raw/editions/3.0.6/operations/delete.md",
       "applicability": "Managed collections. General filters that read matching rows need the target loaded in 3.0.6.",
+      "decision": {
+        "question": "Must I load the collection before deleting rows?",
+        "answer": "A direct primary-key equality or membership delete can run unloaded. For a filter such as product status, load the collection first so Milvus can find the matching keys. A later compaction can reclaim their storage.",
+        "relationships": [
+          "delete-filter-requires-load",
+          "delete-reclaimed-by-compaction"
+        ],
+        "evidence": [
+          {
+            "id": "delete-simple",
+            "label": "Released primary-key Delete paths",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_delete.go#L702-L757",
+            "symbol": "simpleDelete and getPrimaryKeysFromPlan",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "delete-reads",
+            "label": "Released expression Delete read path",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_delete.go#L643-L699",
+            "symbol": "DeleteRunner.complexDelete",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "compaction-filter",
+            "label": "Released compaction row filter",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/compaction/entity_filter.go#L50-L67",
+            "symbol": "EntityFilterImpl.Filtered",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          }
+        ]
+      },
       "verification": {
         "status": "reviewed against sources",
-        "date": "2026-11-20",
+        "date": "2026-11-30",
         "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
       },
       "sources": [
@@ -2388,12 +3701,66 @@
       "html": "editions/3.0.6/operations/get/index.html",
       "markdown": "raw/editions/3.0.6/operations/get.md",
       "applicability": "A loaded collection or partition, with keys of the collection’s primary-field type.",
+      "decision": {
+        "question": "Can I fetch a product if I only know its category?",
+        "answer": "Get needs one or more known primary keys in a loaded collection. Use Query to select products by category. Specify the fields you want returned in either case.",
+        "relationships": [
+          "get-compares-query"
+        ],
+        "evidence": [
+          {
+            "id": "get-query",
+            "label": "Released Get delegation to Query",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/milvusclient/read.go#L427-L429",
+            "symbol": "Client.Get",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "get-fields",
+            "label": "Released Get projection test",
+            "type": "test",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L4714-L4750",
+            "symbol": "test_milvus_client_get_output_fields",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "query-scalars",
+            "label": "Released scalar-filter Query test",
+            "type": "test",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L1608-L1660",
+            "symbol": "test_milvus_client_query_expr_non_primary_fields",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "query-unloaded",
+            "label": "Released unloaded Query test",
+            "type": "test",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L4416-L4444",
+            "symbol": "test_milvus_client_query_without_loading",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          }
+        ]
+      },
       "verification": {
         "status": "reviewed against sources",
-        "date": "2026-11-20",
+        "date": "2026-11-30",
         "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
       },
       "sources": [
+        {
+          "id": "query-scalars",
+          "label": "Released scalar-filter Query test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L1608-L1660",
+          "symbol": "test_milvus_client_query_expr_non_primary_fields",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
         {
           "id": "query-guide",
           "label": "Query guide",
@@ -2430,7 +3797,8 @@
       ],
       "outgoing": [
         "get-uses-primary-key",
-        "get-requires-load"
+        "get-requires-load",
+        "get-compares-query"
       ],
       "incoming": []
     },
@@ -2455,12 +3823,66 @@
       "html": "editions/3.0.6/operations/insert/index.html",
       "markdown": "raw/editions/3.0.6/operations/insert.md",
       "applicability": "Managed collections accepting writes, including a collection that is unloaded.",
+      "decision": {
+        "question": "Will inserting the same product ID twice update it?",
+        "answer": "Standard Insert can leave two rows with the same application-supplied ID. Use Upsert to replace the row or update selected fields.",
+        "relationships": [
+          "insert-compares-upsert"
+        ],
+        "evidence": [
+          {
+            "id": "duplicate-pk",
+            "label": "Released duplicate-key and deletion test",
+            "type": "test",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L6007-L6055",
+            "symbol": "test_milvus_client_count_duplicate_ids",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "upsert-prep",
+            "label": "Released Upsert mode routing",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert.go#L317-L373",
+            "symbol": "UpsertTask.prepareUpsert",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "upsert-partial-auto-id",
+            "label": "Released partial AutoID merge test",
+            "type": "test",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert_test.go#L2874-L2929",
+            "symbol": "TestPartialUpdateAutoIDPreservesOmittedFields",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          }
+        ]
+      },
       "verification": {
         "status": "reviewed against sources",
-        "date": "2026-11-20",
+        "date": "2026-11-30",
         "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
       },
       "sources": [
+        {
+          "id": "upsert-prep",
+          "label": "Released Upsert mode routing",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert.go#L317-L373",
+          "symbol": "UpsertTask.prepareUpsert",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "upsert-partial-auto-id",
+          "label": "Released partial AutoID merge test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert_test.go#L2874-L2929",
+          "symbol": "TestPartialUpdateAutoIDPreservesOmittedFields",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
         {
           "id": "insert-guide",
           "label": "Insert guide",
@@ -2505,7 +3927,9 @@
         }
       ],
       "outgoing": [
-        "insert-uses-primary-key"
+        "insert-uses-primary-key",
+        "insert-compares-upsert",
+        "insert-snapshot-capture"
       ],
       "incoming": []
     },
@@ -2531,12 +3955,93 @@
       "html": "editions/3.0.6/operations/query/index.html",
       "markdown": "raw/editions/3.0.6/operations/query.md",
       "applicability": "A loaded collection or partition with the requested filter and output fields available.",
+      "decision": {
+        "question": "How far can I page through matching rows?",
+        "answer": "For paginated Query, offset plus limit can reach 16,384 by default in ordinary mode. The cap applies even if more rows match. If you already know the primary keys, use Get to retrieve those rows directly.",
+        "relationships": [
+          "get-compares-query"
+        ],
+        "evidence": [
+          {
+            "id": "query-page-window",
+            "label": "Released paginated Query check",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dql/task_query.go#L468-L492",
+            "symbol": "parseQueryParams",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "query-window-config",
+            "label": "Released Query limits by collection mode",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/paramtable/quota_param.go#L1478-L1493",
+            "symbol": "MaxQueryResultWindow and LargeMaxQueryResultWindow",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "get-fields",
+            "label": "Released Get projection test",
+            "type": "test",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L4714-L4750",
+            "symbol": "test_milvus_client_get_output_fields",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "get-query",
+            "label": "Released Get delegation to Query",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/milvusclient/read.go#L427-L429",
+            "symbol": "Client.Get",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          }
+        ]
+      },
       "verification": {
         "status": "reviewed against sources",
-        "date": "2026-11-20",
+        "date": "2026-11-30",
         "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
       },
       "sources": [
+        {
+          "id": "query-page-window",
+          "label": "Released paginated Query check",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dql/task_query.go#L468-L492",
+          "symbol": "parseQueryParams",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "query-window-config",
+          "label": "Released Query limits by collection mode",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/paramtable/quota_param.go#L1478-L1493",
+          "symbol": "MaxQueryResultWindow and LargeMaxQueryResultWindow",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "get-fields",
+          "label": "Released Get projection test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L4714-L4750",
+          "symbol": "test_milvus_client_get_output_fields",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "get-query",
+          "label": "Released Get delegation to Query",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/milvusclient/read.go#L427-L429",
+          "symbol": "Client.Get",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
         {
           "id": "query-guide",
           "label": "Query guide",
@@ -2580,7 +4085,8 @@
         "boolean-filters-query",
         "geometry-filters-query",
         "json-path-filters-query",
-        "text-filters-query"
+        "text-filters-query",
+        "get-compares-query"
       ]
     },
     {
@@ -2588,7 +4094,7 @@
       "parent": "operations",
       "kind": "leaf",
       "title": "Search",
-      "definition": "Ranks similar entities for a query vector.",
+      "definition": "Ranks entities by similarity or, for BM25 full-text search, by relevance to the query text.",
       "edition": "3.0.6",
       "aliases": [
         "nearest vectors",
@@ -2605,18 +4111,87 @@
       ],
       "html": "editions/3.0.6/operations/search/index.html",
       "markdown": "raw/editions/3.0.6/operations/search.md",
-      "applicability": "A loaded vector field with a compatible index, input vector and metric.",
+      "applicability": "A loaded, indexed vector field. The field and any search function determine the input.",
+      "decision": {
+        "question": "Do I need to send a vector if I already have a product ID?",
+        "answer": "For a stored embedding, supply the existing primary key using ids and select its vector field. Milvus ranks neighbors using that row’s vector. Send either IDs or query data in one request.",
+        "relationships": [
+          "search-uses-existing-primary-key"
+        ],
+        "evidence": [
+          {
+            "id": "search-pk-input",
+            "label": "Released search by stored primary key",
+            "type": "test",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_search_by_pk.py#L168-L200",
+            "symbol": "test_search_by_pk_float_vectors",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "search-pk-exclusive",
+            "label": "Released mutually exclusive search inputs",
+            "type": "test",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_search_by_pk.py#L462-L490",
+            "symbol": "test_search_by_pk_with_both_ids_and_vectors",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          }
+        ]
+      },
       "verification": {
         "status": "reviewed against sources",
-        "date": "2026-11-20",
+        "date": "2026-11-30",
         "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
       },
       "sources": [
+        {
+          "id": "search-pk-input",
+          "label": "Released search by stored primary key",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_search_by_pk.py#L168-L200",
+          "symbol": "test_search_by_pk_float_vectors",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "search-pk-exclusive",
+          "label": "Released mutually exclusive search inputs",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_search_by_pk.py#L462-L490",
+          "symbol": "test_search_by_pk_with_both_ids_and_vectors",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "search-page-window",
+          "label": "Released Search pagination check",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dql/search_util.go#L530-L551",
+          "symbol": "parseSearchInfo",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "search-window-config",
+          "label": "Released Search limits by collection mode",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/paramtable/quota_param.go#L1445-L1465",
+          "symbol": "TopKLimit and LargeTopKLimit",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
         {
           "id": "search-guide",
           "label": "Basic vector search guide",
           "type": "guide",
           "url": "https://milvus.io/docs/single-vector-search.md"
+        },
+        {
+          "id": "full-text-search-guide",
+          "label": "Full-text search guide",
+          "type": "guide",
+          "url": "https://milvus.io/docs/full-text-search.md"
         },
         {
           "id": "search-dim",
@@ -2653,6 +4228,42 @@
           "symbol": "FloatVector",
           "edition": "3.0.6",
           "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-binary-representation",
+          "label": "Released bit-count representation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/vectors.go#L101-L117",
+          "symbol": "BinaryVector.Dim",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "vector-dim",
+          "label": "Released dimension validation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L240-L284",
+          "symbol": "validateDimension",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-sparse-metric",
+          "label": "Released sparse metric validation test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_sparse_inverted_index.py#L1042-L1057",
+          "symbol": "test_sparse_index_rejects_unsupported_metric",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "type-text-bm25",
+          "label": "Released TEXT to BM25 test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_text_lob.py#L1033-L1085",
+          "symbol": "test_text_lob_bm25_search_and_filter",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
         }
       ],
       "outgoing": [
@@ -2663,7 +4274,8 @@
         "search-can-target-int8-vector",
         "search-can-target-binary-vector",
         "struct-array-search-elements",
-        "sparse-vector-searchable"
+        "sparse-vector-searchable",
+        "search-uses-existing-primary-key"
       ],
       "incoming": [
         "collection-ttl-affects-search",
@@ -2693,12 +4305,57 @@
       "html": "editions/3.0.6/operations/upsert/index.html",
       "markdown": "raw/editions/3.0.6/operations/upsert.md",
       "applicability": "Managed collections. Read-dependent modes require a loaded collection in 3.0.6.",
+      "decision": {
+        "question": "Can I send just the price of an existing product?",
+        "answer": "Send the key and price with partial_update enabled. Other fields keep their values. In 3.0.6, load the collection first for this read. A full replacement applies insertion rules to omitted fields.",
+        "relationships": [
+          "upsert-requires-load"
+        ],
+        "evidence": [
+          {
+            "id": "upsert-prep",
+            "label": "Released Upsert mode routing",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert.go#L317-L373",
+            "symbol": "UpsertTask.prepareUpsert",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "upsert-partial-auto-id",
+            "label": "Released partial AutoID merge test",
+            "type": "test",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert_test.go#L2874-L2929",
+            "symbol": "TestPartialUpdateAutoIDPreservesOmittedFields",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "insert-omissions",
+            "label": "Released Insert default-value test",
+            "type": "test",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_insert.py#L2421-L2496",
+            "symbol": "test_insert_one_field_using_default_value",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          }
+        ]
+      },
       "verification": {
         "status": "reviewed against sources",
-        "date": "2026-11-20",
+        "date": "2026-11-30",
         "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
       },
       "sources": [
+        {
+          "id": "insert-omissions",
+          "label": "Released Insert default-value test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_insert.py#L2421-L2496",
+          "symbol": "test_insert_one_field_using_default_value",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
         {
           "id": "upsert-guide",
           "label": "Upsert guide",
@@ -2756,6 +4413,7 @@
         "upsert-requires-load"
       ],
       "incoming": [
+        "insert-compares-upsert",
         "preview-auto-load-changes-upsert"
       ]
     },
@@ -2778,7 +4436,7 @@
       "parent": "milvus",
       "kind": "branch",
       "title": "Data lifecycle",
-      "definition": "Review changes to segment rewrites and background work on master.",
+      "definition": "Review changes to snapshots, segment rewrites, and background work on master.",
       "edition": "preview",
       "aliases": [],
       "trail": [
@@ -2812,9 +4470,45 @@
       "html": "preview/data-lifecycle/compaction/index.html",
       "markdown": "raw/preview/data-lifecycle/compaction.md",
       "applicability": "Reviewed master snapshot. The target rewrite path, backlog cap, deferred Bloom-filter sizing and segment pruning have separate controls.",
+      "decision": {
+        "question": "Can a manual rewrite be executing with zero plans?",
+        "answer": "With target-based compaction enabled, a plain manual request can stay active before a plan exists. A snapshot protection window can keep a matching segment waiting. Check the target status as well as the plan count.",
+        "relationships": [
+          "preview-snapshot-can-delay-target-compaction"
+        ],
+        "evidence": [
+          {
+            "id": "preview-compaction-controls",
+            "label": "Master target and backlog controls",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/configs/milvus.yaml#L921-L939",
+            "symbol": "dataCoord.compaction",
+            "edition": "preview",
+            "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
+          },
+          {
+            "id": "preview-compaction-status-test",
+            "label": "Master target state tests",
+            "type": "test",
+            "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datacoord/compaction/inspector_test.go#L253-L275",
+            "symbol": "TestGetCompactionInfoUsesTargetRuntimeState",
+            "edition": "preview",
+            "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
+          },
+          {
+            "id": "preview-compaction-target-snapshot",
+            "label": "Master test for a protected segment",
+            "type": "test",
+            "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datacoord/compaction/targets/reconciler_test.go#L303-L337",
+            "symbol": "TestCompactionTargetReconcilerWaitsForSnapshotCreatedAfterTarget",
+            "edition": "preview",
+            "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
+          }
+        ]
+      },
       "verification": {
         "status": "reviewed against sources",
-        "date": "2026-11-25",
+        "date": "2026-11-30",
         "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
       },
       "sources": [
@@ -2973,6 +4667,167 @@
         "preview-target-changes-compaction",
         "preview-compaction-can-cluster-by-timestamptz"
       ],
+      "incoming": [
+        "preview-snapshot-can-delay-target-compaction"
+      ]
+    },
+    {
+      "id": "snapshot",
+      "parent": "data-lifecycle",
+      "kind": "leaf",
+      "title": "Snapshot changes",
+      "definition": "Extends snapshot-sourced Import to StorageV2 and mixed snapshots, and fixes restore of evolved StructArray schemas.",
+      "edition": "preview",
+      "aliases": [
+        "snapshot",
+        "mixed V2 V3 snapshot import",
+        "snapshot metadata key",
+        "bucket-relative snapshot import",
+        "restore snapshot",
+        "snapshot struct evolution"
+      ],
+      "trail": [
+        "Preview · master",
+        "Data lifecycle",
+        "Snapshot changes"
+      ],
+      "html": "preview/data-lifecycle/snapshot/index.html",
+      "markdown": "raw/preview/data-lifecycle/snapshot.md",
+      "applicability": "Snapshot-sourced Import and snapshot restore at the reviewed master revision.",
+      "decision": {
+        "question": "Can I import a snapshot containing both V2 and V3 segments?",
+        "answer": "The pinned master accepts a mix of Storage V2 and V3 data segments when importing into an existing compatible collection. Version 1 is unsupported. Snapshot · Released 3.0.6 accepts only V3 data segments on this import path.",
+        "relationships": [
+          "preview-snapshot-changes-snapshot"
+        ],
+        "evidence": [
+          {
+            "id": "preview-snapshot-import-formats",
+            "label": "Master StorageV2 and StorageV3 data segment admission",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datacoord/bulkimport/snapshot.go#L371-L400",
+            "symbol": "Snapshot Import data segment expansion",
+            "edition": "preview",
+            "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
+          },
+          {
+            "id": "snapshot-import-v3",
+            "label": "Released StorageV3 data segment guard",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/bulkimport/snapshot.go#L346-L363",
+            "symbol": "snapshot-source Import storage version validation",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "preview-snapshot-import-schema",
+            "label": "Master snapshot Import schema checks",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datacoord/bulkimport/snapshot.go#L794-L860",
+            "symbol": "validateSnapshotSchema",
+            "edition": "preview",
+            "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
+          }
+        ]
+      },
+      "verification": {
+        "status": "reviewed against sources",
+        "date": "2026-11-30",
+        "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
+      },
+      "sources": [
+        {
+          "id": "snapshot-import-v3",
+          "label": "Released StorageV3 data segment guard",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/bulkimport/snapshot.go#L346-L363",
+          "symbol": "snapshot-source Import storage version validation",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "preview-snapshot-import-v2-pr",
+          "label": "Master StorageV2 and mixed snapshot Import change",
+          "type": "guide",
+          "url": "https://github.com/milvus-io/milvus/pull/55175"
+        },
+        {
+          "id": "preview-snapshot-import-key-pr",
+          "label": "Master bucket-relative snapshot Import change",
+          "type": "guide",
+          "url": "https://github.com/milvus-io/milvus/pull/55620"
+        },
+        {
+          "id": "preview-snapshot-schema-pr",
+          "label": "Master snapshot Import target schema validation change",
+          "type": "guide",
+          "url": "https://github.com/milvus-io/milvus/pull/55370"
+        },
+        {
+          "id": "preview-snapshot-struct-pr",
+          "label": "Master StructArray origin-marker restore fix",
+          "type": "guide",
+          "url": "https://github.com/milvus-io/milvus/pull/55759"
+        },
+        {
+          "id": "preview-snapshot-import-storage",
+          "label": "Master snapshot Import storage formats",
+          "type": "design",
+          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/docs/design-docs/design_docs/20260902-snapshot-sourced-storagev3-backup-import.md#L46-L79",
+          "symbol": "Decision Summary",
+          "edition": "preview",
+          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
+        },
+        {
+          "id": "preview-snapshot-import-formats",
+          "label": "Master StorageV2 and StorageV3 data segment admission",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datacoord/bulkimport/snapshot.go#L371-L400",
+          "symbol": "Snapshot Import data segment expansion",
+          "edition": "preview",
+          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
+        },
+        {
+          "id": "preview-snapshot-import-keys",
+          "label": "Master metadata URI and bucket-relative key rules",
+          "type": "design",
+          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/docs/design-docs/design_docs/20260902-snapshot-sourced-storagev3-backup-import.md#L316-L333",
+          "symbol": "Snapshot Import source path contract",
+          "edition": "preview",
+          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
+        },
+        {
+          "id": "preview-snapshot-import-schema",
+          "label": "Master snapshot Import schema checks",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datacoord/bulkimport/snapshot.go#L794-L860",
+          "symbol": "validateSnapshotSchema",
+          "edition": "preview",
+          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
+        },
+        {
+          "id": "preview-snapshot-struct-test",
+          "label": "Master StructArray restore integration test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/tests/integration/import/struct_evolution_restore_test.go#L216-L277",
+          "symbol": "StructEvolutionRestoreV3Suite",
+          "edition": "preview",
+          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
+        },
+        {
+          "id": "preview-compaction-target-snapshot",
+          "label": "Master test for a protected segment",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datacoord/compaction/targets/reconciler_test.go#L303-L337",
+          "symbol": "TestCompactionTargetReconcilerWaitsForSnapshotCreatedAfterTarget",
+          "edition": "preview",
+          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
+        }
+      ],
+      "outgoing": [
+        "preview-snapshot-changes-snapshot",
+        "preview-snapshot-can-delay-target-compaction"
+      ],
       "incoming": []
     },
     {
@@ -3012,9 +4867,54 @@
       "html": "preview/operations/write-auto-load/index.html",
       "markdown": "raw/preview/operations/write-auto-load.md",
       "applicability": "Merged master preview with proxy.enableAutoLoad enabled, for expression deletes that need a read, partial upserts and full AutoID upserts.",
+      "decision": {
+        "question": "Will an unloaded collection accept a partial upsert?",
+        "answer": "On this master revision, enable proxy.enableAutoLoad to let a partial upsert load the collection for its read. The default is off. Upsert · Released 3.0.6 requires the collection to be loaded before that operation.",
+        "relationships": [
+          "preview-auto-load-changes-upsert"
+        ],
+        "evidence": [
+          {
+            "id": "preview-config",
+            "label": "Master auto-load setting",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/configs/milvus.yaml#L483-L487",
+            "symbol": "proxy.enableAutoLoad",
+            "edition": "preview",
+            "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
+          },
+          {
+            "id": "preview-upsert",
+            "label": "Master Upsert read retry",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/proxy/dml/task_upsert.go#L250-L283",
+            "symbol": "UpsertTask retrieve path",
+            "edition": "preview",
+            "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
+          },
+          {
+            "id": "preview-tests",
+            "label": "Master public-handler auto-load tests",
+            "type": "test",
+            "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/proxy/dml_auto_load_test.go#L153-L238",
+            "symbol": "TestDMLReadLoadsUnloadedCollection, TestDMLReadRetriesAfterRelease, TestDMLWithoutReadDoesNotLoad, TestDMLReadWithAutoLoadDisabled",
+            "edition": "preview",
+            "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
+          },
+          {
+            "id": "upsert-prep",
+            "label": "Released Upsert mode routing",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert.go#L317-L373",
+            "symbol": "UpsertTask.prepareUpsert",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          }
+        ]
+      },
       "verification": {
         "status": "reviewed against sources",
-        "date": "2026-11-25",
+        "date": "2026-11-30",
         "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
       },
       "sources": [
@@ -3099,6 +4999,11 @@
   "relationships": [
     {
       "id": "collection-ttl-affects-search",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
       "predicate": "affects_results_of",
       "target": "search",
       "explanation": "Search excludes eligible rows once their retention interval has elapsed.",
@@ -3118,11 +5023,6 @@
       "edition": "3.0.6",
       "targetEdition": "3.0.6",
       "from": "collection-ttl",
-      "review": {
-        "status": "reviewed against sources",
-        "date": "2026-11-20",
-        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-      },
       "labels": {
         "forward": "Changes results of",
         "inverse": "Results affected by"
@@ -3133,6 +5033,11 @@
     },
     {
       "id": "collection-ttl-affects-query",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
       "predicate": "affects_results_of",
       "target": "query",
       "explanation": "Query excludes expired rows even when they match its filter.",
@@ -3152,11 +5057,6 @@
       "edition": "3.0.6",
       "targetEdition": "3.0.6",
       "from": "collection-ttl",
-      "review": {
-        "status": "reviewed against sources",
-        "date": "2026-11-20",
-        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-      },
       "labels": {
         "forward": "Changes results of",
         "inverse": "Results affected by"
@@ -3167,6 +5067,11 @@
     },
     {
       "id": "collection-ttl-reclaimed-by-compaction",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
       "predicate": "reclaimed_by",
       "target": "compaction",
       "explanation": "A later rewrite can omit rows past the shared retention interval.",
@@ -3195,11 +5100,6 @@
       "edition": "3.0.6",
       "targetEdition": "3.0.6",
       "from": "collection-ttl",
-      "review": {
-        "status": "reviewed against sources",
-        "date": "2026-11-20",
-        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-      },
       "labels": {
         "forward": "Reclaimed by",
         "inverse": "Reclaims data expired by"
@@ -3210,6 +5110,11 @@
     },
     {
       "id": "entity-ttl-requires-timestamptz",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
       "predicate": "requires",
       "target": "timestamptz",
       "explanation": "Its value is the row’s absolute deadline.",
@@ -3238,11 +5143,6 @@
       "edition": "3.0.6",
       "targetEdition": "3.0.6",
       "from": "entity-ttl",
-      "review": {
-        "status": "reviewed against sources",
-        "date": "2026-11-20",
-        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-      },
       "labels": {
         "forward": "Requires",
         "inverse": "Used by"
@@ -3253,6 +5153,11 @@
     },
     {
       "id": "entity-ttl-affects-search",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
       "predicate": "affects_results_of",
       "target": "search",
       "explanation": "Vector Search excludes expired rows with or without a user-supplied filter.",
@@ -3272,11 +5177,6 @@
       "edition": "3.0.6",
       "targetEdition": "3.0.6",
       "from": "entity-ttl",
-      "review": {
-        "status": "reviewed against sources",
-        "date": "2026-11-20",
-        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-      },
       "labels": {
         "forward": "Changes results of",
         "inverse": "Results affected by"
@@ -3287,6 +5187,11 @@
     },
     {
       "id": "entity-ttl-affects-query",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
       "predicate": "affects_results_of",
       "target": "query",
       "explanation": "Query skips expired rows even when they match its filter.",
@@ -3306,11 +5211,6 @@
       "edition": "3.0.6",
       "targetEdition": "3.0.6",
       "from": "entity-ttl",
-      "review": {
-        "status": "reviewed against sources",
-        "date": "2026-11-20",
-        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-      },
       "labels": {
         "forward": "Changes results of",
         "inverse": "Results affected by"
@@ -3321,6 +5221,11 @@
     },
     {
       "id": "entity-ttl-exclusive-collection-ttl",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
       "predicate": "exclusive_with",
       "target": "collection-ttl",
       "explanation": "Collection-level TTL applies a common duration from each row’s insertion time.",
@@ -3358,11 +5263,6 @@
       "edition": "3.0.6",
       "targetEdition": "3.0.6",
       "from": "entity-ttl",
-      "review": {
-        "status": "reviewed against sources",
-        "date": "2026-11-20",
-        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-      },
       "labels": {
         "forward": "Mutually exclusive with",
         "inverse": "Mutually exclusive with"
@@ -3373,6 +5273,11 @@
     },
     {
       "id": "entity-ttl-reclaimed-by-compaction",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
       "predicate": "reclaimed_by",
       "target": "compaction",
       "explanation": "Compaction omits expired rows from the rewritten segments.",
@@ -3401,11 +5306,6 @@
       "edition": "3.0.6",
       "targetEdition": "3.0.6",
       "from": "entity-ttl",
-      "review": {
-        "status": "reviewed against sources",
-        "date": "2026-11-20",
-        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-      },
       "labels": {
         "forward": "Reclaimed by",
         "inverse": "Reclaims data expired by"
@@ -3415,7 +5315,171 @@
       }
     },
     {
+      "id": "snapshot-restore-observes-entity-ttl",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-25",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "predicate": "restored_visibility_limited_by",
+      "target": "entity-ttl",
+      "explanation": "Restore copies the stored expiry field and its collection designation. Search and Query can still skip captured rows whose deadlines have passed.",
+      "condition": "The restored collection has a `ttl_field` and the row has a non-null deadline.",
+      "scope": "Read visibility after restoring a captured managed collection.",
+      "evidence": [
+        {
+          "id": "snapshot-restore-properties",
+          "label": "Released restore schema and properties",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/snapshot/manager.go#L1084-L1125",
+          "symbol": "Manager.RestoreCollection",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "snapshot-manage",
+          "label": "Manage snapshots",
+          "type": "guide",
+          "url": "https://milvus.io/docs/manage-snapshots.md"
+        },
+        {
+          "id": "ttl-search",
+          "label": "Released Search tests",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L1200-L1301",
+          "symbol": "test_search_filter_expired_entity_data and test_search_without_filter_expired_entity_data",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "ttl-query",
+          "label": "Released Query test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L1156-L1197",
+          "symbol": "test_query_filter_expired_entity_data",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "snapshot",
+      "labels": {
+        "forward": "Restored visibility limited by",
+        "inverse": "Limits restored visibility in"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "snapshot-restore-observes-collection-ttl",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-25",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "predicate": "restored_visibility_limited_by",
+      "target": "collection-ttl",
+      "explanation": "Restore preserves the captured collection retention setting. Age-based filtering can still hide historical rows.",
+      "condition": "The captured `collection.ttl.seconds` is positive and the restored row is past its retention interval when read.",
+      "scope": "Read visibility after restoring a captured managed collection.",
+      "evidence": [
+        {
+          "id": "snapshot-restore-properties",
+          "label": "Released restore schema and properties",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/snapshot/manager.go#L1084-L1125",
+          "symbol": "Manager.RestoreCollection",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "snapshot-guide",
+          "label": "Milvus snapshot overview and limits",
+          "type": "guide",
+          "url": "https://milvus.io/docs/snapshots.md"
+        },
+        {
+          "id": "collection-ttl-reads",
+          "label": "Released collection TTL visibility test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_ttl.py#L86-L135",
+          "symbol": "test_milvus_client_ttl_default",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "snapshot",
+      "labels": {
+        "forward": "Restored visibility limited by",
+        "inverse": "Limits restored visibility in"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "snapshot-can-delay-compaction",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-25",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "predicate": "can_delay_compaction",
+      "target": "compaction",
+      "explanation": "A protection window can delay a Mix rewrite. The snapshot can still retain the original files after a later rewrite.",
+      "condition": "Mix skips referenced segments while `compaction_protection_seconds` is active. File retention follows snapshot references even after that window expires.",
+      "scope": "Managed segments referenced by a snapshot, including segments with rows that have expired.",
+      "evidence": [
+        {
+          "id": "snapshot-protection-window",
+          "label": "Released compaction protection and reference lifetime",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/snapshot/meta.go#L1255-L1285",
+          "symbol": "IsSegmentCompactionProtected and IsSegmentGCBlocked",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "compaction-selection",
+          "label": "Released Mix segment eligibility",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/compaction/policy/helpers.go#L128-L138",
+          "symbol": "IsNormalManualCompactionCandidate",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "snapshot-file-gc",
+          "label": "Released guard against deleting a referenced segment",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/gc/garbage_collector.go#L1060-L1072",
+          "symbol": "IsSegmentGCBlocked in garbage collection",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "snapshot",
+      "labels": {
+        "forward": "Can delay",
+        "inverse": "Can be delayed by"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
       "id": "array-filters-search",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
       "predicate": "filterable_by",
       "target": "search",
       "explanation": "ARRAY_CONTAINS can restrict the candidates for a vector search.",
@@ -3444,11 +5508,6 @@
       "edition": "3.0.6",
       "targetEdition": "3.0.6",
       "from": "array",
-      "review": {
-        "status": "reviewed against sources",
-        "date": "2026-11-20",
-        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-      },
       "labels": {
         "forward": "Can filter with",
         "inverse": "Can filter on"
@@ -3459,6 +5518,11 @@
     },
     {
       "id": "boolean-filters-query",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
       "predicate": "filterable_by",
       "target": "query",
       "explanation": "A Boolean field can be tested in a scalar Query condition.",
@@ -3478,11 +5542,6 @@
       "edition": "3.0.6",
       "targetEdition": "3.0.6",
       "from": "boolean",
-      "review": {
-        "status": "reviewed against sources",
-        "date": "2026-11-20",
-        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-      },
       "labels": {
         "forward": "Can filter with",
         "inverse": "Can filter on"
@@ -3493,6 +5552,11 @@
     },
     {
       "id": "double-compares-int64",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
       "predicate": "compare_with",
       "target": "int64",
       "explanation": "DOUBLE represents fractions approximately. INT64 preserves exact whole numbers within its signed range.",
@@ -3521,11 +5585,6 @@
       "edition": "3.0.6",
       "targetEdition": "3.0.6",
       "from": "double",
-      "review": {
-        "status": "reviewed against sources",
-        "date": "2026-11-20",
-        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-      },
       "labels": {
         "forward": "Compare with",
         "inverse": "Compare with"
@@ -3536,6 +5595,11 @@
     },
     {
       "id": "float-compares-double",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
       "predicate": "compare_with",
       "target": "double",
       "explanation": "DOUBLE keeps more precision than FLOAT. Both use binary floating point.",
@@ -3555,11 +5619,6 @@
       "edition": "3.0.6",
       "targetEdition": "3.0.6",
       "from": "float",
-      "review": {
-        "status": "reviewed against sources",
-        "date": "2026-11-20",
-        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-      },
       "labels": {
         "forward": "Compare with",
         "inverse": "Compare with"
@@ -3570,6 +5629,11 @@
     },
     {
       "id": "float16-compares-bfloat16",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
       "predicate": "compare_with",
       "target": "bfloat16-vector",
       "explanation": "Binary16 has more significand precision and a narrower exponent range than bfloat16.",
@@ -3598,11 +5662,6 @@
       "edition": "3.0.6",
       "targetEdition": "3.0.6",
       "from": "float16-vector",
-      "review": {
-        "status": "reviewed against sources",
-        "date": "2026-11-20",
-        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-      },
       "labels": {
         "forward": "Compare with",
         "inverse": "Compare with"
@@ -3613,6 +5672,11 @@
     },
     {
       "id": "geometry-filters-query",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
       "predicate": "filterable_by",
       "target": "query",
       "explanation": "Query can select rows by a spatial predicate on a GEOMETRY field.",
@@ -3632,11 +5696,6 @@
       "edition": "3.0.6",
       "targetEdition": "3.0.6",
       "from": "geometry",
-      "review": {
-        "status": "reviewed against sources",
-        "date": "2026-11-20",
-        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-      },
       "labels": {
         "forward": "Can filter with",
         "inverse": "Can filter on"
@@ -3647,6 +5706,11 @@
     },
     {
       "id": "int16-compares-int32",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
       "predicate": "compare_with",
       "target": "int32",
       "explanation": "INT32 accommodates signed integer values above 32,767 or below −32,768.",
@@ -3675,11 +5739,6 @@
       "edition": "3.0.6",
       "targetEdition": "3.0.6",
       "from": "int16",
-      "review": {
-        "status": "reviewed against sources",
-        "date": "2026-11-20",
-        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-      },
       "labels": {
         "forward": "Compare with",
         "inverse": "Compare with"
@@ -3690,6 +5749,11 @@
     },
     {
       "id": "int32-compares-int64",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
       "predicate": "compare_with",
       "target": "int64",
       "explanation": "INT64 has the wider signed range and can serve as a primary key.",
@@ -3718,11 +5782,6 @@
       "edition": "3.0.6",
       "targetEdition": "3.0.6",
       "from": "int32",
-      "review": {
-        "status": "reviewed against sources",
-        "date": "2026-11-20",
-        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-      },
       "labels": {
         "forward": "Compare with",
         "inverse": "Compare with"
@@ -3733,6 +5792,11 @@
     },
     {
       "id": "int64-eligible-primary-key",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
       "predicate": "eligible_key_type",
       "target": "primary-key",
       "explanation": "INT64 is the signed integer type eligible for the primary field.",
@@ -3752,11 +5816,6 @@
       "edition": "3.0.6",
       "targetEdition": "3.0.6",
       "from": "int64",
-      "review": {
-        "status": "reviewed against sources",
-        "date": "2026-11-20",
-        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-      },
       "labels": {
         "forward": "Can serve as",
         "inverse": "Accepts type"
@@ -3767,6 +5826,11 @@
     },
     {
       "id": "int8-compares-int16",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
       "predicate": "compare_with",
       "target": "int16",
       "explanation": "INT8 and INT16 both hold signed whole numbers. INT16 has a wider range.",
@@ -3795,11 +5859,6 @@
       "edition": "3.0.6",
       "targetEdition": "3.0.6",
       "from": "int8",
-      "review": {
-        "status": "reviewed against sources",
-        "date": "2026-11-20",
-        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-      },
       "labels": {
         "forward": "Compare with",
         "inverse": "Compare with"
@@ -3810,6 +5869,11 @@
     },
     {
       "id": "int8-compares-int8-vector",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
       "predicate": "compare_with",
       "target": "int8-vector",
       "explanation": "INT8 holds one value. INT8_VECTOR holds a fixed-length vector of signed bytes.",
@@ -3838,11 +5902,6 @@
       "edition": "3.0.6",
       "targetEdition": "3.0.6",
       "from": "int8",
-      "review": {
-        "status": "reviewed against sources",
-        "date": "2026-11-20",
-        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-      },
       "labels": {
         "forward": "Compare with",
         "inverse": "Compare with"
@@ -3853,6 +5912,11 @@
     },
     {
       "id": "json-path-filters-query",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
       "predicate": "filterable_by",
       "target": "query",
       "explanation": "Query can test JSON paths, and a missing or inapplicable path can evaluate to unknown.",
@@ -3872,11 +5936,6 @@
       "edition": "3.0.6",
       "targetEdition": "3.0.6",
       "from": "json",
-      "review": {
-        "status": "reviewed against sources",
-        "date": "2026-11-20",
-        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-      },
       "labels": {
         "forward": "Can filter with",
         "inverse": "Can filter on"
@@ -3887,6 +5946,11 @@
     },
     {
       "id": "struct-array-can-use-array",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
       "predicate": "uses_for_elements",
       "target": "array",
       "explanation": "A StructArray can store a scalar list inside each struct element.",
@@ -3915,11 +5979,6 @@
       "edition": "3.0.6",
       "targetEdition": "3.0.6",
       "from": "struct-array",
-      "review": {
-        "status": "reviewed against sources",
-        "date": "2026-11-20",
-        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-      },
       "labels": {
         "forward": "Can use for elements",
         "inverse": "Can supply elements to"
@@ -3929,7 +5988,64 @@
       }
     },
     {
+      "id": "struct-array-limits-snapshot-import",
+      "predicate": "limits_snapshot_import",
+      "target": "snapshot",
+      "explanation": "Snapshot-sourced import checks the target StructArray schema before accepting the job.",
+      "condition": "A nested scalar array or an element-nullable subfield in the target prevents this import.",
+      "scope": "Bulk Import into an existing collection in 3.0.6.",
+      "evidence": [
+        {
+          "id": "struct-import-guard",
+          "label": "Released snapshot import schema check",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/importutilv2/util.go#L31-L69",
+          "symbol": "ValidateImportSchema",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "struct-native-list",
+          "label": "Released element and nested array layout check",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/field_schema.go#L247-L261",
+          "symbol": "IsNativeListArrayField",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "struct-import-test",
+          "label": "Released StructArray import rejection test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task_import_test.go#L723-L775",
+          "symbol": "TestImportTask_PreExecuteRejectsNativeListArraySchema",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-30",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "struct-array",
+      "labels": {
+        "forward": "Can block import from",
+        "inverse": "Import target restricted by"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
       "id": "text-compares-varchar",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
       "predicate": "compare_with",
       "target": "varchar",
       "explanation": "TEXT stores long content. VARCHAR has a required byte limit and supports scalar filtering and primary keys.",
@@ -3967,11 +6083,6 @@
       "edition": "3.0.6",
       "targetEdition": "3.0.6",
       "from": "text",
-      "review": {
-        "status": "reviewed against sources",
-        "date": "2026-11-20",
-        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-      },
       "labels": {
         "forward": "Compare with",
         "inverse": "Compare with"
@@ -3982,6 +6093,11 @@
     },
     {
       "id": "text-filters-query",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
       "predicate": "filterable_by",
       "target": "query",
       "explanation": "Query can filter the field with TEXT_MATCH when match support is enabled.",
@@ -4010,11 +6126,6 @@
       "edition": "3.0.6",
       "targetEdition": "3.0.6",
       "from": "text",
-      "review": {
-        "status": "reviewed against sources",
-        "date": "2026-11-20",
-        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-      },
       "labels": {
         "forward": "Can filter with",
         "inverse": "Can filter on"
@@ -4025,6 +6136,11 @@
     },
     {
       "id": "text-produces-sparse",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
       "predicate": "produces",
       "target": "sparse-vector",
       "explanation": "BM25 transforms source text into a sparse field for ranked full-text search.",
@@ -4053,11 +6169,6 @@
       "edition": "3.0.6",
       "targetEdition": "3.0.6",
       "from": "text",
-      "review": {
-        "status": "reviewed against sources",
-        "date": "2026-11-20",
-        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-      },
       "labels": {
         "forward": "Can produce",
         "inverse": "Can be generated from"
@@ -4068,6 +6179,11 @@
     },
     {
       "id": "varchar-eligible-primary-key",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
       "predicate": "eligible_key_type",
       "target": "primary-key",
       "explanation": "VARCHAR is one of the two types eligible for the primary field.",
@@ -4096,11 +6212,6 @@
       "edition": "3.0.6",
       "targetEdition": "3.0.6",
       "from": "varchar",
-      "review": {
-        "status": "reviewed against sources",
-        "date": "2026-11-20",
-        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-      },
       "labels": {
         "forward": "Can serve as",
         "inverse": "Accepts type"
@@ -4111,6 +6222,11 @@
     },
     {
       "id": "delete-uses-primary-key",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
       "predicate": "uses_key",
       "target": "primary-key",
       "explanation": "Delete marks the matching keys for removal.",
@@ -4130,11 +6246,6 @@
       "edition": "3.0.6",
       "targetEdition": "3.0.6",
       "from": "delete",
-      "review": {
-        "status": "reviewed against sources",
-        "date": "2026-11-20",
-        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-      },
       "labels": {
         "forward": "Uses",
         "inverse": "Identifies rows for"
@@ -4145,6 +6256,11 @@
     },
     {
       "id": "delete-filter-requires-load",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
       "predicate": "requires",
       "target": "load-collection",
       "explanation": "Delete reads the collection to identify keys for a general filter.",
@@ -4182,11 +6298,6 @@
       "edition": "3.0.6",
       "targetEdition": "3.0.6",
       "from": "delete",
-      "review": {
-        "status": "reviewed against sources",
-        "date": "2026-11-20",
-        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-      },
       "labels": {
         "forward": "Requires",
         "inverse": "Used by"
@@ -4197,6 +6308,11 @@
     },
     {
       "id": "delete-reclaimed-by-compaction",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
       "predicate": "deleted_rows_reclaimed_by",
       "target": "compaction",
       "explanation": "A later segment rewrite can leave deleted rows out of the replacement.",
@@ -4225,11 +6341,6 @@
       "edition": "3.0.6",
       "targetEdition": "3.0.6",
       "from": "delete",
-      "review": {
-        "status": "reviewed against sources",
-        "date": "2026-11-20",
-        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-      },
       "labels": {
         "forward": "Reclaimed by",
         "inverse": "Reclaims rows deleted by"
@@ -4240,6 +6351,11 @@
     },
     {
       "id": "get-uses-primary-key",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
       "predicate": "uses_key",
       "target": "primary-key",
       "explanation": "The request supplies the keys to retrieve.",
@@ -4268,11 +6384,6 @@
       "edition": "3.0.6",
       "targetEdition": "3.0.6",
       "from": "get",
-      "review": {
-        "status": "reviewed against sources",
-        "date": "2026-11-20",
-        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-      },
       "labels": {
         "forward": "Uses",
         "inverse": "Identifies rows for"
@@ -4283,6 +6394,11 @@
     },
     {
       "id": "get-requires-load",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
       "predicate": "requires",
       "target": "load-collection",
       "explanation": "Get reads the requested entities through Query.",
@@ -4311,11 +6427,6 @@
       "edition": "3.0.6",
       "targetEdition": "3.0.6",
       "from": "get",
-      "review": {
-        "status": "reviewed against sources",
-        "date": "2026-11-20",
-        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-      },
       "labels": {
         "forward": "Requires",
         "inverse": "Used by"
@@ -4325,7 +6436,64 @@
       }
     },
     {
+      "id": "get-compares-query",
+      "predicate": "compare_with",
+      "target": "query",
+      "explanation": "Get selects rows by known primary keys. Query can select them by a condition on another loaded field.",
+      "condition": "Choose the operation based on whether you already know the keys.",
+      "scope": "Reads from a loaded collection.",
+      "evidence": [
+        {
+          "id": "get-fields",
+          "label": "Released Get projection test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L4714-L4750",
+          "symbol": "test_milvus_client_get_output_fields",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "get-query",
+          "label": "Released Get delegation to Query",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/milvusclient/read.go#L427-L429",
+          "symbol": "Client.Get",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "query-scalars",
+          "label": "Released scalar-filter Query test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L1608-L1660",
+          "symbol": "test_milvus_client_query_expr_non_primary_fields",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-30",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "get",
+      "labels": {
+        "forward": "Compare with",
+        "inverse": "Compare with"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
       "id": "insert-uses-primary-key",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
       "predicate": "uses_key",
       "target": "primary-key",
       "explanation": "Each new row has a primary key.",
@@ -4354,11 +6522,6 @@
       "edition": "3.0.6",
       "targetEdition": "3.0.6",
       "from": "insert",
-      "review": {
-        "status": "reviewed against sources",
-        "date": "2026-11-20",
-        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-      },
       "labels": {
         "forward": "Uses",
         "inverse": "Identifies rows for"
@@ -4368,7 +6531,98 @@
       }
     },
     {
+      "id": "insert-compares-upsert",
+      "predicate": "compare_with",
+      "target": "upsert",
+      "explanation": "Standard Insert can append a second row with an existing key. Upsert uses the key to replace or merge row values.",
+      "condition": "Use an application-supplied key when comparing repeated writes for the same entity.",
+      "scope": "Writes to a managed collection.",
+      "evidence": [
+        {
+          "id": "duplicate-pk",
+          "label": "Released duplicate-key and deletion test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L6007-L6055",
+          "symbol": "test_milvus_client_count_duplicate_ids",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "upsert-prep",
+          "label": "Released Upsert mode routing",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert.go#L317-L373",
+          "symbol": "UpsertTask.prepareUpsert",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-30",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "insert",
+      "labels": {
+        "forward": "Compare with",
+        "inverse": "Compare with"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "insert-snapshot-capture",
+      "predicate": "captured_after_flush",
+      "target": "snapshot",
+      "explanation": "Recently inserted rows can still be waiting to reach storage when a snapshot starts.",
+      "condition": "Pause writes and wait for a flush to finish before taking a snapshot that must include the latest rows.",
+      "scope": "Collection capture in Milvus 3.0.6.",
+      "evidence": [
+        {
+          "id": "snapshot-capture",
+          "label": "Released capture boundary",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/handler.go#L759-L811",
+          "symbol": "ServerHandler.GenSnapshot",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "snapshot-capture-design",
+          "label": "Released per-channel capture design",
+          "type": "design",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/docs/design-docs/design_docs/20251114-snapshot_design.md#L37-L60",
+          "symbol": "Creation Workflow",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-30",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "insert",
+      "labels": {
+        "forward": "Captured after flush by",
+        "inverse": "Captures flushed rows from"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
       "id": "query-requires-load",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
       "predicate": "requires",
       "target": "load-collection",
       "explanation": "Query reads matching rows and their requested fields.",
@@ -4397,11 +6651,6 @@
       "edition": "3.0.6",
       "targetEdition": "3.0.6",
       "from": "query",
-      "review": {
-        "status": "reviewed against sources",
-        "date": "2026-11-20",
-        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-      },
       "labels": {
         "forward": "Requires",
         "inverse": "Used by"
@@ -4412,6 +6661,11 @@
     },
     {
       "id": "search-requires-load",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
       "predicate": "requires",
       "target": "load-collection",
       "explanation": "A vector Search reads from loaded segments.",
@@ -4440,11 +6694,6 @@
       "edition": "3.0.6",
       "targetEdition": "3.0.6",
       "from": "search",
-      "review": {
-        "status": "reviewed against sources",
-        "date": "2026-11-20",
-        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-      },
       "labels": {
         "forward": "Requires",
         "inverse": "Used by"
@@ -4455,6 +6704,11 @@
     },
     {
       "id": "search-targets-float-vector",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
       "predicate": "can_target",
       "target": "float-vector",
       "explanation": "Search compares the input against dense float32 vectors.",
@@ -4483,11 +6737,6 @@
       "edition": "3.0.6",
       "targetEdition": "3.0.6",
       "from": "search",
-      "review": {
-        "status": "reviewed against sources",
-        "date": "2026-11-20",
-        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-      },
       "labels": {
         "forward": "Can search",
         "inverse": "Searchable by"
@@ -4498,6 +6747,11 @@
     },
     {
       "id": "search-can-target-float16-vector",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
       "predicate": "can_target",
       "target": "float16-vector",
       "explanation": "Search compares binary16 embeddings in the selected field.",
@@ -4526,11 +6780,6 @@
       "edition": "3.0.6",
       "targetEdition": "3.0.6",
       "from": "search",
-      "review": {
-        "status": "reviewed against sources",
-        "date": "2026-11-20",
-        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-      },
       "labels": {
         "forward": "Can search",
         "inverse": "Searchable by"
@@ -4541,6 +6790,11 @@
     },
     {
       "id": "search-can-target-bfloat16-vector",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
       "predicate": "can_target",
       "target": "bfloat16-vector",
       "explanation": "Search compares bfloat16 embeddings in the selected field.",
@@ -4578,11 +6832,6 @@
       "edition": "3.0.6",
       "targetEdition": "3.0.6",
       "from": "search",
-      "review": {
-        "status": "reviewed against sources",
-        "date": "2026-11-20",
-        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-      },
       "labels": {
         "forward": "Can search",
         "inverse": "Searchable by"
@@ -4593,6 +6842,11 @@
     },
     {
       "id": "search-can-target-int8-vector",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
       "predicate": "can_target",
       "target": "int8-vector",
       "explanation": "Search can compare signed-byte embeddings.",
@@ -4621,11 +6875,6 @@
       "edition": "3.0.6",
       "targetEdition": "3.0.6",
       "from": "search",
-      "review": {
-        "status": "reviewed against sources",
-        "date": "2026-11-20",
-        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-      },
       "labels": {
         "forward": "Can search",
         "inverse": "Searchable by"
@@ -4636,6 +6885,11 @@
     },
     {
       "id": "search-can-target-binary-vector",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
       "predicate": "can_target",
       "target": "binary-vector",
       "explanation": "Search compares packed bits using a binary-compatible metric.",
@@ -4664,11 +6918,6 @@
       "edition": "3.0.6",
       "targetEdition": "3.0.6",
       "from": "search",
-      "review": {
-        "status": "reviewed against sources",
-        "date": "2026-11-20",
-        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-      },
       "labels": {
         "forward": "Can search",
         "inverse": "Searchable by"
@@ -4679,6 +6928,11 @@
     },
     {
       "id": "struct-array-search-elements",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
       "predicate": "can_target",
       "target": "struct-array",
       "explanation": "Search can rank the vector subfield at the struct-element level and return the element offset.",
@@ -4707,11 +6961,6 @@
       "edition": "3.0.6",
       "targetEdition": "3.0.6",
       "from": "search",
-      "review": {
-        "status": "reviewed against sources",
-        "date": "2026-11-20",
-        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-      },
       "labels": {
         "forward": "Can search",
         "inverse": "Searchable by"
@@ -4722,6 +6971,11 @@
     },
     {
       "id": "sparse-vector-searchable",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
       "predicate": "can_target",
       "target": "sparse-vector",
       "explanation": "The sparse index compares sparse queries with sparse field values.",
@@ -4759,11 +7013,6 @@
       "edition": "3.0.6",
       "targetEdition": "3.0.6",
       "from": "search",
-      "review": {
-        "status": "reviewed against sources",
-        "date": "2026-11-20",
-        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-      },
       "labels": {
         "forward": "Can search",
         "inverse": "Searchable by"
@@ -4773,7 +7022,55 @@
       }
     },
     {
+      "id": "search-uses-existing-primary-key",
+      "predicate": "uses_key",
+      "target": "primary-key",
+      "explanation": "Search can use the stored vector of an existing row as its query vector.",
+      "condition": "Supply the primary key through ids and select the indexed vector field. Supplying query data in the same request is rejected.",
+      "scope": "Search by primary key.",
+      "evidence": [
+        {
+          "id": "search-pk-input",
+          "label": "Released search by stored primary key",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_search_by_pk.py#L168-L200",
+          "symbol": "test_search_by_pk_float_vectors",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "search-pk-exclusive",
+          "label": "Released mutually exclusive search inputs",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_search_by_pk.py#L462-L490",
+          "symbol": "test_search_by_pk_with_both_ids_and_vectors",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-30",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "search",
+      "labels": {
+        "forward": "Uses",
+        "inverse": "Identifies rows for"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
       "id": "upsert-uses-primary-key",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
       "predicate": "uses_key",
       "target": "primary-key",
       "explanation": "The supplied key identifies which entity to update.",
@@ -4811,11 +7108,6 @@
       "edition": "3.0.6",
       "targetEdition": "3.0.6",
       "from": "upsert",
-      "review": {
-        "status": "reviewed against sources",
-        "date": "2026-11-20",
-        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-      },
       "labels": {
         "forward": "Uses",
         "inverse": "Identifies rows for"
@@ -4826,6 +7118,11 @@
     },
     {
       "id": "upsert-requires-load",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-20",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
       "predicate": "requires",
       "target": "load-collection",
       "explanation": "Milvus reads existing entities in full AutoID and partial Upsert.",
@@ -4845,11 +7142,6 @@
       "edition": "3.0.6",
       "targetEdition": "3.0.6",
       "from": "upsert",
-      "review": {
-        "status": "reviewed against sources",
-        "date": "2026-11-20",
-        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
-      },
       "labels": {
         "forward": "Requires",
         "inverse": "Used by"
@@ -4860,6 +7152,11 @@
     },
     {
       "id": "preview-target-changes-compaction",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-25",
+        "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
+      },
       "predicate": "changes_compaction_for",
       "target": "compaction",
       "targetEdition": "3.0.6",
@@ -4898,11 +7195,6 @@
       ],
       "edition": "preview",
       "from": "compaction",
-      "review": {
-        "status": "reviewed against sources",
-        "date": "2026-11-25",
-        "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-      },
       "labels": {
         "forward": "Changes behavior of",
         "inverse": "Changes in"
@@ -4913,6 +7205,11 @@
     },
     {
       "id": "preview-compaction-can-cluster-by-timestamptz",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-25",
+        "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
+      },
       "predicate": "can_cluster_by",
       "target": "timestamptz",
       "targetEdition": "3.0.6",
@@ -4969,11 +7266,6 @@
       ],
       "edition": "preview",
       "from": "compaction",
-      "review": {
-        "status": "reviewed against sources",
-        "date": "2026-11-25",
-        "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-      },
       "labels": {
         "forward": "Can cluster by",
         "inverse": "Clustering support in"
@@ -4983,7 +7275,105 @@
       }
     },
     {
+      "id": "preview-snapshot-changes-snapshot",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-25",
+        "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
+      },
+      "predicate": "changes_snapshot_for",
+      "target": "snapshot",
+      "targetEdition": "3.0.6",
+      "editionLabel": "Released 3.0.6",
+      "explanation": "Master adds snapshot-sourced Import for StorageV2 and mixed StorageV2/StorageV3 data segments. The 3.0.6 Import path accepts StorageV3 data segments.",
+      "condition": "Use snapshot-sourced bulk Import to write into an existing collection.",
+      "scope": "Snapshot-sourced Import in the pinned master and 3.0.6 server revisions.",
+      "evidence": [
+        {
+          "id": "preview-snapshot-import-formats",
+          "label": "Master StorageV2 and StorageV3 data segment admission",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datacoord/bulkimport/snapshot.go#L371-L400",
+          "symbol": "Snapshot Import data segment expansion",
+          "edition": "preview",
+          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
+        },
+        {
+          "id": "preview-snapshot-import-v2-pr",
+          "label": "Master StorageV2 and mixed snapshot Import change",
+          "type": "guide",
+          "url": "https://github.com/milvus-io/milvus/pull/55175"
+        },
+        {
+          "id": "snapshot-import-v3",
+          "label": "Released StorageV3 data segment guard",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/bulkimport/snapshot.go#L346-L363",
+          "symbol": "snapshot-source Import storage version validation",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "edition": "preview",
+      "from": "snapshot",
+      "labels": {
+        "forward": "Changes behavior of",
+        "inverse": "Changes in"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "preview-snapshot-can-delay-target-compaction",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-25",
+        "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
+      },
+      "predicate": "can_delay_compaction",
+      "target": "compaction",
+      "explanation": "A matching segment protected by a snapshot can keep a manual rewrite target active until the segment becomes eligible.",
+      "condition": "Target-based compaction is enabled and the snapshot protects a segment matched by an active target.",
+      "scope": "Target-based manual Mix compaction at the reviewed master revision.",
+      "evidence": [
+        {
+          "id": "preview-compaction-target-snapshot",
+          "label": "Master test for a protected segment",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/internal/datacoord/compaction/targets/reconciler_test.go#L303-L337",
+          "symbol": "TestCompactionTargetReconcilerWaitsForSnapshotCreatedAfterTarget",
+          "edition": "preview",
+          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
+        },
+        {
+          "id": "preview-compaction-controls",
+          "label": "Master target and backlog controls",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/07efc619dc9942bdd9263e5a3cfdad90405aa170/configs/milvus.yaml#L921-L939",
+          "symbol": "dataCoord.compaction",
+          "edition": "preview",
+          "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
+        }
+      ],
+      "edition": "preview",
+      "targetEdition": "preview",
+      "from": "snapshot",
+      "labels": {
+        "forward": "Can delay",
+        "inverse": "Can be delayed by"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
       "id": "preview-auto-load-changes-load",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-25",
+        "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
+      },
       "predicate": "changes_loading_for",
       "target": "load-collection",
       "explanation": "Read-dependent writes can bring an unloaded collection to readiness.",
@@ -5022,11 +7412,6 @@
       "editionLabel": "Released 3.0.6",
       "edition": "preview",
       "from": "write-auto-load",
-      "review": {
-        "status": "reviewed against sources",
-        "date": "2026-11-25",
-        "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-      },
       "labels": {
         "forward": "Changes loading for",
         "inverse": "Loading changes in"
@@ -5037,6 +7422,11 @@
     },
     {
       "id": "preview-auto-load-changes-upsert",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-25",
+        "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
+      },
       "predicate": "changes_loading_for",
       "target": "upsert",
       "explanation": "Partial and full AutoID Upsert can automatically load during their read stage.",
@@ -5075,11 +7465,6 @@
       "editionLabel": "Released 3.0.6",
       "edition": "preview",
       "from": "write-auto-load",
-      "review": {
-        "status": "reviewed against sources",
-        "date": "2026-11-25",
-        "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-      },
       "labels": {
         "forward": "Changes loading for",
         "inverse": "Loading changes in"
@@ -5090,6 +7475,11 @@
     },
     {
       "id": "preview-auto-load-changes-delete",
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-11-25",
+        "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
+      },
       "predicate": "changes_loading_for",
       "target": "delete",
       "explanation": "A Delete whose expression needs a read can automatically load before the write.",
@@ -5137,11 +7527,6 @@
       "editionLabel": "Released 3.0.6",
       "edition": "preview",
       "from": "write-auto-load",
-      "review": {
-        "status": "reviewed against sources",
-        "date": "2026-11-25",
-        "revision": "07efc619dc9942bdd9263e5a3cfdad90405aa170"
-      },
       "labels": {
         "forward": "Changes loading for",
         "inverse": "Loading changes in"

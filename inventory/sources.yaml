@@ -10,6 +10,10 @@ search-guide:
   label: Basic vector search guide
   type: guide
   url: https://milvus.io/docs/single-vector-search.md
+full-text-search-guide:
+  label: Full-text search guide
+  type: guide
+  url: https://milvus.io/docs/full-text-search.md
 query-guide:
   label: Query guide
   type: guide
@@ -866,3 +870,216 @@ compaction-auto-loop:
   path: internal/datacoord/compaction/trigger.go
   lines: L171-L194
   symbol: compactionTrigger.schedule
+snapshot-guide:
+  label: Milvus snapshot overview and limits
+  type: guide
+  url: https://milvus.io/docs/snapshots.md
+snapshot-manage:
+  label: Manage snapshots
+  type: guide
+  url: https://milvus.io/docs/manage-snapshots.md
+snapshot-external-view:
+  label: Snapshot-backed external collections
+  type: guide
+  url: https://milvus.io/docs/snapshot-use-cases.md#data-processing-with-external-collections
+snapshot-capture-design:
+  label: Released per-channel capture design
+  type: design
+  path: docs/design-docs/design_docs/20251114-snapshot_design.md
+  lines: L37-L60
+  symbol: Creation Workflow
+snapshot-capture:
+  label: Released capture boundary
+  type: server
+  path: internal/datacoord/handler.go
+  lines: L759-L811
+  symbol: ServerHandler.GenSnapshot
+snapshot-restore-target:
+  label: Released new-collection requirement
+  type: server
+  path: internal/datacoord/snapshot/manager.go
+  lines: L1022-L1038
+  symbol: Manager.validateRestoreTargetAbsent
+snapshot-restore-properties:
+  label: Released restore schema and properties
+  type: server
+  path: internal/datacoord/snapshot/manager.go
+  lines: L1084-L1125
+  symbol: Manager.RestoreCollection
+snapshot-go-api:
+  label: Released Go restore and export API
+  type: server
+  path: client/milvusclient/snapshot.go
+  lines: L122-L194
+  symbol: RestoreSnapshot, RestoreExternalSnapshot and ExportSnapshot
+snapshot-external-design:
+  label: Released URI restore and export design
+  type: design
+  path: docs/design-docs/design_docs/20260609-external-snapshot-export-restore.md
+  lines: L10-L47
+  symbol: Problem and Goals
+snapshot-pin-limit:
+  label: Released snapshot pin limit
+  type: server
+  path: internal/proxy/ddl/task_snapshot.go
+  lines: L919-L928
+  symbol: PinSnapshotDataTask.PreExecute
+snapshot-pin-expiry:
+  label: Released snapshot pin expiry
+  type: server
+  path: internal/datacoord/snapshot/meta.go
+  lines: L1574-L1585
+  symbol: SnapshotMeta.PinSnapshot
+snapshot-drop-cascade:
+  label: Released source collection drop and active pins
+  type: server
+  path: internal/datacoord/snapshot/meta.go
+  lines: L719-L754
+  symbol: SnapshotMeta.DropSnapshotsByCollection
+snapshot-protection-config:
+  label: Released maximum compaction protection setting
+  type: server
+  path: configs/milvus.yaml
+  lines: L924-L926
+  symbol: dataCoord.snapshot.maxCompactionProtectionSeconds
+snapshot-protection-validation:
+  label: Released compaction protection request validation
+  type: server
+  path: internal/datacoord/services.go
+  lines: L2395-L2414
+  symbol: Server.CreateSnapshot
+snapshot-protection-window:
+  label: Released compaction protection and reference lifetime
+  type: server
+  path: internal/datacoord/snapshot/meta.go
+  lines: L1255-L1285
+  symbol: IsSegmentCompactionProtected and IsSegmentGCBlocked
+snapshot-file-gc:
+  label: Released guard against deleting a referenced segment
+  type: server
+  path: internal/datacoord/gc/garbage_collector.go
+  lines: L1060-L1072
+  symbol: IsSegmentGCBlocked in garbage collection
+snapshot-import-contract:
+  label: Released snapshot Import request and target
+  type: design
+  path: docs/design-docs/design_docs/20260902-snapshot-sourced-storagev3-backup-import.md
+  lines: L251-L309
+  symbol: Import and Restore contracts
+snapshot-import-v3:
+  label: Released StorageV3 data segment guard
+  type: server
+  path: internal/datacoord/bulkimport/snapshot.go
+  lines: L346-L363
+  symbol: snapshot-source Import storage version validation
+preview-snapshot-import-v2-pr:
+  label: Master StorageV2 and mixed snapshot Import change
+  type: guide
+  url: https://github.com/milvus-io/milvus/pull/55175
+preview-snapshot-import-key-pr:
+  label: Master bucket-relative snapshot Import change
+  type: guide
+  url: https://github.com/milvus-io/milvus/pull/55620
+preview-snapshot-schema-pr:
+  label: Master snapshot Import target schema validation change
+  type: guide
+  url: https://github.com/milvus-io/milvus/pull/55370
+preview-snapshot-struct-pr:
+  label: Master StructArray origin-marker restore fix
+  type: guide
+  url: https://github.com/milvus-io/milvus/pull/55759
+preview-snapshot-import-storage:
+  label: Master snapshot Import storage formats
+  type: design
+  path: docs/design-docs/design_docs/20260902-snapshot-sourced-storagev3-backup-import.md
+  lines: L46-L79
+  symbol: Decision Summary
+  edition: preview
+preview-snapshot-import-formats:
+  label: Master StorageV2 and StorageV3 data segment admission
+  type: server
+  path: internal/datacoord/bulkimport/snapshot.go
+  lines: L371-L400
+  symbol: Snapshot Import data segment expansion
+  edition: preview
+preview-snapshot-import-keys:
+  label: Master metadata URI and bucket-relative key rules
+  type: design
+  path: docs/design-docs/design_docs/20260902-snapshot-sourced-storagev3-backup-import.md
+  lines: L316-L333
+  symbol: Snapshot Import source path contract
+  edition: preview
+preview-snapshot-import-schema:
+  label: Master snapshot Import schema checks
+  type: server
+  path: internal/datacoord/bulkimport/snapshot.go
+  lines: L794-L860
+  symbol: validateSnapshotSchema
+  edition: preview
+preview-snapshot-struct-test:
+  label: Master StructArray restore integration test
+  type: test
+  path: tests/integration/import/struct_evolution_restore_test.go
+  lines: L216-L277
+  symbol: StructEvolutionRestoreV3Suite
+  edition: preview
+search-pk-input:
+  label: Released search by stored primary key
+  type: test
+  path: tests/python_client/milvus_client/test_milvus_client_search_by_pk.py
+  lines: L168-L200
+  symbol: test_search_by_pk_float_vectors
+search-pk-exclusive:
+  label: Released mutually exclusive search inputs
+  type: test
+  path: tests/python_client/milvus_client/test_milvus_client_search_by_pk.py
+  lines: L462-L490
+  symbol: test_search_by_pk_with_both_ids_and_vectors
+search-page-window:
+  label: Released Search pagination check
+  type: server
+  path: internal/proxy/dql/search_util.go
+  lines: L530-L551
+  symbol: parseSearchInfo
+search-window-config:
+  label: Released Search limits by collection mode
+  type: server
+  path: pkg/util/paramtable/quota_param.go
+  lines: L1445-L1465
+  symbol: TopKLimit and LargeTopKLimit
+query-page-window:
+  label: Released paginated Query check
+  type: server
+  path: internal/proxy/dql/task_query.go
+  lines: L468-L492
+  symbol: parseQueryParams
+query-window-config:
+  label: Released Query limits by collection mode
+  type: server
+  path: pkg/util/paramtable/quota_param.go
+  lines: L1478-L1493
+  symbol: MaxQueryResultWindow and LargeMaxQueryResultWindow
+struct-import-guard:
+  label: Released snapshot import schema check
+  type: server
+  path: internal/util/importutilv2/util.go
+  lines: L31-L69
+  symbol: ValidateImportSchema
+struct-native-list:
+  label: Released element and nested array layout check
+  type: server
+  path: pkg/util/typeutil/field_schema.go
+  lines: L247-L261
+  symbol: IsNativeListArrayField
+struct-import-test:
+  label: Released StructArray import rejection test
+  type: test
+  path: internal/proxy/ddl/task_import_test.go
+  lines: L723-L775
+  symbol: TestImportTask_PreExecuteRejectsNativeListArraySchema
+half-encodings:
+  label: Released half-precision conversion routines
+  type: server
+  path: pkg/util/typeutil/convension.go
+  lines: L115-L154
+  symbol: Float16BytesToFloat32Vector and BFloat16BytesToFloat32Vector
