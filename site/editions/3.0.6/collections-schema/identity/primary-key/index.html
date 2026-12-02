@@ -52,7 +52,7 @@
         <p>Standard <a href="../../../operations/insert/index.html" class="link">Insert</a> accepts another row with the same key. To update a product under its existing ID, use <a href="../../../operations/upsert/index.html" class="link">Upsert</a>. A managed collection has exactly one primary field, either INT64 or VARCHAR.</p>
         <div class="decision-links">
           <a class="link" href="#limits">Limits</a>
-          <a class="link" href="#connections">Connections (7)</a>
+          <a class="link" href="#connections">Connections (8)</a>
           <details><summary>Answer sources</summary>
             <ul><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L6007-L6055">Released duplicate-key and deletion test</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L766-L798">Released primary-field validation</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert.go#L317-L373">Released Upsert mode routing</a></li></ul>
           </details>
@@ -102,6 +102,11 @@
 <p><strong>Accepts type →</strong> <a href="../../../data-types/varchar/index.html" class="link">VARCHAR</a></p>
 <p>VARCHAR is one of the two types eligible for the primary field. Declare it as the one primary field and set max_length.</p>
 <p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L766-L786" class="link">Released primary key type check</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L287-L316" class="link">Released max_length schema validation</a></p>
+</li>
+<li>
+<p><strong>Identifies rows for →</strong> <a href="../../../operations/bulk-import/index.html" class="link">Import</a></p>
+<p>The target schema determines who supplies each row’s key. With ordinary AutoID settings, omit the primary-key field. With application-assigned IDs, supply it in every row.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/importutilv2/json/row_parser.go#L166-L194" class="link">AutoID validation in the JSON reader</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/importutilv2/json/row_parser.go#L245-L265" class="link">Required, nullable and defaulted fields in JSON</a></p>
 </li>
 <li>
 <p><strong>Identifies rows for →</strong> <a href="../../../operations/delete/index.html" class="link">Delete</a></p>

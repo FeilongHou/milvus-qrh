@@ -3,7 +3,7 @@ id: "operations"
 parent: "milvus"
 kind: "branch"
 title: "Operations"
-summary: "Write rows, fetch known keys, filter records or rank vectors."
+summary: "Write or import rows, delete entities, and retrieve data by key, filter or vector."
 edition: "3.0.6"
 ---
 
@@ -12,12 +12,13 @@ edition: "3.0.6"
 
 Released 3.0.6
 
-Write rows, fetch known keys, filter records or rank vectors.
+Write or import rows, delete entities, and retrieve data by key, filter or vector.
 <!-- qrh:intro:end -->
 
 
 <!-- qrh:children:start -->
 - [Insert](insert.md) — Adds new rows to a collection.
+- [Import](bulk-import.md) — Appends rows from prepared files to an existing collection through an asynchronous job.
 - [Upsert](upsert.md) — Inserts a row or updates the entity identified by its primary key.
 - [Delete](delete.md) — Removes rows selected by primary keys or a filter.
 - [Get](get.md) — Fetches entities by known primary keys.

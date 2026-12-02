@@ -1,6 +1,10 @@
 # Milvus QRH pilot review
 
-The December 2, 2026 handbook contains 35 released features, eight branches, and 66 sourced relationships. The inventory lists coverage by branch and the remaining editorial work. [Editorial inventory](inventory/README.md) · [Edition pins](inventory/editions.yaml)
+The December 2, 2026 handbook contains 36 released features, eight branches, and 72 sourced relationships. The inventory lists coverage by branch and the remaining editorial work. [Editorial inventory](inventory/README.md) · [Edition pins](inventory/editions.yaml)
+
+## Import
+
+The 3.0.6 import tests cover retrying a lost submission, checking a job before commit, and refreshing a load to read the imported rows. Zilliz Cloud’s console limits and SDK workflow are documented separately on the page. [Import](handbook/editions/3.0.6/operations/bulk-import.md)
 
 ## AUTOINDEX
 

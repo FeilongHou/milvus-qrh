@@ -6,14 +6,14 @@ Updated December 2, 2026. The released handbook includes all 20 public field typ
 | --- | ---: | ---: |
 | Data types | 20 | 0 |
 | Collections & schema | 1 | 18 |
-| Operations | 6 | 0 |
+| Operations | 7 | 0 |
 | Indexes & retrieval | 3 | 126 |
-| Data lifecycle | 5 | 13 |
+| Data lifecycle | 5 | 11 |
 | Deploy & operate | 0 | 79 |
 | Tools & integrations | 0 | 137 |
-| **Total** | **35** | **373** |
+| **Total** | **36** | **371** |
 
-Counts are distinct capability IDs within each owner branch, limited to `reviewed` and `queued` rows. The released inventory covers 408 capabilities. A queued row records an editorial candidate whose availability, scope and limits still need verification at the release pin.
+Counts are distinct capability IDs within each owner branch, limited to `reviewed` and `queued` rows. The released inventory covers 407 capabilities. Import and its idempotent retry behavior share one Operations article. A queued row records an editorial candidate whose availability, scope and limits still need verification at the release pin.
 
 ## Source coverage
 

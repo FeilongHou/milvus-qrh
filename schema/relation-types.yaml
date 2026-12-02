@@ -76,3 +76,6 @@ indexes_output_of:
 can_supply_index_for:
   forward: Can supply an index for
   inverse: Can load fields indexed with
+reads_after_load:
+  forward: Read imported rows after
+  inverse: Makes rows readable after

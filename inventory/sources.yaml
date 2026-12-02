@@ -1060,3 +1060,105 @@ cloud-collection-indexes:
   label: Zilliz Cloud collection index setup
   type: guide
   url: https://docs.zilliz.com/docs/manage-collections-console
+import-job:
+  label: Import job ID and progress details
+  type: server
+  path: internal/distributed/proxy/httpserver/handler_v2.go
+  lines: L4093-L4123
+  symbol: HandlersV2.createImportJob and getImportJobProcess
+import-visibility:
+  label: Visibility before commit and after a load refresh
+  type: test
+  path: tests/integration/import/2pc_import_test.go
+  lines: L393-L430
+  symbol: TestQueryBeforeCommit
+import-formats:
+  label: File grouping and recognized formats
+  type: server
+  path: internal/util/importutilv2/util.go
+  lines: L118-L162
+  symbol: GetFileType
+import-row-validation:
+  label: Required, nullable and defaulted fields in JSON
+  type: server
+  path: internal/util/importutilv2/json/row_parser.go
+  lines: L245-L265
+  symbol: rowParser.Parse
+import-keys:
+  label: AutoID validation in the JSON reader
+  type: server
+  path: internal/util/importutilv2/json/row_parser.go
+  lines: L166-L194
+  symbol: rowParser.Parse
+import-partition:
+  label: Partition routing for file import
+  type: server
+  path: internal/proxy/ddl/task_import.go
+  lines: L215-L237
+  symbol: ImportTask.PreExecute
+import-group-size:
+  label: Maximum size of a row file or column group
+  type: server
+  path: pkg/util/paramtable/component_param.go
+  lines: L8332-L8340
+  symbol: MaxImportFileSizeInGB
+import-size-check:
+  label: Size limit in bytes
+  type: server
+  path: internal/datanode/importv2/task_preimport.go
+  lines: L223-L233
+  symbol: PreImportTask.readFileStat
+import-capacity:
+  label: Request and concurrent job defaults
+  type: server
+  path: pkg/util/paramtable/component_param.go
+  lines: L7389-L7407
+  symbol: MaxFilesPerImportReq and MaxImportJobNum
+import-retry-test:
+  label: A repeated request key imports the rows once
+  type: test
+  path: tests/integration/import/idempotency_test.go
+  lines: L107-L143
+  symbol: TestImport_SameKeyImportsOnce
+import-failed-retry:
+  label: A retry can return the original failed job
+  type: test
+  path: internal/datacoord/import_services_test.go
+  lines: L594-L616
+  symbol: TestImportV2_DuplicateLooksUpAFailedOriginal
+import-numpy-fields:
+  label: NumPy field filenames and StructArray restrictions
+  type: server
+  path: internal/util/importutilv2/numpy/util.go
+  lines: L71-L111
+  symbol: pathFieldName and checkStructFilePaths
+import-managed:
+  label: Import rejects external collection targets
+  type: server
+  path: internal/proxy/impl.go
+  lines: L6212-L6220
+  symbol: Proxy.ImportV2
+import-guide:
+  label: Milvus file import workflow
+  type: guide
+  url: https://milvus.io/docs/import-data.md
+import-preparation:
+  label: Preparing files for Milvus
+  type: guide
+  url: https://milvus.io/docs/prepare-source-data.md
+import-retry-guide:
+  label: Milvus idempotent import and retry window
+  type: guide
+  url: https://milvus.io/docs/idempotent-import.md
+import-cloud-console:
+  label: Zilliz Cloud console import sources
+  type: guide
+  url: https://docs.zilliz.com/docs/import-data-on-web-ui
+import-cloud-limits:
+  label: Zilliz Cloud console import limits
+  type: guide
+  url: https://docs.zilliz.com/docs/limits#data-import
+import-cloud-sdk:
+  label: Zilliz Cloud job submission and progress
+  type: guide
+  url: https://docs.zilliz.com/docs/import-data-via-sdks

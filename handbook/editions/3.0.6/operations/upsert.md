@@ -83,6 +83,12 @@ An existing product has a title, price and embedding. Only its price changes.
 
   [Released Upsert mode routing](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert.go#L317-L373)
 
+- **Compare with →** [Import](bulk-import.md)
+
+  A fresh import job can append the same data twice. Upsert can replace an existing row or update selected fields by primary key. Use Upsert when the incoming records are corrections to existing entities.
+
+  [A repeated request key imports the rows once](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/integration/import/idempotency_test.go#L107-L143) · [Milvus idempotent import and retry window](https://milvus.io/docs/idempotent-import.md) · [Released Upsert mode routing](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert.go#L317-L373)
+
 - **Compare with →** [Insert](insert.md)
 
   Standard Insert can append a second row with an existing key. Upsert uses the key to replace or merge row values. Use an application-supplied key when comparing repeated writes for the same entity.

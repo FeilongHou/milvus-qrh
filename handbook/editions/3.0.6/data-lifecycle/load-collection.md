@@ -59,6 +59,12 @@ A collection has one embedding field and a category used by filters.
 
   [Vector index selection by field type](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task_index.go#L358-L393) · [Released load and index requirements](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L3248-L3298)
 
+- **Makes rows readable after →** [Import](../operations/bulk-import.md)
+
+  Load the indexed collection to read the newly imported rows. If it was already loaded, a load refresh can bring in the new segments. This step is for reading the results after the job completes.
+
+  [Visibility before commit and after a load refresh](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/integration/import/2pc_import_test.go#L393-L430) · [Released load and index requirements](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L3248-L3298) · [Milvus file import workflow](https://milvus.io/docs/import-data.md)
+
 - **Used by →** [Delete](../operations/delete.md)
 
   Delete reads the collection to identify keys for a general filter. Direct primary-key deletes can proceed without that read.

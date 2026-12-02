@@ -52,7 +52,7 @@
         <p>Standard Insert can leave two rows with the same application-supplied ID. Use <a href="../upsert/index.html" class="link">Upsert</a> to replace the row or update selected fields.</p>
         <div class="decision-links">
           <a class="link" href="#limits">Limits</a>
-          <a class="link" href="#connections">Connections (5)</a>
+          <a class="link" href="#connections">Connections (6)</a>
           <details><summary>Answer sources</summary>
             <ul><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L6007-L6055">Released duplicate-key and deletion test</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert.go#L317-L373">Released Upsert mode routing</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert_test.go#L2874-L2929">Released partial AutoID merge test</a></li></ul>
           </details>
@@ -117,6 +117,11 @@
 <p><strong>Affects cache reuse in →</strong> <a href="../../indexes-retrieval/expression-result-cache/index.html" class="link">Expression Cache</a></p>
 <p>An append can increase the active row count on a growing segment. The earlier bitmap covers only the previous rows. Growing-segment expression caching is eligible in 3.0.6 memory mode.</p>
 <p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/expression/ExprCacheHelper.h#L66-L118" class="link">Expression identity and segment eligibility</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/expression/ExprCacheTest.cpp#L1581-L1614" class="link">Memory cache test with different row counts</a></p>
+</li>
+<li>
+<p><strong>Compare with →</strong> <a href="../bulk-import/index.html" class="link">Import</a></p>
+<p>Insert takes rows in the client request. Import reads prepared files from storage and returns a job ID to track. Choose the write path according to where the source rows already live.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/distributed/proxy/httpserver/handler_v2.go#L4093-L4123" class="link">Import job ID and progress details</a> · <a href="https://milvus.io/docs/import-data.md" class="link">Milvus file import workflow</a> · <a href="https://milvus.io/docs/insert-update-delete.md" class="link">Insert guide</a></p>
 </li>
 </ul>
 <h2 id="sources">Sources</h2>

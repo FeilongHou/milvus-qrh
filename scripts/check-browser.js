@@ -11,6 +11,8 @@ async page => {
   }
 
   for (const [query, destination] of [
+    ['bulk import', 'editions/3.0.6/operations/bulk-import/index.html'],
+    ['get_import_progress', 'editions/3.0.6/operations/bulk-import/index.html#self-managed-milvus-3-0-6'],
     ['auto index', 'editions/3.0.6/indexes-retrieval/autoindex/index.html'],
     ['build_level', 'editions/3.0.6/indexes-retrieval/autoindex/index.html#zilliz-cloud'],
     ['expression result cache', 'editions/3.0.6/indexes-retrieval/expression-result-cache/index.html'],

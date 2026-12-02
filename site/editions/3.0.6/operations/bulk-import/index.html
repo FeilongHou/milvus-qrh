@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="sharp">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="theme-color" content="#dfdedb">
+  <meta name="description" content="Appends rows from prepared files to an existing collection through an asynchronous job.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Import">
+  <meta property="og:description" content="Appends rows from prepared files to an existing collection through an asynchronous job.">
+  <title>Import · Milvus QRH</title>
+  <link rel="icon" type="image/png" href="../../../../assets/favicon.png">
+  <link rel="stylesheet" href="../../../../assets/qrh.css">
+  <script src="../../../../assets/search-data.js" defer></script>
+  <script src="../../../../assets/qrh.js" defer></script>
+  <link rel="stylesheet" href="../../../../assets/feature-visuals.css">
+</head>
+<body data-edition="3.0.6">
+<!-- Developer handbook. Stone-blueprint, Instrument Sans, DM Mono, sharp geometry. -->
+<header class="masthead">
+  <div class="wrap masthead-inner">
+    <a href="#main" class="skip-link">Skip to content</a>
+    <a class="wordmark" href="../../../../index.html"><span class="mark" aria-hidden="true"></span>Milvus QRH</a>
+    <form class="feature-search" role="search" action="../../a-z/index.html" hidden>
+      <label for="feature-search">Find a feature</label>
+      <input id="feature-search" type="search" placeholder="Name, alias or identifier…" autocomplete="off" aria-controls="search-results">
+      <div id="search-results" class="search-results" hidden>
+        <p id="search-status" role="status"></p>
+        <ul role="list"></ul>
+      </div>
+    </form>
+    <nav class="masthead-nav" aria-label="Handbook">
+      <a class="link az-link" href="../../a-z/index.html">A–Z</a>
+      <span class="edition-label">Released 3.0.6</span>
+    </nav>
+  </div>
+</header>
+<main class="wrap" id="main" tabindex="-1">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><ol role="list"><li><a class="link" href="../../../../index.html">Milvus</a></li><li><a class="link" href="../index.html">Operations</a></li><li aria-current="page">Import</li></ol></nav>
+  <article class="reading feature-article">
+    <header class="leaf-header">
+      <p class="edition-label">Released 3.0.6</p>
+      <div class="leaf-title">
+        <h1 id="page-heading" tabindex="-1"><span class="node-label" style="view-transition-name: feature-bulk-import">Import</span></h1>
+        <a class="link raw-link" href="../../../../raw/editions/3.0.6/operations/bulk-import.md">Read Markdown <span aria-hidden="true">↗</span></a>
+      </div>
+      <p class="definition">Appends rows from prepared files to an existing collection through an asynchronous job.</p>
+      <section class="decision" aria-labelledby="i-have-an-import-job-id-when-can-i-read-the-new-rows">
+        <h2 id="i-have-an-import-job-id-when-can-i-read-the-new-rows">I have an import job ID. When can I read the new rows?</h2>
+        <p>A job ID confirms submission. In Milvus, wait for <code>Completed</code>, then <a href="../../data-lifecycle/load-collection/index.html" class="link">load the collection</a> or refresh an existing load and wait for it to finish. Use <a href="../query/index.html" class="link">Query</a> to check a known key or count the rows from this batch.</p>
+        <div class="decision-links">
+          <a class="link" href="#limits">Limits</a>
+          <a class="link" href="#connections">Connections (6)</a>
+          <details><summary>Answer sources</summary>
+            <ul><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/distributed/proxy/httpserver/handler_v2.go#L4093-L4123">Import job ID and progress details</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/integration/import/2pc_import_test.go#L393-L430">Visibility before commit and after a load refresh</a></li><li><a class="link" href="https://milvus.io/docs/import-data.md">Milvus file import workflow</a></li></ul>
+          </details>
+        </div>
+      </section>
+    </header>
+    <div class="feature-overview">
+      <section class="feature-visual scenario-visual" aria-labelledby="example">
+    <header class="diagram-heading"><h2 id="example">Example</h2></header>
+    <p>A nightly product feed contains three Parquet files and 12,000 new products. Give the batch a retry key, put each file in its own group and submit one Milvus import job. If the connection drops before you receive the ID, retry with that key. After the job completes, refresh the already-loaded collection and use Query to count rows with that feed’s batch identifier. Expect 12,000 even if older feeds are still in the collection.</p>
+
+  </section>
+      <aside class="feature-limits" aria-labelledby="limits"><h2 id="limits">Limits</h2>
+<h3 id="preparing-the-files">Preparing the files</h3>
+<ul role="list">
+<li><strong>Match the target schema.</strong> Create the managed collection first. Supply each required field with the declared type and vector dimension. With AutoID off, include the primary key. With the default AutoID behavior, omit it so Milvus can generate it. External collections reject Import. <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/impl.go#L6212-L6220" class="link">Import rejects external collection targets</a> · <a href="https://milvus.io/docs/prepare-source-data.md" class="link">Preparing files for Milvus</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/importutilv2/json/row_parser.go#L166-L194" class="link">AutoID validation in the JSON reader</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/importutilv2/json/row_parser.go#L245-L265" class="link">Required, nullable and defaulted fields in JSON</a></li>
+<li><strong>Group paths by batch.</strong> In self-managed Milvus, put each Parquet, JSON, JSON Lines (.jsonl or .ndjson) or CSV file in its own group. For NumPy, group the field-named .npy files for the same rows together in matching row order. To import StructArray values, use Parquet, JSON or CSV. <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/importutilv2/util.go#L118-L162" class="link">File grouping and recognized formats</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/importutilv2/numpy/util.go#L71-L111" class="link">NumPy field filenames and StructArray restrictions</a> · <a href="https://milvus.io/docs/prepare-source-data.md" class="link">Preparing files for Milvus</a></li>
+<li><strong>Choose the partition once per job.</strong> Without a partition key, name one existing partition or let Milvus use the default. With a partition key, omit the partition name so Milvus can route each row by its key. <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task_import.go#L215-L237" class="link">Partition routing for file import</a></li>
+</ul>
+<h3 id="self-managed-milvus-3-0-6">Self-managed Milvus 3.0.6</h3>
+<ul role="list">
+<li><strong>Size the job.</strong> Stage the files in object storage that Milvus can read. The configurable defaults are 1,024 file groups per request, 16 GiB per group, and 1,024 pending or running jobs across the cluster. The size limit applies to the whole NumPy group. <a href="https://milvus.io/docs/import-data.md" class="link">Milvus file import workflow</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/paramtable/component_param.go#L7389-L7407" class="link">Request and concurrent job defaults</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/paramtable/component_param.go#L8332-L8340" class="link">Maximum size of a row file or column group</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datanode/importv2/task_preimport.go#L223-L233" class="link">Size limit in bytes</a></li>
+<li><strong>Track the job to completion.</strong> Save the ID from <code>bulk_import</code> and poll <code>get_import_progress</code>. Check the job state, imported row count and failure reason. If you chose manual commit with <code>auto_commit</code> disabled, <code>Uncommitted</code> means the rows are staged and still invisible. Commit the job, then wait for <code>Completed</code>. <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/distributed/proxy/httpserver/handler_v2.go#L4093-L4123" class="link">Import job ID and progress details</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/integration/import/2pc_import_test.go#L393-L430" class="link">Visibility before commit and after a load refresh</a> · <a href="https://milvus.io/docs/import-data.md" class="link">Milvus file import workflow</a></li>
+<li><strong>Retry a lost response safely.</strong> Set the <code>Idempotency-Key</code> HTTP header on the first submission. If the response is lost, reuse the key for the same collection and batch while Milvus retains it. A new key can start another import of the same files. If the original job is confirmed failed, fix the cause and use a new key. If its history has expired, check the data before resubmitting. <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/integration/import/idempotency_test.go#L107-L143" class="link">A repeated request key imports the rows once</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/import_services_test.go#L594-L616" class="link">A retry can return the original failed job</a> · <a href="https://milvus.io/docs/idempotent-import.md" class="link">Milvus idempotent import and retry window</a></li>
+</ul>
+<h3 id="zilliz-cloud">Zilliz Cloud</h3>
+<p>The console accepts a local JSON or Parquet file up to <strong>1 GB</strong>. For NumPy, use object storage. For larger uploads, the console also supports a managed volume. With the Cloud SDK, identify the target cluster and collection, submit the files and keep the returned job ID to check progress. A direct bucket import needs read access to the objects. <a href="https://docs.zilliz.com/docs/import-data-on-web-ui" class="link">Zilliz Cloud console import sources</a> · <a href="https://docs.zilliz.com/docs/import-data-via-sdks" class="link">Zilliz Cloud job submission and progress</a></p>
+<table>
+<thead>
+<tr>
+<th>Console import from object storage</th>
+<th>Maximum per request</th>
+<th>Maximum per JSON or Parquet file, or per NumPy subdirectory</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Free</td>
+<td>1 GB</td>
+<td>1 GB</td>
+</tr>
+<tr>
+<td>Serverless or Dedicated</td>
+<td>1 TB</td>
+<td>10 GB</td>
+</tr>
+</tbody>
+</table>
+<p>Both rows allow up to 1,000 files, or 1,000 subdirectories for NumPy. For example, a 2 GB Parquet file fits the Dedicated object-storage limits and exceeds the local upload limit. <a href="https://docs.zilliz.com/docs/limits#data-import" class="link">Zilliz Cloud console import limits</a></p>
+</aside>
+    </div>
+    <div class="feature-details"><h2 id="connections">Connections</h2>
+<ul role="list">
+<li>
+<p><strong>Changes results of →</strong> <a href="../query/index.html" class="link">Query</a></p>
+<p>Query can count the imported rows once the job completes and the read includes the new segments. For a collection loaded before the import, refresh the load and wait for it to finish.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/integration/import/2pc_import_test.go#L393-L430" class="link">Visibility before commit and after a load refresh</a> · <a href="https://milvus.io/docs/import-data.md" class="link">Milvus file import workflow</a></p>
+</li>
+<li>
+<p><strong>Read imported rows after →</strong> <a href="../../data-lifecycle/load-collection/index.html" class="link">Load collection</a></p>
+<p>Load the indexed collection to read the newly imported rows. If it was already loaded, a load refresh can bring in the new segments. This step is for reading the results after the job completes.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/integration/import/2pc_import_test.go#L393-L430" class="link">Visibility before commit and after a load refresh</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L3248-L3298" class="link">Released load and index requirements</a> · <a href="https://milvus.io/docs/import-data.md" class="link">Milvus file import workflow</a></p>
+</li>
+<li>
+<p><strong>Uses →</strong> <a href="../../collections-schema/identity/primary-key/index.html" class="link">Primary key</a></p>
+<p>The target schema determines who supplies each row’s key. With ordinary AutoID settings, omit the primary-key field. With application-assigned IDs, supply it in every row.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/importutilv2/json/row_parser.go#L166-L194" class="link">AutoID validation in the JSON reader</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/importutilv2/json/row_parser.go#L245-L265" class="link">Required, nullable and defaulted fields in JSON</a></p>
+</li>
+<li>
+<p><strong>Compare with →</strong> <a href="../insert/index.html" class="link">Insert</a></p>
+<p>Insert takes rows in the client request. Import reads prepared files from storage and returns a job ID to track. Choose the write path according to where the source rows already live.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/distributed/proxy/httpserver/handler_v2.go#L4093-L4123" class="link">Import job ID and progress details</a> · <a href="https://milvus.io/docs/import-data.md" class="link">Milvus file import workflow</a> · <a href="https://milvus.io/docs/insert-update-delete.md" class="link">Insert guide</a></p>
+</li>
+<li>
+<p><strong>Compare with →</strong> <a href="../upsert/index.html" class="link">Upsert</a></p>
+<p>A fresh import job can append the same data twice. Upsert can replace an existing row or update selected fields by primary key. Use Upsert when the incoming records are corrections to existing entities.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/integration/import/idempotency_test.go#L107-L143" class="link">A repeated request key imports the rows once</a> · <a href="https://milvus.io/docs/idempotent-import.md" class="link">Milvus idempotent import and retry window</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert.go#L317-L373" class="link">Released Upsert mode routing</a></p>
+</li>
+<li>
+<p><strong>Accepts input of type →</strong> <a href="../../data-types/struct-array/index.html" class="link">StructArray</a></p>
+<p>JSON, CSV and Parquet can carry nested StructArray records. NumPy field files cannot supply struct values. Choose a file format that can represent the struct and its subfields.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/importutilv2/numpy/util.go#L71-L111" class="link">NumPy field filenames and StructArray restrictions</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/importutilv2/util.go#L31-L69" class="link">Released snapshot import schema check</a> · <a href="https://milvus.io/docs/prepare-source-data.md" class="link">Preparing files for Milvus</a></p>
+</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<p>Reviewed against Milvus 3.0.6 sources on 2026-12-02.</p>
+<ul role="list">
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/distributed/proxy/httpserver/handler_v2.go#L4093-L4123" class="link">Import job ID and progress details</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/integration/import/2pc_import_test.go#L393-L430" class="link">Visibility before commit and after a load refresh</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/importutilv2/util.go#L118-L162" class="link">File grouping and recognized formats</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/importutilv2/json/row_parser.go#L245-L265" class="link">Required, nullable and defaulted fields in JSON</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/importutilv2/json/row_parser.go#L166-L194" class="link">AutoID validation in the JSON reader</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task_import.go#L215-L237" class="link">Partition routing for file import</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/paramtable/component_param.go#L8332-L8340" class="link">Maximum size of a row file or column group</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datanode/importv2/task_preimport.go#L223-L233" class="link">Size limit in bytes</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/paramtable/component_param.go#L7389-L7407" class="link">Request and concurrent job defaults</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/integration/import/idempotency_test.go#L107-L143" class="link">A repeated request key imports the rows once</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/import_services_test.go#L594-L616" class="link">A retry can return the original failed job</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/importutilv2/numpy/util.go#L71-L111" class="link">NumPy field filenames and StructArray restrictions</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/impl.go#L6212-L6220" class="link">Import rejects external collection targets</a></li>
+<li><a href="https://milvus.io/docs/import-data.md" class="link">Milvus file import workflow</a></li>
+<li><a href="https://milvus.io/docs/prepare-source-data.md" class="link">Preparing files for Milvus</a></li>
+<li><a href="https://milvus.io/docs/idempotent-import.md" class="link">Milvus idempotent import and retry window</a></li>
+<li><a href="https://docs.zilliz.com/docs/import-data-on-web-ui" class="link">Zilliz Cloud console import sources</a></li>
+<li><a href="https://docs.zilliz.com/docs/limits#data-import" class="link">Zilliz Cloud console import limits</a></li>
+<li><a href="https://docs.zilliz.com/docs/import-data-via-sdks" class="link">Zilliz Cloud job submission and progress</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L3248-L3298" class="link">Released load and index requirements</a></li>
+<li><a href="https://milvus.io/docs/insert-update-delete.md" class="link">Insert guide</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert.go#L317-L373" class="link">Released Upsert mode routing</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/importutilv2/util.go#L31-L69" class="link">Released snapshot import schema check</a></li>
+</ul>
+</div>
+  </article>
+</main>
+<footer class="wrap footer">
+  <a class="link" href="../../../../catalog.json">Catalog</a>
+  <a class="link" href="https://github.com/milvus-io/milvus/releases/tag/v3.0.6">Milvus 3.0.6 release</a>
+</footer>
+</body>
+</html>

@@ -52,7 +52,7 @@
         <p>For paginated Query, <code>offset</code> plus <code>limit</code> can reach 16,384 by default in ordinary mode. The cap applies even if more rows match. If you already know the primary keys, use <a href="../get/index.html" class="link">Get</a> to retrieve those rows directly.</p>
         <div class="decision-links">
           <a class="link" href="#limits">Limits</a>
-          <a class="link" href="#connections">Connections (9)</a>
+          <a class="link" href="#connections">Connections (10)</a>
           <details><summary>Answer sources</summary>
             <ul><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dql/task_query.go#L468-L492">Released paginated Query check</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/paramtable/quota_param.go#L1478-L1493">Released Query limits by collection mode</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L4714-L4750">Released Get projection test</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/milvusclient/read.go#L427-L429">Released Get delegation to Query</a></li></ul>
           </details>
@@ -137,6 +137,11 @@
 <p><strong>Can reuse filters through →</strong> <a href="../../indexes-retrieval/expression-result-cache/index.html" class="link">Expression Cache</a></p>
 <p>A query can reuse predicate evaluation before it selects fields or counts matching rows. The expression and its bound values identify the same eligible filter on that segment.</p>
 <p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/expression/ExprCacheHelper.h#L66-L118" class="link">Expression identity and segment eligibility</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/query/PlanProto.cpp#L850-L866" class="link">Filtered retrieval plan</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/operator/MvccNode.cpp#L101-L116" class="link">Read-time visibility and deletes</a></p>
+</li>
+<li>
+<p><strong>Results affected by →</strong> <a href="../bulk-import/index.html" class="link">Import</a></p>
+<p>Query can count the imported rows once the job completes and the read includes the new segments. For a collection loaded before the import, refresh the load and wait for it to finish.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/integration/import/2pc_import_test.go#L393-L430" class="link">Visibility before commit and after a load refresh</a> · <a href="https://milvus.io/docs/import-data.md" class="link">Milvus file import workflow</a></p>
 </li>
 <li>
 <p><strong>Compare with →</strong> <a href="../get/index.html" class="link">Get</a></p>

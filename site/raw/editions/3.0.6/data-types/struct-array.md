@@ -92,6 +92,12 @@ Each article row contains a list of chunks. Each chunk keeps its text label and 
 
   [Released snapshot import schema check](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/importutilv2/util.go#L31-L69) · [Released element and nested array layout check](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/field_schema.go#L247-L261) · [Released StructArray import rejection test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task_import_test.go#L723-L775)
 
+- **Can supply input to →** [Import](../operations/bulk-import.md)
+
+  JSON, CSV and Parquet can carry nested StructArray records. NumPy field files cannot supply struct values. Choose a file format that can represent the struct and its subfields.
+
+  [NumPy field filenames and StructArray restrictions](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/importutilv2/numpy/util.go#L71-L111) · [Released snapshot import schema check](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/importutilv2/util.go#L31-L69) · [Preparing files for Milvus](https://milvus.io/docs/prepare-source-data.md)
+
 - **Searchable by →** [Search](../operations/search.md)
 
   Search can rank the vector subfield at the struct-element level and return the element offset. Address the indexed vector subfield and use a compatible query and metric.

@@ -52,7 +52,7 @@
         <p>Send the key and price with <code>partial_update</code> enabled. Other fields keep their values. In 3.0.6, <a href="../../data-lifecycle/load-collection/index.html" class="link">load the collection</a> first for this read. A full replacement applies insertion rules to omitted fields.</p>
         <div class="decision-links">
           <a class="link" href="#limits">Limits</a>
-          <a class="link" href="#connections">Connections (3)</a>
+          <a class="link" href="#connections">Connections (4)</a>
           <details><summary>Answer sources</summary>
             <ul><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert.go#L317-L373">Released Upsert mode routing</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert_test.go#L2874-L2929">Released partial AutoID merge test</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_insert.py#L2421-L2496">Released Insert default-value test</a></li></ul>
           </details>
@@ -103,6 +103,11 @@
 <p><strong>Requires →</strong> <a href="../../data-lifecycle/load-collection/index.html" class="link">Load collection</a></p>
 <p>Milvus reads existing entities in full AutoID and partial Upsert. An ordinary full Upsert with AutoID off can proceed unloaded.</p>
 <p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert.go#L317-L373" class="link">Released Upsert mode routing</a></p>
+</li>
+<li>
+<p><strong>Compare with →</strong> <a href="../bulk-import/index.html" class="link">Import</a></p>
+<p>A fresh import job can append the same data twice. Upsert can replace an existing row or update selected fields by primary key. Use Upsert when the incoming records are corrections to existing entities.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/integration/import/idempotency_test.go#L107-L143" class="link">A repeated request key imports the rows once</a> · <a href="https://milvus.io/docs/idempotent-import.md" class="link">Milvus idempotent import and retry window</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert.go#L317-L373" class="link">Released Upsert mode routing</a></p>
 </li>
 <li>
 <p><strong>Compare with →</strong> <a href="../insert/index.html" class="link">Insert</a></p>

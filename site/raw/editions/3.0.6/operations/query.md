@@ -113,6 +113,12 @@ A dashboard needs all active products in a chosen category.
 
   [Expression identity and segment eligibility](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/expression/ExprCacheHelper.h#L66-L118) · [Filtered retrieval plan](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/query/PlanProto.cpp#L850-L866) · [Read-time visibility and deletes](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/operator/MvccNode.cpp#L101-L116)
 
+- **Results affected by →** [Import](bulk-import.md)
+
+  Query can count the imported rows once the job completes and the read includes the new segments. For a collection loaded before the import, refresh the load and wait for it to finish.
+
+  [Visibility before commit and after a load refresh](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/integration/import/2pc_import_test.go#L393-L430) · [Milvus file import workflow](https://milvus.io/docs/import-data.md)
+
 - **Compare with →** [Get](get.md)
 
   Get selects rows by known primary keys. Query can select them by a condition on another loaded field. Choose the operation based on whether you already know the keys.

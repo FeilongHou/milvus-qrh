@@ -66,6 +66,12 @@ An application keeps product identifiers from another system.
 
   [Released primary key type check](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L766-L786) · [Released max_length schema validation](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L287-L316)
 
+- **Identifies rows for →** [Import](../../operations/bulk-import.md)
+
+  The target schema determines who supplies each row’s key. With ordinary AutoID settings, omit the primary-key field. With application-assigned IDs, supply it in every row.
+
+  [AutoID validation in the JSON reader](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/importutilv2/json/row_parser.go#L166-L194) · [Required, nullable and defaulted fields in JSON](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/importutilv2/json/row_parser.go#L245-L265)
+
 - **Identifies rows for →** [Delete](../../operations/delete.md)
 
   Delete marks the matching keys for removal. A primary-key equality or membership filter can use the direct path.

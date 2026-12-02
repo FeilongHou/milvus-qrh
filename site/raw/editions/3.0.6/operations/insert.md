@@ -117,6 +117,12 @@ A row for product 42 already exists.
   An append can increase the active row count on a growing segment. The earlier bitmap covers only the previous rows. Growing-segment expression caching is eligible in 3.0.6 memory mode.
 
   [Expression identity and segment eligibility](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/expression/ExprCacheHelper.h#L66-L118) · [Memory cache test with different row counts](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/core/src/exec/expression/ExprCacheTest.cpp#L1581-L1614)
+
+- **Compare with →** [Import](bulk-import.md)
+
+  Insert takes rows in the client request. Import reads prepared files from storage and returns a job ID to track. Choose the write path according to where the source rows already live.
+
+  [Import job ID and progress details](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/distributed/proxy/httpserver/handler_v2.go#L4093-L4123) · [Milvus file import workflow](https://milvus.io/docs/import-data.md) · [Insert guide](https://milvus.io/docs/insert-update-delete.md)
 <!-- qrh:connections:end -->
 
 <!-- qrh:sources:start -->

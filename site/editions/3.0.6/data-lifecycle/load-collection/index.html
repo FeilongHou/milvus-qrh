@@ -52,7 +52,7 @@
         <p>Include every field that <a href="../../operations/query/index.html" class="link">Query</a> will filter or return. A selective load also needs the primary key, at least one indexed vector field, and any partition or clustering key.</p>
         <div class="decision-links">
           <a class="link" href="#limits">Limits</a>
-          <a class="link" href="#connections">Connections (6)</a>
+          <a class="link" href="#connections">Connections (7)</a>
           <details><summary>Answer sources</summary>
             <ul><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/metacache/meta_cache.go#L295-L329">Released selective-loading validation</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L3248-L3298">Released load and index requirements</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L4416-L4444">Released unloaded Query test</a></li></ul>
           </details>
@@ -97,6 +97,11 @@
 <p><strong>Can load fields indexed with →</strong> <a href="../../indexes-retrieval/autoindex/index.html" class="link">AUTOINDEX</a></p>
 <p>An AUTOINDEX on a vector field satisfies the index requirement for loading that field. Each vector field included in the load needs its own index.</p>
 <p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task_index.go#L358-L393" class="link">Vector index selection by field type</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L3248-L3298" class="link">Released load and index requirements</a></p>
+</li>
+<li>
+<p><strong>Makes rows readable after →</strong> <a href="../../operations/bulk-import/index.html" class="link">Import</a></p>
+<p>Load the indexed collection to read the newly imported rows. If it was already loaded, a load refresh can bring in the new segments. This step is for reading the results after the job completes.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/integration/import/2pc_import_test.go#L393-L430" class="link">Visibility before commit and after a load refresh</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L3248-L3298" class="link">Released load and index requirements</a> · <a href="https://milvus.io/docs/import-data.md" class="link">Milvus file import workflow</a></p>
 </li>
 <li>
 <p><strong>Used by →</strong> <a href="../../operations/delete/index.html" class="link">Delete</a></p>

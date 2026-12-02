@@ -171,6 +171,7 @@
       "incoming": [
         "int64-eligible-primary-key",
         "varchar-eligible-primary-key",
+        "bulk-import-primary-key",
         "delete-uses-primary-key",
         "get-uses-primary-key",
         "insert-uses-primary-key",
@@ -555,6 +556,7 @@
       "outgoing": [],
       "incoming": [
         "autoindex-load-collection",
+        "bulk-import-load-collection",
         "delete-filter-requires-load",
         "get-requires-load",
         "query-requires-load",
@@ -3082,6 +3084,7 @@
         "struct-array-limits-snapshot-import"
       ],
       "incoming": [
+        "bulk-import-struct-array",
         "struct-array-search-elements"
       ]
     },
@@ -4123,7 +4126,7 @@
       "parent": "milvus",
       "kind": "branch",
       "title": "Operations",
-      "definition": "Write rows, fetch known keys, filter records or rank vectors.",
+      "definition": "Write or import rows, delete entities, and retrieve data by key, filter or vector.",
       "edition": "3.0.6",
       "aliases": [],
       "trail": [
@@ -4132,6 +4135,265 @@
       ],
       "html": "editions/3.0.6/operations/index.html",
       "markdown": "raw/editions/3.0.6/operations/README.md"
+    },
+    {
+      "id": "bulk-import",
+      "parent": "operations",
+      "kind": "leaf",
+      "title": "Import",
+      "definition": "Appends rows from prepared files to an existing collection through an asynchronous job.",
+      "edition": "3.0.6",
+      "aliases": [
+        "bulk import",
+        "bulk insert",
+        "import data",
+        "file import",
+        "bulk_import"
+      ],
+      "trail": [
+        "Milvus",
+        "Operations",
+        "Import"
+      ],
+      "html": "editions/3.0.6/operations/bulk-import/index.html",
+      "markdown": "raw/editions/3.0.6/operations/bulk-import.md",
+      "applicability": "Entity files for managed collections in Milvus 3.0.6 and Zilliz Cloud serving clusters.",
+      "decision": {
+        "question": "I have an import job ID. When can I read the new rows?",
+        "answer": "A job ID confirms submission. In Milvus, wait for Completed, then load the collection or refresh an existing load and wait for it to finish. Use Query to check a known key or count the rows from this batch.",
+        "relationships": [
+          "bulk-import-load-collection",
+          "bulk-import-query"
+        ],
+        "evidence": [
+          {
+            "id": "import-job",
+            "label": "Import job ID and progress details",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/distributed/proxy/httpserver/handler_v2.go#L4093-L4123",
+            "symbol": "HandlersV2.createImportJob and getImportJobProcess",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "import-visibility",
+            "label": "Visibility before commit and after a load refresh",
+            "type": "test",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/integration/import/2pc_import_test.go#L393-L430",
+            "symbol": "TestQueryBeforeCommit",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "import-guide",
+            "label": "Milvus file import workflow",
+            "type": "guide",
+            "url": "https://milvus.io/docs/import-data.md"
+          }
+        ]
+      },
+      "verification": {
+        "status": "reviewed against sources",
+        "date": "2026-12-02",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "sources": [
+        {
+          "id": "import-job",
+          "label": "Import job ID and progress details",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/distributed/proxy/httpserver/handler_v2.go#L4093-L4123",
+          "symbol": "HandlersV2.createImportJob and getImportJobProcess",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "import-visibility",
+          "label": "Visibility before commit and after a load refresh",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/integration/import/2pc_import_test.go#L393-L430",
+          "symbol": "TestQueryBeforeCommit",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "import-formats",
+          "label": "File grouping and recognized formats",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/importutilv2/util.go#L118-L162",
+          "symbol": "GetFileType",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "import-row-validation",
+          "label": "Required, nullable and defaulted fields in JSON",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/importutilv2/json/row_parser.go#L245-L265",
+          "symbol": "rowParser.Parse",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "import-keys",
+          "label": "AutoID validation in the JSON reader",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/importutilv2/json/row_parser.go#L166-L194",
+          "symbol": "rowParser.Parse",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "import-partition",
+          "label": "Partition routing for file import",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task_import.go#L215-L237",
+          "symbol": "ImportTask.PreExecute",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "import-group-size",
+          "label": "Maximum size of a row file or column group",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/paramtable/component_param.go#L8332-L8340",
+          "symbol": "MaxImportFileSizeInGB",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "import-size-check",
+          "label": "Size limit in bytes",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datanode/importv2/task_preimport.go#L223-L233",
+          "symbol": "PreImportTask.readFileStat",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "import-capacity",
+          "label": "Request and concurrent job defaults",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/paramtable/component_param.go#L7389-L7407",
+          "symbol": "MaxFilesPerImportReq and MaxImportJobNum",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "import-retry-test",
+          "label": "A repeated request key imports the rows once",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/integration/import/idempotency_test.go#L107-L143",
+          "symbol": "TestImport_SameKeyImportsOnce",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "import-failed-retry",
+          "label": "A retry can return the original failed job",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/import_services_test.go#L594-L616",
+          "symbol": "TestImportV2_DuplicateLooksUpAFailedOriginal",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "import-numpy-fields",
+          "label": "NumPy field filenames and StructArray restrictions",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/importutilv2/numpy/util.go#L71-L111",
+          "symbol": "pathFieldName and checkStructFilePaths",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "import-managed",
+          "label": "Import rejects external collection targets",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/impl.go#L6212-L6220",
+          "symbol": "Proxy.ImportV2",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "import-guide",
+          "label": "Milvus file import workflow",
+          "type": "guide",
+          "url": "https://milvus.io/docs/import-data.md"
+        },
+        {
+          "id": "import-preparation",
+          "label": "Preparing files for Milvus",
+          "type": "guide",
+          "url": "https://milvus.io/docs/prepare-source-data.md"
+        },
+        {
+          "id": "import-retry-guide",
+          "label": "Milvus idempotent import and retry window",
+          "type": "guide",
+          "url": "https://milvus.io/docs/idempotent-import.md"
+        },
+        {
+          "id": "import-cloud-console",
+          "label": "Zilliz Cloud console import sources",
+          "type": "guide",
+          "url": "https://docs.zilliz.com/docs/import-data-on-web-ui"
+        },
+        {
+          "id": "import-cloud-limits",
+          "label": "Zilliz Cloud console import limits",
+          "type": "guide",
+          "url": "https://docs.zilliz.com/docs/limits#data-import"
+        },
+        {
+          "id": "import-cloud-sdk",
+          "label": "Zilliz Cloud job submission and progress",
+          "type": "guide",
+          "url": "https://docs.zilliz.com/docs/import-data-via-sdks"
+        },
+        {
+          "id": "load-indexes",
+          "label": "Released load and index requirements",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L3248-L3298",
+          "symbol": "LoadCollectionTask.Execute",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "insert-guide",
+          "label": "Insert guide",
+          "type": "guide",
+          "url": "https://milvus.io/docs/insert-update-delete.md"
+        },
+        {
+          "id": "upsert-prep",
+          "label": "Released Upsert mode routing",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert.go#L317-L373",
+          "symbol": "UpsertTask.prepareUpsert",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "struct-import-guard",
+          "label": "Released snapshot import schema check",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/importutilv2/util.go#L31-L69",
+          "symbol": "ValidateImportSchema",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "outgoing": [
+        "bulk-import-query",
+        "bulk-import-load-collection",
+        "bulk-import-primary-key",
+        "bulk-import-insert",
+        "bulk-import-upsert",
+        "bulk-import-struct-array"
+      ],
+      "incoming": []
     },
     {
       "id": "delete",
@@ -4511,7 +4773,8 @@
       ],
       "incoming": [
         "bm25-function-insert",
-        "expr-cache-insert"
+        "expr-cache-insert",
+        "bulk-import-insert"
       ]
     },
     {
@@ -4668,6 +4931,7 @@
         "json-path-filters-query",
         "text-filters-query",
         "expr-cache-query",
+        "bulk-import-query",
         "get-compares-query"
       ]
     },
@@ -4998,6 +5262,7 @@
         "upsert-requires-load"
       ],
       "incoming": [
+        "bulk-import-upsert",
         "insert-compares-upsert"
       ]
     }
@@ -6942,6 +7207,282 @@
       "labels": {
         "forward": "Cache reuse affected by",
         "inverse": "Affects cache reuse in"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "bulk-import-query",
+      "predicate": "affects_results_of",
+      "target": "query",
+      "explanation": "Query can count the imported rows once the job completes and the read includes the new segments.",
+      "condition": "For a collection loaded before the import, refresh the load and wait for it to finish.",
+      "scope": "Verifying a file import in self-managed Milvus.",
+      "evidence": [
+        {
+          "id": "import-visibility",
+          "label": "Visibility before commit and after a load refresh",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/integration/import/2pc_import_test.go#L393-L430",
+          "symbol": "TestQueryBeforeCommit",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "import-guide",
+          "label": "Milvus file import workflow",
+          "type": "guide",
+          "url": "https://milvus.io/docs/import-data.md"
+        }
+      ],
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-12-02",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "bulk-import",
+      "labels": {
+        "forward": "Changes results of",
+        "inverse": "Results affected by"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "bulk-import-load-collection",
+      "predicate": "reads_after_load",
+      "target": "load-collection",
+      "explanation": "Load the indexed collection to read the newly imported rows. If it was already loaded, a load refresh can bring in the new segments.",
+      "condition": "This step is for reading the results after the job completes.",
+      "scope": "Read verification in self-managed Milvus.",
+      "evidence": [
+        {
+          "id": "import-visibility",
+          "label": "Visibility before commit and after a load refresh",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/integration/import/2pc_import_test.go#L393-L430",
+          "symbol": "TestQueryBeforeCommit",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "load-indexes",
+          "label": "Released load and index requirements",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L3248-L3298",
+          "symbol": "LoadCollectionTask.Execute",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "import-guide",
+          "label": "Milvus file import workflow",
+          "type": "guide",
+          "url": "https://milvus.io/docs/import-data.md"
+        }
+      ],
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-12-02",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "bulk-import",
+      "labels": {
+        "forward": "Read imported rows after",
+        "inverse": "Makes rows readable after"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "bulk-import-primary-key",
+      "predicate": "uses_key",
+      "target": "primary-key",
+      "explanation": "The target schema determines who supplies each row’s key.",
+      "condition": "With ordinary AutoID settings, omit the primary-key field. With application-assigned IDs, supply it in every row.",
+      "scope": "Importing entity data into a managed collection.",
+      "evidence": [
+        {
+          "id": "import-keys",
+          "label": "AutoID validation in the JSON reader",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/importutilv2/json/row_parser.go#L166-L194",
+          "symbol": "rowParser.Parse",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "import-row-validation",
+          "label": "Required, nullable and defaulted fields in JSON",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/importutilv2/json/row_parser.go#L245-L265",
+          "symbol": "rowParser.Parse",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-12-02",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "bulk-import",
+      "labels": {
+        "forward": "Uses",
+        "inverse": "Identifies rows for"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "bulk-import-insert",
+      "predicate": "compare_with",
+      "target": "insert",
+      "explanation": "Insert takes rows in the client request. Import reads prepared files from storage and returns a job ID to track.",
+      "condition": "Choose the write path according to where the source rows already live.",
+      "scope": "Adding entities to a managed collection.",
+      "evidence": [
+        {
+          "id": "import-job",
+          "label": "Import job ID and progress details",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/distributed/proxy/httpserver/handler_v2.go#L4093-L4123",
+          "symbol": "HandlersV2.createImportJob and getImportJobProcess",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "import-guide",
+          "label": "Milvus file import workflow",
+          "type": "guide",
+          "url": "https://milvus.io/docs/import-data.md"
+        },
+        {
+          "id": "insert-guide",
+          "label": "Insert guide",
+          "type": "guide",
+          "url": "https://milvus.io/docs/insert-update-delete.md"
+        }
+      ],
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-12-02",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "bulk-import",
+      "labels": {
+        "forward": "Compare with",
+        "inverse": "Compare with"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "bulk-import-upsert",
+      "predicate": "compare_with",
+      "target": "upsert",
+      "explanation": "A fresh import job can append the same data twice. Upsert can replace an existing row or update selected fields by primary key.",
+      "condition": "Use Upsert when the incoming records are corrections to existing entities.",
+      "scope": "File ingestion and updates to existing rows.",
+      "evidence": [
+        {
+          "id": "import-retry-test",
+          "label": "A repeated request key imports the rows once",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/integration/import/idempotency_test.go#L107-L143",
+          "symbol": "TestImport_SameKeyImportsOnce",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "import-retry-guide",
+          "label": "Milvus idempotent import and retry window",
+          "type": "guide",
+          "url": "https://milvus.io/docs/idempotent-import.md"
+        },
+        {
+          "id": "upsert-prep",
+          "label": "Released Upsert mode routing",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert.go#L317-L373",
+          "symbol": "UpsertTask.prepareUpsert",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-12-02",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "bulk-import",
+      "labels": {
+        "forward": "Compare with",
+        "inverse": "Compare with"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "bulk-import-struct-array",
+      "predicate": "uses_input_type",
+      "target": "struct-array",
+      "explanation": "JSON, CSV and Parquet can carry nested StructArray records. NumPy field files cannot supply struct values.",
+      "condition": "Choose a file format that can represent the struct and its subfields.",
+      "scope": "Importing StructArray values into self-managed Milvus 3.0.6.",
+      "evidence": [
+        {
+          "id": "import-numpy-fields",
+          "label": "NumPy field filenames and StructArray restrictions",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/importutilv2/numpy/util.go#L71-L111",
+          "symbol": "pathFieldName and checkStructFilePaths",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "struct-import-guard",
+          "label": "Released snapshot import schema check",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/importutilv2/util.go#L31-L69",
+          "symbol": "ValidateImportSchema",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "import-preparation",
+          "label": "Preparing files for Milvus",
+          "type": "guide",
+          "url": "https://milvus.io/docs/prepare-source-data.md"
+        }
+      ],
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-12-02",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "bulk-import",
+      "labels": {
+        "forward": "Accepts input of type",
+        "inverse": "Can supply input to"
       },
       "targetAvailability": {
         "status": "published"

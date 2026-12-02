@@ -251,7 +251,7 @@ function renderLeaf(topic, tokens) {
 
 const branchOrder = ['data-types', 'collections-schema', 'operations', 'indexes-retrieval', 'data-lifecycle', 'deploy-operate', 'tools-integrations'];
 const leaves = [...topics.values()].filter(topic => topic.kind === 'leaf');
-const operationsOrder = ['insert', 'upsert', 'delete', 'get', 'search', 'query'];
+const operationsOrder = ['insert', 'bulk-import', 'upsert', 'delete', 'get', 'search', 'query'];
 const question = {
   title: 'Can a timestamp determine when an individual row disappears from search?',
   links: [
