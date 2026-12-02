@@ -54,6 +54,12 @@ An application keeps product identifiers from another system.
 <!-- qrh:connections:start -->
 ## Connections
 
+- **Identifies rows for →** [External collection](../external-collection.md)
+
+  File-backed external collections use a virtual primary key. A self-managed milvus-table target can also map a compatible source primary key as its own. With a virtual key, map the source ID as an ordinary field to filter by its original value.
+
+  [External schema and primary key restrictions](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/schema.go#L2716-L2783) · [Snapshot primary key and field definition matching](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/schema.go#L3204-L3237)
+
 - **Accepts type →** [INT64](../../data-types/int64.md)
 
   INT64 is the signed integer type eligible for the primary field. Declare it as the one primary field. AutoID can generate the key when enabled.

@@ -52,7 +52,7 @@
         <p>A chunk may omit a subfield only when that subfield allows null elements. A nullable parent allows the whole chunk list to be null. Element-nullable subfields also prevent <a href="../../data-lifecycle/snapshot/index.html" class="link">snapshot-sourced import</a> into that target in 3.0.6.</p>
         <div class="decision-links">
           <a class="link" href="#limits">Limits</a>
-          <a class="link" href="#connections">Connections (4)</a>
+          <a class="link" href="#connections">Connections (5)</a>
           <details><summary>Answer sources</summary>
             <ul><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/importutilv2/util.go#L31-L69">Released snapshot import schema check</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/field_schema.go#L247-L261">Released element and nested array layout check</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task_import_test.go#L723-L775">Released StructArray import rejection test</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/struct_subfield_fill.go#L45-L117">Released StructArray subfield filling</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L685-L763">Released StructArray capacity and parent null rules</a></li></ul>
           </details>
@@ -108,6 +108,11 @@
 <p><strong>Can block import from →</strong> <a href="../../data-lifecycle/snapshot/index.html" class="link">Snapshot</a></p>
 <p>Snapshot-sourced import checks the target StructArray schema before accepting the job. A nested scalar array or an element-nullable subfield in the target prevents this import.</p>
 <p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/importutilv2/util.go#L31-L69" class="link">Released snapshot import schema check</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/field_schema.go#L247-L261" class="link">Released element and nested array layout check</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task_import_test.go#L723-L775" class="link">Released StructArray import rejection test</a></p>
+</li>
+<li>
+<p><strong>Mutually exclusive with →</strong> <a href="../../collections-schema/external-collection/index.html" class="link">External collection</a></p>
+<p>Milvus 3.0.6 rejects StructArray fields in an external schema. From 3.0.7, a milvus-table snapshot can expose selected children of a mapped source struct.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/schema.go#L2716-L2783" class="link">External schema and primary key restrictions</a> · <a href="https://milvus.io/docs/snapshot-use-cases.md#data-processing-with-external-collections" class="link">Snapshot-backed external collections</a></p>
 </li>
 <li>
 <p><strong>Can supply input to →</strong> <a href="../../operations/bulk-import/index.html" class="link">Import</a></p>

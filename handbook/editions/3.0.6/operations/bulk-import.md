@@ -145,6 +145,12 @@ A nightly product feed contains three Parquet files and 12,000 new products. Giv
   JSON, CSV and Parquet can carry nested StructArray records. NumPy field files cannot supply struct values. Choose a file format that can represent the struct and its subfields.
 
   [NumPy field filenames and StructArray restrictions](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/importutilv2/numpy/util.go#L71-L111) · [Released snapshot import schema check](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/importutilv2/util.go#L31-L69) · [Preparing files for Milvus](https://milvus.io/docs/prepare-source-data.md)
+
+- **Compare with →** [External collection](../collections-schema/external-collection.md)
+
+  Import copies rows into a writable managed collection. An external collection keeps a read-only reference to the source data. Choose Import if the destination must own and update its copy of the rows.
+
+  [Import rejects external collection targets](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/impl.go#L6212-L6220) · [Milvus file import workflow](https://milvus.io/docs/import-data.md) · [Snapshot-backed external collections](https://milvus.io/docs/snapshot-use-cases.md#data-processing-with-external-collections) · [Zilliz Cloud external collection limits](https://docs.zilliz.com/docs/external-collection-limits)
 <!-- qrh:connections:end -->
 
 <!-- qrh:sources:start -->

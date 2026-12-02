@@ -11,6 +11,8 @@ async page => {
   }
 
   for (const [query, destination] of [
+    ['external table', 'editions/3.0.6/collections-schema/external-collection/index.html'],
+    ['iceberg-table', 'editions/3.0.6/collections-schema/external-collection/index.html#supported-source-formats'],
     ['bulk import', 'editions/3.0.6/operations/bulk-import/index.html'],
     ['get_import_progress', 'editions/3.0.6/operations/bulk-import/index.html#self-managed-milvus-3-0-6'],
     ['auto index', 'editions/3.0.6/indexes-retrieval/autoindex/index.html'],

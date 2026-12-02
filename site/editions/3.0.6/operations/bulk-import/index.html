@@ -52,7 +52,7 @@
         <p>A job ID confirms submission. In Milvus, wait for <code>Completed</code>, then <a href="../../data-lifecycle/load-collection/index.html" class="link">load the collection</a> or refresh an existing load and wait for it to finish. Use <a href="../query/index.html" class="link">Query</a> to check a known key or count the rows from this batch.</p>
         <div class="decision-links">
           <a class="link" href="#limits">Limits</a>
-          <a class="link" href="#connections">Connections (6)</a>
+          <a class="link" href="#connections">Connections (7)</a>
           <details><summary>Answer sources</summary>
             <ul><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/distributed/proxy/httpserver/handler_v2.go#L4093-L4123">Import job ID and progress details</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/integration/import/2pc_import_test.go#L393-L430">Visibility before commit and after a load refresh</a></li><li><a class="link" href="https://milvus.io/docs/import-data.md">Milvus file import workflow</a></li></ul>
           </details>
@@ -135,6 +135,11 @@
 <p><strong>Accepts input of type →</strong> <a href="../../data-types/struct-array/index.html" class="link">StructArray</a></p>
 <p>JSON, CSV and Parquet can carry nested StructArray records. NumPy field files cannot supply struct values. Choose a file format that can represent the struct and its subfields.</p>
 <p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/importutilv2/numpy/util.go#L71-L111" class="link">NumPy field filenames and StructArray restrictions</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/importutilv2/util.go#L31-L69" class="link">Released snapshot import schema check</a> · <a href="https://milvus.io/docs/prepare-source-data.md" class="link">Preparing files for Milvus</a></p>
+</li>
+<li>
+<p><strong>Compare with →</strong> <a href="../../collections-schema/external-collection/index.html" class="link">External collection</a></p>
+<p>Import copies rows into a writable managed collection. An external collection keeps a read-only reference to the source data. Choose Import if the destination must own and update its copy of the rows.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/impl.go#L6212-L6220" class="link">Import rejects external collection targets</a> · <a href="https://milvus.io/docs/import-data.md" class="link">Milvus file import workflow</a> · <a href="https://milvus.io/docs/snapshot-use-cases.md#data-processing-with-external-collections" class="link">Snapshot-backed external collections</a> · <a href="https://docs.zilliz.com/docs/external-collection-limits" class="link">Zilliz Cloud external collection limits</a></p>
 </li>
 </ul>
 <h2 id="sources">Sources</h2>

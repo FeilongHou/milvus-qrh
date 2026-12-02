@@ -1,6 +1,6 @@
 # Milvus QRH — Quick Reference Handbook
 
-A code-free reference for Milvus engineers and AI agents. The handbook covers 36 features reviewed against Milvus 3.0.6, including all 20 public field types, the BM25 function and AUTOINDEX.
+A code-free reference for Milvus engineers and AI agents. The handbook covers 37 features reviewed against Milvus 3.0.6, including all 20 public field types, the BM25 function and AUTOINDEX.
 
 Each article opens with a practical question, a short answer, and a link to a feature affected by that limit. Use **Limits** for the detailed rules, **Connections** for the full set of relationships in both directions, and **Answer sources** for the evidence behind the opening answer.
 
@@ -10,7 +10,7 @@ Each article opens with a practical question, a short answer, and a link to a fe
 - [Read BM25 and schema functions](https://feilonghou.github.io/milvus-qrh/editions/3.0.6/indexes-retrieval/bm25-function/)
 - [Browse Data types](https://feilonghou.github.io/milvus-qrh/editions/3.0.6/data-types/)
 - [Read Compaction](https://feilonghou.github.io/milvus-qrh/editions/3.0.6/data-lifecycle/compaction/)
-- [Read Snapshot](https://feilonghou.github.io/milvus-qrh/editions/3.0.6/data-lifecycle/snapshot/)
+- [Read Snapshot](https://feilonghou.github.io/milvus-qrh/editions/3.0.6/data-lifecycle/snapshot/) · [Read External collection](https://feilonghou.github.io/milvus-qrh/editions/3.0.6/collections-schema/external-collection/)
 - [Read TIMESTAMPTZ](https://feilonghou.github.io/milvus-qrh/editions/3.0.6/data-types/timestamptz/) · [Trace Entity-level TTL](https://feilonghou.github.io/milvus-qrh/editions/3.0.6/data-lifecycle/retention/entity-ttl/)
 - [Browse Operations](https://feilonghou.github.io/milvus-qrh/editions/3.0.6/operations/) · [Read Import](https://feilonghou.github.io/milvus-qrh/editions/3.0.6/operations/bulk-import/)
 - [Released Markdown tree](handbook/editions/3.0.6/README.md) · [Published catalog](https://feilonghou.github.io/milvus-qrh/catalog.json)

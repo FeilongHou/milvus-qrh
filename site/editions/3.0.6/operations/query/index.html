@@ -52,7 +52,7 @@
         <p>For paginated Query, <code>offset</code> plus <code>limit</code> can reach 16,384 by default in ordinary mode. The cap applies even if more rows match. If you already know the primary keys, use <a href="../get/index.html" class="link">Get</a> to retrieve those rows directly.</p>
         <div class="decision-links">
           <a class="link" href="#limits">Limits</a>
-          <a class="link" href="#connections">Connections (10)</a>
+          <a class="link" href="#connections">Connections (11)</a>
           <details><summary>Answer sources</summary>
             <ul><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dql/task_query.go#L468-L492">Released paginated Query check</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/paramtable/quota_param.go#L1478-L1493">Released Query limits by collection mode</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L4714-L4750">Released Get projection test</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/milvusclient/read.go#L427-L429">Released Get delegation to Query</a></li></ul>
           </details>
@@ -102,6 +102,11 @@
 <p><strong>Requires →</strong> <a href="../../data-lifecycle/load-collection/index.html" class="link">Load collection</a></p>
 <p>Query reads matching rows and their requested fields. Filter and output fields must be available in the loaded scope.</p>
 <p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L4416-L4444" class="link">Released unloaded Query test</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/metacache/meta_cache.go#L295-L329" class="link">Released selective-loading validation</a></p>
+</li>
+<li>
+<p><strong>Results affected by →</strong> <a href="../../collections-schema/external-collection/index.html" class="link">External collection</a></p>
+<p>Query reads rows from the external collection’s last successful refresh. After refreshing, query a known source ID to confirm which version of a row is visible.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/restful_client_v2/testcases/test_external_collection_operations.py#L1094-L1136" class="link">Refresh, index, load, query and search in the REST tests</a> · <a href="https://docs.zilliz.com/docs/use-collection-from-a-dedicated-cluster-as-data-source" class="link">Use a Dedicated collection as a Zilliz Cloud source</a> · <a href="https://milvus.io/docs/snapshot-use-cases.md#data-processing-with-external-collections" class="link">Snapshot-backed external collections</a></p>
 </li>
 <li>
 <p><strong>Results affected by →</strong> <a href="../../data-lifecycle/retention/collection-ttl/index.html" class="link">Collection-level TTL</a></p>

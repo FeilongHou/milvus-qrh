@@ -18,7 +18,7 @@ const dataTypeIds = [
 ];
 assert.deepEqual(leafIds('3.0.6'), [
   ...dataTypeIds, 'autoindex', 'bm25-function', 'bulk-import', 'collection-ttl', 'compaction', 'delete', 'entity-ttl', 'expression-result-cache', 'get', 'insert',
-  'load-collection', 'primary-key', 'query', 'search', 'snapshot', 'upsert',
+  'external-collection', 'load-collection', 'primary-key', 'query', 'search', 'snapshot', 'upsert',
 ].sort());
 assert.deepEqual(topics.filter(topic => topic.edition === '3.0.6' && topic.parent === 'data-types')
   .map(topic => topic.id).sort(), [...dataTypeIds].sort());
@@ -60,6 +60,7 @@ for (const [edition, id, term, anchor] of [
   ['3.0.6', 'snapshot', 'RestoreExternalSnapshot', 'export-external-view-and-import'],
   ['3.0.6', 'snapshot', 'compaction_protection_seconds', 'limits'],
   ['3.0.6', 'bm25-function', 'bm25_k1', 'limits'],
+  ['3.0.6', 'external-collection', 'iceberg-table', 'supported-source-formats'],
   ['3.0.6', 'bulk-import', 'Idempotency-Key', 'self-managed-milvus-3-0-6'],
   ['3.0.6', 'autoindex', 'build_level', 'zilliz-cloud'],
   ['3.0.6', 'expression-result-cache', 'queryNode.exprCache.enabled', 'limits'],

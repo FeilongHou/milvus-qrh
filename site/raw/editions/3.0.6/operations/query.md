@@ -71,6 +71,12 @@ A dashboard needs all active products in a chosen category.
 
   [Released unloaded Query test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L4416-L4444) · [Released selective-loading validation](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/metacache/meta_cache.go#L295-L329)
 
+- **Results affected by →** [External collection](../collections-schema/external-collection.md)
+
+  Query reads rows from the external collection’s last successful refresh. After refreshing, query a known source ID to confirm which version of a row is visible.
+
+  [Refresh, index, load, query and search in the REST tests](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/restful_client_v2/testcases/test_external_collection_operations.py#L1094-L1136) · [Use a Dedicated collection as a Zilliz Cloud source](https://docs.zilliz.com/docs/use-collection-from-a-dedicated-cluster-as-data-source) · [Snapshot-backed external collections](https://milvus.io/docs/snapshot-use-cases.md#data-processing-with-external-collections)
+
 - **Results affected by →** [Collection-level TTL](../data-lifecycle/retention/collection-ttl.md)
 
   Query excludes expired rows even when they match its filter. The row’s retention interval has elapsed for that read.

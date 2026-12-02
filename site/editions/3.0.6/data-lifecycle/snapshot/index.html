@@ -52,7 +52,7 @@
         <p>A successful <a href="../../operations/insert/index.html" class="link">insert</a> can still be waiting to reach storage. Snapshot creation does not flush writes. To include the latest rows, pause writes, flush the collection, and wait for the flush to finish before capture.</p>
         <div class="decision-links">
           <a class="link" href="#limits">Limits</a>
-          <a class="link" href="#connections">Connections (5)</a>
+          <a class="link" href="#connections">Connections (6)</a>
           <details><summary>Answer sources</summary>
             <ul><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/docs/design-docs/design_docs/20251114-snapshot_design.md#L37-L60">Released per-channel capture design</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/handler.go#L759-L811">Released capture boundary</a></li></ul>
           </details>
@@ -108,7 +108,7 @@
     <div class="feature-details"><h2 id="export-external-view-and-import">Export, external view, and Import</h2>
 <ul role="list">
 <li><strong><code>RestoreExternalSnapshot</code> and <code>ExportSnapshot</code>.</strong> URI-based restore accepts a referenced snapshot or an exported bundle. Export makes a self-contained copy. Across buckets, Milvus needs compatible storage that supports provider-side copy and permissions to read the source and write the target. Cross-provider copy is unsupported. Export rejects snapshots of external collections.</li>
-<li><strong><code>milvus-table</code>.</strong> A snapshot-backed external collection reads a snapshot from a normal StorageV3 collection. Refreshing or creating one from a snapshot of another external collection is unsupported.</li>
+<li><strong><code>milvus-table</code>.</strong> An <a href="../../collections-schema/external-collection/index.html" class="link">External collection</a> can read a snapshot from a regular StorageV3 collection. Use the snapshot metadata URI to bind the view. Creating or refreshing the view from a snapshot of another external collection is unsupported.</li>
 <li><strong>Snapshot-sourced Import.</strong> Import rewrites rows into an existing target collection. In 3.0.6 it accepts StorageV3 data segments and requires one complete snapshot metadata URI. The target supplies the schema, partitions, and indexes. A target with element-nullable StructArray subfields or nested scalar arrays rejects this import. <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/importutilv2/util.go#L31-L69" class="link">Released schema check</a></li>
 </ul>
 <h2 id="connections">Connections</h2>
@@ -127,6 +127,11 @@
 <p><strong>Can delay →</strong> <a href="../compaction/index.html" class="link">Compaction</a></p>
 <p>A protection window can delay a Mix rewrite. The snapshot can still retain the original files after a later rewrite. Mix skips referenced segments while <code>compaction_protection_seconds</code> is active. File retention follows snapshot references even after that window expires.</p>
 <p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/snapshot/meta.go#L1255-L1285" class="link">Released compaction protection and reference lifetime</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/compaction/policy/helpers.go#L128-L138" class="link">Released Mix segment eligibility</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/gc/garbage_collector.go#L1060-L1072" class="link">Released guard against deleting a referenced segment</a></p>
+</li>
+<li>
+<p><strong>Can provide a point-in-time source for →</strong> <a href="../../collections-schema/external-collection/index.html" class="link">External collection</a></p>
+<p>An external collection can use a snapshot of a regular StorageV3 collection as its source. To include recent writes, wait for the source flush to finish before taking the snapshot.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/rootcoord/create_collection_task.go#L519-L566" class="link">Snapshot source validation and field ID alignment</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/storagev2/packed/milvus_table.go#L33-L43" class="link">StorageV3 snapshot manifest requirement</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/handler.go#L759-L811" class="link">Released capture boundary</a> · <a href="https://milvus.io/docs/snapshot-use-cases.md#data-processing-with-external-collections" class="link">Snapshot-backed external collections</a></p>
 </li>
 <li>
 <p><strong>Import target restricted by →</strong> <a href="../../data-types/struct-array/index.html" class="link">StructArray</a></p>

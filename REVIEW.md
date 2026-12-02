@@ -1,6 +1,10 @@
 # Milvus QRH pilot review
 
-The December 2, 2026 handbook contains 36 released features, eight branches, and 72 sourced relationships. The inventory lists coverage by branch and the remaining editorial work. [Editorial inventory](inventory/README.md) · [Edition pins](inventory/editions.yaml)
+The December 2, 2026 handbook contains 37 released features, eight branches, and 78 sourced relationships. The inventory lists coverage by branch and the remaining editorial work. [Editorial inventory](inventory/README.md) · [Edition pins](inventory/editions.yaml)
+
+## External collection
+
+The 3.0.6 format tests and schema validators establish the five source formats and the snapshot field-mapping rules. The public snapshot guide dates StructArray and dynamic-field support to 3.0.7. The Zilliz Cloud guide covers Dedicated sources, access requirements and refresh behavior. [External collection](handbook/editions/3.0.6/collections-schema/external-collection.md)
 
 ## Import
 

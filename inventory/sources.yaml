@@ -1162,3 +1162,57 @@ import-cloud-sdk:
   label: Zilliz Cloud job submission and progress
   type: guide
   url: https://docs.zilliz.com/docs/import-data-via-sdks
+external-formats:
+  label: External format names accepted in 3.0.6
+  type: test
+  path: pkg/util/externalspec/external_spec_test.go
+  lines: L46-L65
+  symbol: TestParseExternalSpec_SupportedFormats
+external-schema:
+  label: External schema and primary key restrictions
+  type: server
+  path: pkg/util/typeutil/schema.go
+  lines: L2716-L2783
+  symbol: NormalizeAndValidateExternalCollectionSchema
+external-snapshot-mapping:
+  label: Required snapshot field mappings
+  type: server
+  path: pkg/util/typeutil/schema.go
+  lines: L2934-L2997
+  symbol: ValidateMilvusTableSchemaIdentity
+external-snapshot-field:
+  label: Snapshot primary key and field definition matching
+  type: server
+  path: pkg/util/typeutil/schema.go
+  lines: L3204-L3237
+  symbol: validateMilvusTableFieldIdentity
+external-snapshot-source:
+  label: Snapshot source validation and field ID alignment
+  type: server
+  path: internal/rootcoord/create_collection_task.go
+  lines: L519-L566
+  symbol: createCollectionTask.prepareMilvusTableSnapshotSchema
+external-snapshot-storage:
+  label: StorageV3 snapshot manifest requirement
+  type: server
+  path: internal/storagev2/packed/milvus_table.go
+  lines: L33-L43
+  symbol: IsMilvusTableStorageV2ManifestListMissing
+external-read-test:
+  label: Refresh, index, load, query and search in the REST tests
+  type: test
+  path: tests/restful_client_v2/testcases/test_external_collection_operations.py
+  lines: L1094-L1136
+  symbol: test_rest_external_collection_refresh_query_by_format
+external-cloud-source:
+  label: Use a Dedicated collection as a Zilliz Cloud source
+  type: guide
+  url: https://docs.zilliz.com/docs/use-collection-from-a-dedicated-cluster-as-data-source
+external-cloud-formats:
+  label: Zilliz Cloud external source paths and formats
+  type: guide
+  url: https://docs.zilliz.com/docs/create-external-collection
+external-cloud-limits:
+  label: Zilliz Cloud external collection limits
+  type: guide
+  url: https://docs.zilliz.com/docs/external-collection-limits

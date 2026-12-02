@@ -17,5 +17,6 @@ Model collections and identify their rows.
 
 
 <!-- qrh:children:start -->
+- [External collection](external-collection.md) — Searches and queries data that stays in source files, a table, or a Milvus snapshot.
 - [Identity](identity/README.md) — Choose how writes and lookups identify each row.
 <!-- qrh:children:end -->

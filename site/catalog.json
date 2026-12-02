@@ -44,6 +44,194 @@
       "markdown": "raw/editions/3.0.6/collections-schema/README.md"
     },
     {
+      "id": "external-collection",
+      "parent": "collections-schema",
+      "kind": "leaf",
+      "title": "External collection",
+      "definition": "Searches and queries data that stays in source files, a table, or a Milvus snapshot.",
+      "edition": "3.0.6",
+      "aliases": [
+        "external collections",
+        "external table",
+        "snapshot-backed collection",
+        "cross-cluster collection"
+      ],
+      "trail": [
+        "Milvus",
+        "Collections & schema",
+        "External collection"
+      ],
+      "html": "editions/3.0.6/collections-schema/external-collection/index.html",
+      "markdown": "raw/editions/3.0.6/collections-schema/external-collection.md",
+      "applicability": "Self-managed Milvus 3.0.6 and Zilliz Cloud Lake-Search. Later snapshot field support is labeled by version.",
+      "decision": {
+        "question": "Will a change in the source show up immediately?",
+        "answer": "The view is read-only. Refresh it after the source files change. For a self-managed Snapshot, point the refresh at a newer snapshot. For a Zilliz Cloud Dedicated source, refresh the same collection URI to pick up later writes.",
+        "relationships": [
+          "external-collection-snapshot"
+        ],
+        "evidence": [
+          {
+            "id": "external-read-test",
+            "label": "Refresh, index, load, query and search in the REST tests",
+            "type": "test",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/restful_client_v2/testcases/test_external_collection_operations.py#L1094-L1136",
+            "symbol": "test_rest_external_collection_refresh_query_by_format",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "external-snapshot-source",
+            "label": "Snapshot source validation and field ID alignment",
+            "type": "server",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/rootcoord/create_collection_task.go#L519-L566",
+            "symbol": "createCollectionTask.prepareMilvusTableSnapshotSchema",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          },
+          {
+            "id": "snapshot-external-view",
+            "label": "Snapshot-backed external collections",
+            "type": "guide",
+            "url": "https://milvus.io/docs/snapshot-use-cases.md#data-processing-with-external-collections"
+          },
+          {
+            "id": "external-cloud-source",
+            "label": "Use a Dedicated collection as a Zilliz Cloud source",
+            "type": "guide",
+            "url": "https://docs.zilliz.com/docs/use-collection-from-a-dedicated-cluster-as-data-source"
+          }
+        ]
+      },
+      "verification": {
+        "status": "reviewed against sources",
+        "date": "2026-12-02",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "sources": [
+        {
+          "id": "external-formats",
+          "label": "External format names accepted in 3.0.6",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/externalspec/external_spec_test.go#L46-L65",
+          "symbol": "TestParseExternalSpec_SupportedFormats",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "external-schema",
+          "label": "External schema and primary key restrictions",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/schema.go#L2716-L2783",
+          "symbol": "NormalizeAndValidateExternalCollectionSchema",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "external-snapshot-mapping",
+          "label": "Required snapshot field mappings",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/schema.go#L2934-L2997",
+          "symbol": "ValidateMilvusTableSchemaIdentity",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "external-snapshot-field",
+          "label": "Snapshot primary key and field definition matching",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/schema.go#L3204-L3237",
+          "symbol": "validateMilvusTableFieldIdentity",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "external-snapshot-source",
+          "label": "Snapshot source validation and field ID alignment",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/rootcoord/create_collection_task.go#L519-L566",
+          "symbol": "createCollectionTask.prepareMilvusTableSnapshotSchema",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "external-snapshot-storage",
+          "label": "StorageV3 snapshot manifest requirement",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/storagev2/packed/milvus_table.go#L33-L43",
+          "symbol": "IsMilvusTableStorageV2ManifestListMissing",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "external-read-test",
+          "label": "Refresh, index, load, query and search in the REST tests",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/restful_client_v2/testcases/test_external_collection_operations.py#L1094-L1136",
+          "symbol": "test_rest_external_collection_refresh_query_by_format",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "external-cloud-source",
+          "label": "Use a Dedicated collection as a Zilliz Cloud source",
+          "type": "guide",
+          "url": "https://docs.zilliz.com/docs/use-collection-from-a-dedicated-cluster-as-data-source"
+        },
+        {
+          "id": "external-cloud-formats",
+          "label": "Zilliz Cloud external source paths and formats",
+          "type": "guide",
+          "url": "https://docs.zilliz.com/docs/create-external-collection"
+        },
+        {
+          "id": "external-cloud-limits",
+          "label": "Zilliz Cloud external collection limits",
+          "type": "guide",
+          "url": "https://docs.zilliz.com/docs/external-collection-limits"
+        },
+        {
+          "id": "snapshot-external-view",
+          "label": "Snapshot-backed external collections",
+          "type": "guide",
+          "url": "https://milvus.io/docs/snapshot-use-cases.md#data-processing-with-external-collections"
+        },
+        {
+          "id": "snapshot-capture",
+          "label": "Released capture boundary",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/handler.go#L759-L811",
+          "symbol": "ServerHandler.GenSnapshot",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "import-managed",
+          "label": "Import rejects external collection targets",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/impl.go#L6212-L6220",
+          "symbol": "Proxy.ImportV2",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "import-guide",
+          "label": "Milvus file import workflow",
+          "type": "guide",
+          "url": "https://milvus.io/docs/import-data.md"
+        }
+      ],
+      "outgoing": [
+        "external-collection-snapshot",
+        "external-collection-bulk-import",
+        "external-collection-primary-key",
+        "external-collection-struct-array",
+        "external-collection-query",
+        "external-collection-load-collection"
+      ],
+      "incoming": []
+    },
+    {
       "id": "identity",
       "parent": "collections-schema",
       "kind": "branch",
@@ -169,6 +357,7 @@
       ],
       "outgoing": [],
       "incoming": [
+        "external-collection-primary-key",
         "int64-eligible-primary-key",
         "varchar-eligible-primary-key",
         "bulk-import-primary-key",
@@ -555,6 +744,7 @@
       ],
       "outgoing": [],
       "incoming": [
+        "external-collection-load-collection",
         "autoindex-load-collection",
         "bulk-import-load-collection",
         "delete-filter-requires-load",
@@ -1082,6 +1272,7 @@
         "snapshot-can-delay-compaction"
       ],
       "incoming": [
+        "external-collection-snapshot",
         "struct-array-limits-snapshot-import",
         "insert-snapshot-capture"
       ]
@@ -3084,6 +3275,7 @@
         "struct-array-limits-snapshot-import"
       ],
       "incoming": [
+        "external-collection-struct-array",
         "bulk-import-struct-array",
         "struct-array-search-elements"
       ]
@@ -4393,7 +4585,9 @@
         "bulk-import-upsert",
         "bulk-import-struct-array"
       ],
-      "incoming": []
+      "incoming": [
+        "external-collection-bulk-import"
+      ]
     },
     {
       "id": "delete",
@@ -4924,6 +5118,7 @@
         "query-requires-load"
       ],
       "incoming": [
+        "external-collection-query",
         "collection-ttl-affects-query",
         "entity-ttl-affects-query",
         "boolean-filters-query",
@@ -5268,6 +5463,285 @@
     }
   ],
   "relationships": [
+    {
+      "id": "external-collection-snapshot",
+      "predicate": "reads_snapshot_from",
+      "target": "snapshot",
+      "explanation": "An external collection can use a snapshot of a regular StorageV3 collection as its source.",
+      "condition": "To include recent writes, wait for the source flush to finish before taking the snapshot.",
+      "scope": "Snapshot-backed reads in self-managed Milvus.",
+      "evidence": [
+        {
+          "id": "external-snapshot-source",
+          "label": "Snapshot source validation and field ID alignment",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/rootcoord/create_collection_task.go#L519-L566",
+          "symbol": "createCollectionTask.prepareMilvusTableSnapshotSchema",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "external-snapshot-storage",
+          "label": "StorageV3 snapshot manifest requirement",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/storagev2/packed/milvus_table.go#L33-L43",
+          "symbol": "IsMilvusTableStorageV2ManifestListMissing",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "snapshot-capture",
+          "label": "Released capture boundary",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/handler.go#L759-L811",
+          "symbol": "ServerHandler.GenSnapshot",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "snapshot-external-view",
+          "label": "Snapshot-backed external collections",
+          "type": "guide",
+          "url": "https://milvus.io/docs/snapshot-use-cases.md#data-processing-with-external-collections"
+        }
+      ],
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-12-02",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "external-collection",
+      "labels": {
+        "forward": "Can read from",
+        "inverse": "Can provide a point-in-time source for"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "external-collection-bulk-import",
+      "predicate": "compare_with",
+      "target": "bulk-import",
+      "explanation": "Import copies rows into a writable managed collection. An external collection keeps a read-only reference to the source data.",
+      "condition": "Choose Import if the destination must own and update its copy of the rows.",
+      "scope": "Choosing how to serve data from files.",
+      "evidence": [
+        {
+          "id": "import-managed",
+          "label": "Import rejects external collection targets",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/impl.go#L6212-L6220",
+          "symbol": "Proxy.ImportV2",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "import-guide",
+          "label": "Milvus file import workflow",
+          "type": "guide",
+          "url": "https://milvus.io/docs/import-data.md"
+        },
+        {
+          "id": "snapshot-external-view",
+          "label": "Snapshot-backed external collections",
+          "type": "guide",
+          "url": "https://milvus.io/docs/snapshot-use-cases.md#data-processing-with-external-collections"
+        },
+        {
+          "id": "external-cloud-limits",
+          "label": "Zilliz Cloud external collection limits",
+          "type": "guide",
+          "url": "https://docs.zilliz.com/docs/external-collection-limits"
+        }
+      ],
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-12-02",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "external-collection",
+      "labels": {
+        "forward": "Compare with",
+        "inverse": "Compare with"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "external-collection-primary-key",
+      "predicate": "uses_key",
+      "target": "primary-key",
+      "explanation": "File-backed external collections use a virtual primary key. A self-managed milvus-table target can also map a compatible source primary key as its own.",
+      "condition": "With a virtual key, map the source ID as an ordinary field to filter by its original value.",
+      "scope": "Primary key choices in the 3.0.6 server.",
+      "evidence": [
+        {
+          "id": "external-schema",
+          "label": "External schema and primary key restrictions",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/schema.go#L2716-L2783",
+          "symbol": "NormalizeAndValidateExternalCollectionSchema",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "external-snapshot-field",
+          "label": "Snapshot primary key and field definition matching",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/schema.go#L3204-L3237",
+          "symbol": "validateMilvusTableFieldIdentity",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-12-02",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "external-collection",
+      "labels": {
+        "forward": "Uses",
+        "inverse": "Identifies rows for"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "external-collection-struct-array",
+      "predicate": "exclusive_with",
+      "target": "struct-array",
+      "explanation": "Milvus 3.0.6 rejects StructArray fields in an external schema.",
+      "condition": "From 3.0.7, a milvus-table snapshot can expose selected children of a mapped source struct.",
+      "scope": "StructArray support in snapshot-backed external collections.",
+      "evidence": [
+        {
+          "id": "external-schema",
+          "label": "External schema and primary key restrictions",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/schema.go#L2716-L2783",
+          "symbol": "NormalizeAndValidateExternalCollectionSchema",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "snapshot-external-view",
+          "label": "Snapshot-backed external collections",
+          "type": "guide",
+          "url": "https://milvus.io/docs/snapshot-use-cases.md#data-processing-with-external-collections"
+        }
+      ],
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-12-02",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "external-collection",
+      "labels": {
+        "forward": "Mutually exclusive with",
+        "inverse": "Mutually exclusive with"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "external-collection-query",
+      "predicate": "affects_results_of",
+      "target": "query",
+      "explanation": "Query reads rows from the external collection’s last successful refresh.",
+      "condition": "After refreshing, query a known source ID to confirm which version of a row is visible.",
+      "scope": "Verifying data visibility after a refresh.",
+      "evidence": [
+        {
+          "id": "external-read-test",
+          "label": "Refresh, index, load, query and search in the REST tests",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/restful_client_v2/testcases/test_external_collection_operations.py#L1094-L1136",
+          "symbol": "test_rest_external_collection_refresh_query_by_format",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "external-cloud-source",
+          "label": "Use a Dedicated collection as a Zilliz Cloud source",
+          "type": "guide",
+          "url": "https://docs.zilliz.com/docs/use-collection-from-a-dedicated-cluster-as-data-source"
+        },
+        {
+          "id": "snapshot-external-view",
+          "label": "Snapshot-backed external collections",
+          "type": "guide",
+          "url": "https://milvus.io/docs/snapshot-use-cases.md#data-processing-with-external-collections"
+        }
+      ],
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-12-02",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "external-collection",
+      "labels": {
+        "forward": "Changes results of",
+        "inverse": "Results affected by"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "external-collection-load-collection",
+      "predicate": "requires",
+      "target": "load-collection",
+      "explanation": "In self-managed Milvus, load the indexed external collection before searching or querying it.",
+      "condition": "Wait for the initial refresh to finish so there are source segments to read.",
+      "scope": "First read of an external collection in self-managed Milvus.",
+      "evidence": [
+        {
+          "id": "external-read-test",
+          "label": "Refresh, index, load, query and search in the REST tests",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/restful_client_v2/testcases/test_external_collection_operations.py#L1094-L1136",
+          "symbol": "test_rest_external_collection_refresh_query_by_format",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "snapshot-external-view",
+          "label": "Snapshot-backed external collections",
+          "type": "guide",
+          "url": "https://milvus.io/docs/snapshot-use-cases.md#data-processing-with-external-collections"
+        }
+      ],
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-12-02",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "external-collection",
+      "labels": {
+        "forward": "Requires",
+        "inverse": "Used by"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
     {
       "id": "collection-ttl-affects-search",
       "review": {

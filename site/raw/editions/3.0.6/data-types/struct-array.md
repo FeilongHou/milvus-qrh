@@ -92,6 +92,12 @@ Each article row contains a list of chunks. Each chunk keeps its text label and 
 
   [Released snapshot import schema check](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/importutilv2/util.go#L31-L69) · [Released element and nested array layout check](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/field_schema.go#L247-L261) · [Released StructArray import rejection test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task_import_test.go#L723-L775)
 
+- **Mutually exclusive with →** [External collection](../collections-schema/external-collection.md)
+
+  Milvus 3.0.6 rejects StructArray fields in an external schema. From 3.0.7, a milvus-table snapshot can expose selected children of a mapped source struct.
+
+  [External schema and primary key restrictions](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/schema.go#L2716-L2783) · [Snapshot-backed external collections](https://milvus.io/docs/snapshot-use-cases.md#data-processing-with-external-collections)
+
 - **Can supply input to →** [Import](../operations/bulk-import.md)
 
   JSON, CSV and Parquet can carry nested StructArray records. NumPy field files cannot supply struct values. Choose a file format that can represent the struct and its subfields.

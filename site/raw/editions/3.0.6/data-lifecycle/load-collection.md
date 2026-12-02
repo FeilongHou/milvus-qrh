@@ -53,6 +53,12 @@ A collection has one embedding field and a category used by filters.
 <!-- qrh:connections:start -->
 ## Connections
 
+- **Used by →** [External collection](../collections-schema/external-collection.md)
+
+  In self-managed Milvus, load the indexed external collection before searching or querying it. Wait for the initial refresh to finish so there are source segments to read.
+
+  [Refresh, index, load, query and search in the REST tests](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/restful_client_v2/testcases/test_external_collection_operations.py#L1094-L1136) · [Snapshot-backed external collections](https://milvus.io/docs/snapshot-use-cases.md#data-processing-with-external-collections)
+
 - **Can load fields indexed with →** [AUTOINDEX](../indexes-retrieval/autoindex.md)
 
   An AUTOINDEX on a vector field satisfies the index requirement for loading that field. Each vector field included in the load needs its own index.

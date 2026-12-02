@@ -52,7 +52,7 @@
         <p>Standard <a href="../../../operations/insert/index.html" class="link">Insert</a> accepts another row with the same key. To update a product under its existing ID, use <a href="../../../operations/upsert/index.html" class="link">Upsert</a>. A managed collection has exactly one primary field, either INT64 or VARCHAR.</p>
         <div class="decision-links">
           <a class="link" href="#limits">Limits</a>
-          <a class="link" href="#connections">Connections (8)</a>
+          <a class="link" href="#connections">Connections (9)</a>
           <details><summary>Answer sources</summary>
             <ul><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_query.py#L6007-L6055">Released duplicate-key and deletion test</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L766-L798">Released primary-field validation</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/dml/task_upsert.go#L317-L373">Released Upsert mode routing</a></li></ul>
           </details>
@@ -93,6 +93,11 @@
     </div>
     <div class="feature-details"><h2 id="connections">Connections</h2>
 <ul role="list">
+<li>
+<p><strong>Identifies rows for →</strong> <a href="../../external-collection/index.html" class="link">External collection</a></p>
+<p>File-backed external collections use a virtual primary key. A self-managed milvus-table target can also map a compatible source primary key as its own. With a virtual key, map the source ID as an ordinary field to filter by its original value.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/schema.go#L2716-L2783" class="link">External schema and primary key restrictions</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/schema.go#L3204-L3237" class="link">Snapshot primary key and field definition matching</a></p>
+</li>
 <li>
 <p><strong>Accepts type →</strong> <a href="../../../data-types/int64/index.html" class="link">INT64</a></p>
 <p>INT64 is the signed integer type eligible for the primary field. Declare it as the one primary field. AutoID can generate the key when enabled.</p>

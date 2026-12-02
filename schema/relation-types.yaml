@@ -79,3 +79,6 @@ can_supply_index_for:
 reads_after_load:
   forward: Read imported rows after
   inverse: Makes rows readable after
+reads_snapshot_from:
+  forward: Can read from
+  inverse: Can provide a point-in-time source for

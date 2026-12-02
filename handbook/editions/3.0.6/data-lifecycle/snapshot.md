@@ -79,7 +79,7 @@ A collection snapshot captures a session before its entity-level TTL deadline. A
 ## Export, external view, and Import
 
 - **`RestoreExternalSnapshot` and `ExportSnapshot`.** URI-based restore accepts a referenced snapshot or an exported bundle. Export makes a self-contained copy. Across buckets, Milvus needs compatible storage that supports provider-side copy and permissions to read the source and write the target. Cross-provider copy is unsupported. Export rejects snapshots of external collections.
-- **`milvus-table`.** A snapshot-backed external collection reads a snapshot from a normal StorageV3 collection. Refreshing or creating one from a snapshot of another external collection is unsupported.
+- **`milvus-table`.** An [External collection](../collections-schema/external-collection.md) can read a snapshot from a regular StorageV3 collection. Use the snapshot metadata URI to bind the view. Creating or refreshing the view from a snapshot of another external collection is unsupported.
 - **Snapshot-sourced Import.** Import rewrites rows into an existing target collection. In 3.0.6 it accepts StorageV3 data segments and requires one complete snapshot metadata URI. The target supplies the schema, partitions, and indexes. A target with element-nullable StructArray subfields or nested scalar arrays rejects this import. [Released schema check](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/importutilv2/util.go#L31-L69)
 
 <!-- qrh:connections:start -->
@@ -102,6 +102,12 @@ A collection snapshot captures a session before its entity-level TTL deadline. A
   A protection window can delay a Mix rewrite. The snapshot can still retain the original files after a later rewrite. Mix skips referenced segments while `compaction_protection_seconds` is active. File retention follows snapshot references even after that window expires.
 
   [Released compaction protection and reference lifetime](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/snapshot/meta.go#L1255-L1285) · [Released Mix segment eligibility](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/compaction/policy/helpers.go#L128-L138) · [Released guard against deleting a referenced segment](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/gc/garbage_collector.go#L1060-L1072)
+
+- **Can provide a point-in-time source for →** [External collection](../collections-schema/external-collection.md)
+
+  An external collection can use a snapshot of a regular StorageV3 collection as its source. To include recent writes, wait for the source flush to finish before taking the snapshot.
+
+  [Snapshot source validation and field ID alignment](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/rootcoord/create_collection_task.go#L519-L566) · [StorageV3 snapshot manifest requirement](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/storagev2/packed/milvus_table.go#L33-L43) · [Released capture boundary](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/datacoord/handler.go#L759-L811) · [Snapshot-backed external collections](https://milvus.io/docs/snapshot-use-cases.md#data-processing-with-external-collections)
 
 - **Import target restricted by →** [StructArray](../data-types/struct-array.md)
 
