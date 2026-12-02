@@ -53,6 +53,12 @@ A collection has one embedding field and a category used by filters.
 <!-- qrh:connections:start -->
 ## Connections
 
+- **Can load fields indexed with →** [AUTOINDEX](../indexes-retrieval/autoindex.md)
+
+  An AUTOINDEX on a vector field satisfies the index requirement for loading that field. Each vector field included in the load needs its own index.
+
+  [Vector index selection by field type](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task_index.go#L358-L393) · [Released load and index requirements](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L3248-L3298)
+
 - **Used by →** [Delete](../operations/delete.md)
 
   Delete reads the collection to identify keys for a general filter. Direct primary-key deletes can proceed without that read.

@@ -554,6 +554,7 @@
       ],
       "outgoing": [],
       "incoming": [
+        "autoindex-load-collection",
         "delete-filter-requires-load",
         "get-requires-load",
         "query-requires-load",
@@ -1815,6 +1816,7 @@
       ],
       "outgoing": [],
       "incoming": [
+        "autoindex-float-vector",
         "search-targets-float-vector"
       ]
     },
@@ -3539,7 +3541,7 @@
       "parent": "milvus",
       "kind": "branch",
       "title": "Indexes & retrieval",
-      "definition": "Explore how Milvus evaluates filters and ranks search results.",
+      "definition": "Explore how Milvus indexes fields, evaluates filters and ranks search results.",
       "edition": "3.0.6",
       "aliases": [],
       "trail": [
@@ -3548,6 +3550,186 @@
       ],
       "html": "editions/3.0.6/indexes-retrieval/index.html",
       "markdown": "raw/editions/3.0.6/indexes-retrieval/README.md"
+    },
+    {
+      "id": "autoindex",
+      "parent": "indexes-retrieval",
+      "kind": "leaf",
+      "title": "AUTOINDEX",
+      "definition": "Lets Milvus or Zilliz Cloud choose how to index a field. The vector metric still determines what counts as a close match.",
+      "edition": "3.0.6",
+      "aliases": [
+        "auto index",
+        "automatic indexing",
+        "automatic index",
+        "Zilliz Cloud AUTOINDEX"
+      ],
+      "trail": [
+        "Milvus",
+        "Indexes & retrieval",
+        "AUTOINDEX"
+      ],
+      "html": "editions/3.0.6/indexes-retrieval/autoindex/index.html",
+      "markdown": "raw/editions/3.0.6/indexes-retrieval/autoindex.md",
+      "applicability": "Self-managed Milvus 3.0.6 and Zilliz Cloud serving clusters. Cloud tuning options depend on the cluster and field type.",
+      "decision": {
+        "question": "What do I still choose when I use AUTOINDEX on Zilliz Cloud?",
+        "answer": "Choose the vector field and a similarity metric that fits your data. Cloud manages the underlying index. If Search misses too many of the nearest neighbors, raise level on the request and measure the latency. You can try another level with the same index.",
+        "relationships": [
+          "autoindex-search"
+        ],
+        "evidence": [
+          {
+            "id": "cloud-autoindex",
+            "label": "Zilliz Cloud AUTOINDEX",
+            "type": "guide",
+            "url": "https://docs.zilliz.com/docs/autoindex-explained"
+          },
+          {
+            "id": "cloud-search-level",
+            "label": "Zilliz Cloud search levels and recall estimates",
+            "type": "guide",
+            "url": "https://docs.zilliz.com/docs/tune-recall-rate"
+          },
+          {
+            "id": "search-metric",
+            "label": "Released Search metric-mismatch test",
+            "type": "test",
+            "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_search.py#L545-L561",
+            "symbol": "test_search_param_metric_type_not_match",
+            "edition": "3.0.6",
+            "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+          }
+        ]
+      },
+      "verification": {
+        "status": "reviewed against sources",
+        "date": "2026-12-02",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "sources": [
+        {
+          "id": "auto-vector-options",
+          "label": "Vector AUTOINDEX build parameter validation",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task_index.go#L317-L352",
+          "symbol": "CreateIndexTask.parseIndexParams",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "auto-field-dispatch",
+          "label": "Vector index selection by field type",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task_index.go#L358-L393",
+          "symbol": "CreateIndexTask.parseIndexParams",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "auto-dense-cpu",
+          "label": "Dense vector defaults without CUDA",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/paramtable/autoindex_param_nocuda.go#L17-L29",
+          "symbol": "GetIndexParam",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "auto-dense-gpu",
+          "label": "Dense vector defaults with CUDA",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/paramtable/autoindex_param_cuda.go#L17-L29",
+          "symbol": "GetIndexParam",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "auto-scalar-defaults",
+          "label": "Scalar AUTOINDEX type defaults",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/paramtable/autoindex_param.go#L229-L245",
+          "symbol": "ScalarAutoIndexParams",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "auto-sparse-selection",
+          "label": "Sparse index selection by metric and function",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/indexparamcheck/index_params_validation.go#L189-L205",
+          "symbol": "GetSparseAutoIndexParams",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "cloud-autoindex",
+          "label": "Zilliz Cloud AUTOINDEX",
+          "type": "guide",
+          "url": "https://docs.zilliz.com/docs/autoindex-explained"
+        },
+        {
+          "id": "cloud-build-level",
+          "label": "Zilliz Cloud build levels and eligibility",
+          "type": "guide",
+          "url": "https://docs.zilliz.com/docs/tune-index-build-level"
+        },
+        {
+          "id": "cloud-search-level",
+          "label": "Zilliz Cloud search levels and recall estimates",
+          "type": "guide",
+          "url": "https://docs.zilliz.com/docs/tune-recall-rate"
+        },
+        {
+          "id": "cloud-collection-indexes",
+          "label": "Zilliz Cloud collection index setup",
+          "type": "guide",
+          "url": "https://docs.zilliz.com/docs/manage-collections-console"
+        },
+        {
+          "id": "search-metric",
+          "label": "Released Search metric-mismatch test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_search.py#L545-L561",
+          "symbol": "test_search_param_metric_type_not_match",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "bm25-index-params",
+          "label": "BM25 index defaults and metric check",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/indexparamcheck/index_params_validation.go#L78-L105",
+          "symbol": "FillFunctionOutputIndexParams",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "bm25-index-origin",
+          "label": "Sparse index metric and function check",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task_index.go#L451-L457",
+          "symbol": "CreateIndexTask.parseIndexParams",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "load-indexes",
+          "label": "Released load and index requirements",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L3248-L3298",
+          "symbol": "LoadCollectionTask.Execute",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "outgoing": [
+        "autoindex-search",
+        "autoindex-float-vector",
+        "autoindex-bm25-function",
+        "autoindex-load-collection"
+      ],
+      "incoming": []
     },
     {
       "id": "bm25-function",
@@ -3725,7 +3907,9 @@
         "bm25-function-sparse-vector",
         "bm25-function-compaction"
       ],
-      "incoming": []
+      "incoming": [
+        "autoindex-bm25-function"
+      ]
     },
     {
       "id": "expression-result-cache",
@@ -4679,6 +4863,7 @@
         "collection-ttl-affects-search",
         "entity-ttl-affects-search",
         "array-filters-search",
+        "autoindex-search",
         "bm25-function-search",
         "expr-cache-search"
       ]
@@ -6036,6 +6221,193 @@
       "labels": {
         "forward": "Can serve as",
         "inverse": "Accepts type"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "autoindex-search",
+      "predicate": "affects_results_of",
+      "target": "search",
+      "explanation": "Search uses the index metric to rank neighbors. On Zilliz Cloud, the search level also influences how many of the true nearest neighbors the search finds.",
+      "condition": "If a request specifies a metric, it must match the indexed field.",
+      "scope": "Dense vector search.",
+      "evidence": [
+        {
+          "id": "search-metric",
+          "label": "Released Search metric-mismatch test",
+          "type": "test",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_search.py#L545-L561",
+          "symbol": "test_search_param_metric_type_not_match",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "cloud-search-level",
+          "label": "Zilliz Cloud search levels and recall estimates",
+          "type": "guide",
+          "url": "https://docs.zilliz.com/docs/tune-recall-rate"
+        }
+      ],
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-12-02",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "autoindex",
+      "labels": {
+        "forward": "Changes results of",
+        "inverse": "Results affected by"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "autoindex-float-vector",
+      "predicate": "indexes_field_type",
+      "target": "float-vector",
+      "explanation": "The same dense embedding can use different physical indexes across installations.",
+      "condition": "Milvus selects the configured dense index when a FLOAT_VECTOR field uses AUTOINDEX.",
+      "scope": "Self-managed Milvus 3.0.6.",
+      "evidence": [
+        {
+          "id": "auto-field-dispatch",
+          "label": "Vector index selection by field type",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task_index.go#L358-L393",
+          "symbol": "CreateIndexTask.parseIndexParams",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "auto-dense-cpu",
+          "label": "Dense vector defaults without CUDA",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/paramtable/autoindex_param_nocuda.go#L17-L29",
+          "symbol": "GetIndexParam",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "auto-dense-gpu",
+          "label": "Dense vector defaults with CUDA",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/paramtable/autoindex_param_cuda.go#L17-L29",
+          "symbol": "GetIndexParam",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-12-02",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "autoindex",
+      "labels": {
+        "forward": "Can index",
+        "inverse": "Can be indexed with"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "autoindex-bm25-function",
+      "predicate": "indexes_output_of",
+      "target": "bm25-function",
+      "explanation": "The generated sparse field selects the BM25 index configuration even if the request omits the metric.",
+      "condition": "The schema declares that field as the output of a BM25 function.",
+      "scope": "Sparse vector indexing in Milvus 3.0.6.",
+      "evidence": [
+        {
+          "id": "auto-sparse-selection",
+          "label": "Sparse index selection by metric and function",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/indexparamcheck/index_params_validation.go#L189-L205",
+          "symbol": "GetSparseAutoIndexParams",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "bm25-index-params",
+          "label": "BM25 index defaults and metric check",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/indexparamcheck/index_params_validation.go#L78-L105",
+          "symbol": "FillFunctionOutputIndexParams",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "bm25-index-origin",
+          "label": "Sparse index metric and function check",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task_index.go#L451-L457",
+          "symbol": "CreateIndexTask.parseIndexParams",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-12-02",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "autoindex",
+      "labels": {
+        "forward": "Can index the output of",
+        "inverse": "Output can be indexed with"
+      },
+      "targetAvailability": {
+        "status": "published"
+      }
+    },
+    {
+      "id": "autoindex-load-collection",
+      "predicate": "can_supply_index_for",
+      "target": "load-collection",
+      "explanation": "An AUTOINDEX on a vector field satisfies the index requirement for loading that field.",
+      "condition": "Each vector field included in the load needs its own index.",
+      "scope": "Loading managed collections in Milvus 3.0.6.",
+      "evidence": [
+        {
+          "id": "auto-field-dispatch",
+          "label": "Vector index selection by field type",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task_index.go#L358-L393",
+          "symbol": "CreateIndexTask.parseIndexParams",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        },
+        {
+          "id": "load-indexes",
+          "label": "Released load and index requirements",
+          "type": "server",
+          "url": "https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L3248-L3298",
+          "symbol": "LoadCollectionTask.Execute",
+          "edition": "3.0.6",
+          "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+        }
+      ],
+      "review": {
+        "status": "reviewed against sources",
+        "date": "2026-12-02",
+        "revision": "63100f8f5b4b675a12fe78fc9673b005ee318731"
+      },
+      "edition": "3.0.6",
+      "targetEdition": "3.0.6",
+      "from": "autoindex",
+      "labels": {
+        "forward": "Can supply an index for",
+        "inverse": "Can load fields indexed with"
       },
       "targetAvailability": {
         "status": "published"

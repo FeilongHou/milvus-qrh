@@ -11,6 +11,8 @@ async page => {
   }
 
   for (const [query, destination] of [
+    ['auto index', 'editions/3.0.6/indexes-retrieval/autoindex/index.html'],
+    ['build_level', 'editions/3.0.6/indexes-retrieval/autoindex/index.html#zilliz-cloud'],
     ['expression result cache', 'editions/3.0.6/indexes-retrieval/expression-result-cache/index.html'],
     ['queryNode.exprCache.enabled', 'editions/3.0.6/indexes-retrieval/expression-result-cache/index.html#limits'],
     ['BM25', 'editions/3.0.6/indexes-retrieval/bm25-function/index.html'],

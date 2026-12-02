@@ -1,6 +1,10 @@
 # Milvus QRH pilot review
 
-The December 1, 2026 handbook contains 34 released features, eight branches, and 62 sourced relationships. The inventory lists coverage by branch and the remaining editorial work. [Editorial inventory](inventory/README.md) · [Edition pins](inventory/editions.yaml)
+The December 2, 2026 handbook contains 35 released features, eight branches, and 66 sourced relationships. The inventory lists coverage by branch and the remaining editorial work. [Editorial inventory](inventory/README.md) · [Edition pins](inventory/editions.yaml)
+
+## AUTOINDEX
+
+The release sources establish how Milvus selects vector indexes and validates metrics. Zilliz Cloud’s product guides document managed index selection, search effort, recall estimation and eligibility for build-level tuning. [AUTOINDEX](handbook/editions/3.0.6/indexes-retrieval/autoindex.md)
 
 ## Expression Cache
 

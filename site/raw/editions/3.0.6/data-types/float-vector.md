@@ -54,6 +54,12 @@ A catalog stores embeddings with 768 components.
 <!-- qrh:connections:start -->
 ## Connections
 
+- **Can be indexed with →** [AUTOINDEX](../indexes-retrieval/autoindex.md)
+
+  The same dense embedding can use different physical indexes across installations. Milvus selects the configured dense index when a FLOAT_VECTOR field uses AUTOINDEX.
+
+  [Vector index selection by field type](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task_index.go#L358-L393) · [Dense vector defaults without CUDA](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/paramtable/autoindex_param_nocuda.go#L17-L29) · [Dense vector defaults with CUDA](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/paramtable/autoindex_param_cuda.go#L17-L29)
+
 - **Searchable by →** [Search](../operations/search.md)
 
   Search compares the input against dense float32 vectors. The requested field is FLOAT_VECTOR and the input matches its dimension.

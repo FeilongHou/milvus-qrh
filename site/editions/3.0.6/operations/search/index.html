@@ -52,7 +52,7 @@
         <p>For a stored embedding, supply the existing <a href="../../collections-schema/identity/primary-key/index.html" class="link">primary key</a> using <code>ids</code> and select its vector field. Milvus ranks neighbors using that row’s vector. Send either IDs or query data in one request.</p>
         <div class="decision-links">
           <a class="link" href="#limits">Limits</a>
-          <a class="link" href="#connections">Connections (14)</a>
+          <a class="link" href="#connections">Connections (15)</a>
           <details><summary>Answer sources</summary>
             <ul><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_search_by_pk.py#L168-L200">Released search by stored primary key</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_search_by_pk.py#L462-L490">Released mutually exclusive search inputs</a></li></ul>
           </details>
@@ -170,6 +170,11 @@
 <p><strong>Can filter on →</strong> <a href="../../data-types/array/index.html" class="link">ARRAY</a></p>
 <p>ARRAY_CONTAINS can restrict the candidates for a vector search. The filter tests a value of the array element type.</p>
 <p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/field_schema.go#L108-L130" class="link">Released ARRAY element types</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_search_array.py#L93-L113" class="link">Released ARRAY filter test</a></p>
+</li>
+<li>
+<p><strong>Results affected by →</strong> <a href="../../indexes-retrieval/autoindex/index.html" class="link">AUTOINDEX</a></p>
+<p>Search uses the index metric to rank neighbors. On Zilliz Cloud, the search level also influences how many of the true nearest neighbors the search finds. If a request specifies a metric, it must match the indexed field.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_search.py#L545-L561" class="link">Released Search metric-mismatch test</a> · <a href="https://docs.zilliz.com/docs/tune-recall-rate" class="link">Zilliz Cloud search levels and recall estimates</a></p>
 </li>
 <li>
 <p><strong>Can rank text with →</strong> <a href="../../indexes-retrieval/bm25-function/index.html" class="link">BM25 function</a></p>

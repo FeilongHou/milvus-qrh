@@ -52,7 +52,7 @@
         <p><a href="../../operations/search/index.html" class="link">Search</a> rejects that dimension mismatch. Each stored embedding and each query vector for this field must have 768 components. Use a field declared for 384 dimensions if that is what your model emits.</p>
         <div class="decision-links">
           <a class="link" href="#limits">Limits</a>
-          <a class="link" href="#connections">Connections (1)</a>
+          <a class="link" href="#connections">Connections (2)</a>
           <details><summary>Answer sources</summary>
             <ul><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/util_ddl.go#L240-L284">Released dimension validation</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_search.py#L480-L496">Released Search dimension-mismatch test</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/client/entity/vectors.go#L30-L42">Released FloatVector representation</a></li></ul>
           </details>
@@ -93,6 +93,11 @@
     </div>
     <div class="feature-details"><h2 id="connections">Connections</h2>
 <ul role="list">
+<li>
+<p><strong>Can be indexed with →</strong> <a href="../../indexes-retrieval/autoindex/index.html" class="link">AUTOINDEX</a></p>
+<p>The same dense embedding can use different physical indexes across installations. Milvus selects the configured dense index when a FLOAT_VECTOR field uses AUTOINDEX.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task_index.go#L358-L393" class="link">Vector index selection by field type</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/paramtable/autoindex_param_nocuda.go#L17-L29" class="link">Dense vector defaults without CUDA</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/paramtable/autoindex_param_cuda.go#L17-L29" class="link">Dense vector defaults with CUDA</a></p>
+</li>
 <li>
 <p><strong>Searchable by →</strong> <a href="../../operations/search/index.html" class="link">Search</a></p>
 <p>Search compares the input against dense float32 vectors. The requested field is FLOAT_VECTOR and the input matches its dimension.</p>

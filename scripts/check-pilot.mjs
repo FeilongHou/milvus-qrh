@@ -17,7 +17,7 @@ const dataTypeIds = [
   'sparse-vector', 'struct-array', 'text', 'timestamptz', 'varchar',
 ];
 assert.deepEqual(leafIds('3.0.6'), [
-  ...dataTypeIds, 'bm25-function', 'collection-ttl', 'compaction', 'delete', 'entity-ttl', 'expression-result-cache', 'get', 'insert',
+  ...dataTypeIds, 'autoindex', 'bm25-function', 'collection-ttl', 'compaction', 'delete', 'entity-ttl', 'expression-result-cache', 'get', 'insert',
   'load-collection', 'primary-key', 'query', 'search', 'snapshot', 'upsert',
 ].sort());
 assert.deepEqual(topics.filter(topic => topic.edition === '3.0.6' && topic.parent === 'data-types')
@@ -60,6 +60,7 @@ for (const [edition, id, term, anchor] of [
   ['3.0.6', 'snapshot', 'RestoreExternalSnapshot', 'export-external-view-and-import'],
   ['3.0.6', 'snapshot', 'compaction_protection_seconds', 'limits'],
   ['3.0.6', 'bm25-function', 'bm25_k1', 'limits'],
+  ['3.0.6', 'autoindex', 'build_level', 'zilliz-cloud'],
   ['3.0.6', 'expression-result-cache', 'queryNode.exprCache.enabled', 'limits'],
 ]) {
   const entry = searchIndex.find(entry => entry.html === find(edition, id).html);

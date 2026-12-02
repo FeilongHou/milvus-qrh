@@ -6,10 +6,10 @@
   <meta name="page-type" content="software">
   <meta name="site-kind" content="software">
   <meta name="theme-color" content="#dfdedb">
-  <meta name="description" content="Explore how Milvus evaluates filters and ranks search results.">
+  <meta name="description" content="Explore how Milvus indexes fields, evaluates filters and ranks search results.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Indexes &amp; retrieval">
-  <meta property="og:description" content="Explore how Milvus evaluates filters and ranks search results.">
+  <meta property="og:description" content="Explore how Milvus indexes fields, evaluates filters and ranks search results.">
   <title>Indexes &amp; retrieval · Milvus QRH</title>
   <link rel="icon" type="image/png" href="../../../assets/favicon.png">
   <link rel="stylesheet" href="../../../assets/qrh.css">
@@ -45,6 +45,11 @@
       </div>
       <nav class="tree-children" aria-label="Indexes &amp; retrieval features">
         <ul class="feature-list" role="list">
+    <li><a class="feature-row" href="autoindex/index.html">
+      <span class="node-label" style="view-transition-name: feature-autoindex">AUTOINDEX</span>
+      <span class="feature-description">Lets Milvus or Zilliz Cloud choose how to index a field. The vector metric still determines what counts as a close match.</span>
+      <span class="row-arrow" aria-hidden="true">↗</span>
+    </a></li>
     <li><a class="feature-row" href="bm25-function/index.html">
       <span class="node-label" style="view-transition-name: feature-bm25-function">BM25 function</span>
       <span class="feature-description">Ranks documents by the terms they share with a text query. Milvus analyzes the text and builds the sparse representation locally.</span>

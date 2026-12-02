@@ -52,7 +52,7 @@
         <p>Insert document text into the source field. For <a href="../../operations/search/index.html" class="link">Search</a>, send plain query text and target the function’s sparse output field. To display a hit, request its original text.</p>
         <div class="decision-links">
           <a class="link" href="#limits">Limits</a>
-          <a class="link" href="#connections">Connections (6)</a>
+          <a class="link" href="#connections">Connections (7)</a>
           <details><summary>Answer sources</summary>
             <ul><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/function/validator/validator.go#L149-L186">BM25 input and output validation</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_text_lob.py#L1033-L1085">Released TEXT to BM25 test</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/schema.go#L616-L628">Generated-field retrieval check</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/schema.go#L4121-L4144">BM25 generated-field write guard</a></li></ul>
           </details>
@@ -135,6 +135,11 @@
 <p><strong>Backfilled by →</strong> <a href="../../data-lifecycle/compaction/index.html" class="link">Compaction</a></p>
 <p>Compaction materializes the new output for existing sealed segments. Adding BM25 to an existing collection with a VARCHAR input requires Storage V3 and both backfill-related compaction policies.</p>
 <p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L107-L132" class="link">Storage and compaction requirements for adding a function</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L142-L162" class="link">Released TEXT function backfill restriction</a></p>
+</li>
+<li>
+<p><strong>Output can be indexed with →</strong> <a href="../autoindex/index.html" class="link">AUTOINDEX</a></p>
+<p>The generated sparse field selects the BM25 index configuration even if the request omits the metric. The schema declares that field as the output of a BM25 function.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/indexparamcheck/index_params_validation.go#L189-L205" class="link">Sparse index selection by metric and function</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/indexparamcheck/index_params_validation.go#L78-L105" class="link">BM25 index defaults and metric check</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task_index.go#L451-L457" class="link">Sparse index metric and function check</a></p>
 </li>
 </ul>
 <h2 id="sources">Sources</h2>

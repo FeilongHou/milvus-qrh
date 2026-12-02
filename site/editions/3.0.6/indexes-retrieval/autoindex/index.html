@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="sharp">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="theme-color" content="#dfdedb">
+  <meta name="description" content="Lets Milvus or Zilliz Cloud choose how to index a field. The vector metric still determines what counts as a close match.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="AUTOINDEX">
+  <meta property="og:description" content="Lets Milvus or Zilliz Cloud choose how to index a field. The vector metric still determines what counts as a close match.">
+  <title>AUTOINDEX · Milvus QRH</title>
+  <link rel="icon" type="image/png" href="../../../../assets/favicon.png">
+  <link rel="stylesheet" href="../../../../assets/qrh.css">
+  <script src="../../../../assets/search-data.js" defer></script>
+  <script src="../../../../assets/qrh.js" defer></script>
+  <link rel="stylesheet" href="../../../../assets/feature-visuals.css">
+</head>
+<body data-edition="3.0.6">
+<!-- Developer handbook. Stone-blueprint, Instrument Sans, DM Mono, sharp geometry. -->
+<header class="masthead">
+  <div class="wrap masthead-inner">
+    <a href="#main" class="skip-link">Skip to content</a>
+    <a class="wordmark" href="../../../../index.html"><span class="mark" aria-hidden="true"></span>Milvus QRH</a>
+    <form class="feature-search" role="search" action="../../a-z/index.html" hidden>
+      <label for="feature-search">Find a feature</label>
+      <input id="feature-search" type="search" placeholder="Name, alias or identifier…" autocomplete="off" aria-controls="search-results">
+      <div id="search-results" class="search-results" hidden>
+        <p id="search-status" role="status"></p>
+        <ul role="list"></ul>
+      </div>
+    </form>
+    <nav class="masthead-nav" aria-label="Handbook">
+      <a class="link az-link" href="../../a-z/index.html">A–Z</a>
+      <span class="edition-label">Released 3.0.6</span>
+    </nav>
+  </div>
+</header>
+<main class="wrap" id="main" tabindex="-1">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><ol role="list"><li><a class="link" href="../../../../index.html">Milvus</a></li><li><a class="link" href="../index.html">Indexes &amp; retrieval</a></li><li aria-current="page">AUTOINDEX</li></ol></nav>
+  <article class="reading feature-article">
+    <header class="leaf-header">
+      <p class="edition-label">Released 3.0.6</p>
+      <div class="leaf-title">
+        <h1 id="page-heading" tabindex="-1"><span class="node-label" style="view-transition-name: feature-autoindex">AUTOINDEX</span></h1>
+        <a class="link raw-link" href="../../../../raw/editions/3.0.6/indexes-retrieval/autoindex.md">Read Markdown <span aria-hidden="true">↗</span></a>
+      </div>
+      <p class="definition">Lets Milvus or Zilliz Cloud choose how to index a field. The vector metric still determines what counts as a close match.</p>
+      <section class="decision" aria-labelledby="what-do-i-still-choose-when-i-use-autoindex-on-zilliz-cloud">
+        <h2 id="what-do-i-still-choose-when-i-use-autoindex-on-zilliz-cloud">What do I still choose when I use AUTOINDEX on Zilliz Cloud?</h2>
+        <p>Choose the vector field and a similarity metric that fits your data. Cloud manages the underlying index. If <a href="../../operations/search/index.html" class="link">Search</a> misses too many of the nearest neighbors, raise <code>level</code> on the request and measure the latency. You can try another level with the same index.</p>
+        <div class="decision-links">
+          <a class="link" href="#limits">Limits</a>
+          <a class="link" href="#connections">Connections (4)</a>
+          <details><summary>Answer sources</summary>
+            <ul><li><a class="link" href="https://docs.zilliz.com/docs/autoindex-explained">Zilliz Cloud AUTOINDEX</a></li><li><a class="link" href="https://docs.zilliz.com/docs/tune-recall-rate">Zilliz Cloud search levels and recall estimates</a></li><li><a class="link" href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_search.py#L545-L561">Released Search metric-mismatch test</a></li></ul>
+          </details>
+        </div>
+      </section>
+    </header>
+    <div class="feature-overview">
+      <section class="feature-visual scenario-visual" aria-labelledby="example">
+    <header class="diagram-heading"><h2 id="example">Example</h2></header>
+    <p>A catalog uses cosine similarity to recommend ten products. After migration to Zilliz Cloud, the team keeps the same embeddings, metric and test queries. It compares search levels 1 and 4 against a reference list of the ten nearest products for each query. If a query recovers eight of its ten reference products, its recall at ten is 80%. The team can use the lowest level that meets its recall and latency targets without rebuilding the index. <a href="https://docs.zilliz.com/docs/tune-recall-rate" class="link">Zilliz Cloud search levels and recall estimates</a></p>
+
+  </section>
+      <aside class="feature-limits" aria-labelledby="limits"><h2 id="limits">Limits</h2>
+<h3 id="zilliz-cloud">Zilliz Cloud</h3>
+<ul role="list">
+<li><strong>Moving a dense vector index to Cloud.</strong> An application can still request an index such as <code>IVF_FLAT</code> when it migrates. Cloud applies its managed vector index and tunes it for the cluster and data distribution. Keep the intended metric, such as <code>COSINE</code> for angular similarity. An index name in the client request does not pin the physical algorithm on Cloud. <a href="https://docs.zilliz.com/docs/autoindex-explained" class="link">Zilliz Cloud AUTOINDEX</a></li>
+<li><strong>Search effort is adjustable per request.</strong> Start with the default <code>level</code> of 1. Increase it up to 10 to spend more work finding the true nearest neighbors. The gain in recall and the latency cost depend on the workload. To estimate recall during testing, set <code>enable_recall_calculation</code> on a basic, filtered or range search. Cloud compares the result with a second, higher-precision search, which adds work. <a href="https://docs.zilliz.com/docs/tune-recall-rate" class="link">Zilliz Cloud search levels and recall estimates</a></li>
+<li><strong>Index precision is a build-time choice.</strong> Where available, <code>build_level</code> accepts 0 (capacity-first), 1 (balanced, the default) or 2 (precision-first). Changing it requires dropping and recreating the field’s index. The Cloud guide lists this option in public review for Milvus 2.6.x-compatible Dedicated clusters of the Performance-optimized, Capacity-optimized and Tiered-storage types, on <code>FLOAT_VECTOR</code>, <code>FLOAT16_VECTOR</code> and <code>BFLOAT16_VECTOR</code> fields. On Tiered-storage, the main effect is on recall because object storage holds most data. <a href="https://docs.zilliz.com/docs/tune-index-build-level" class="link">Zilliz Cloud build levels and eligibility</a></li>
+<li><strong>Scalar filters need their own index decision.</strong> Indexing an embedding leaves ordinary scalar filter fields unindexed by default. When you request a scalar AUTOINDEX, Cloud uses the field type and, for some types, the number of distinct values. For example, a Boolean uses a bitmap. An indexed integer uses a bitmap below 100 distinct values and a sorted index at 100 or more. <a href="https://docs.zilliz.com/docs/manage-collections-console" class="link">Zilliz Cloud collection index setup</a> · <a href="https://docs.zilliz.com/docs/autoindex-explained" class="link">Zilliz Cloud AUTOINDEX</a></li>
+</ul>
+<h3 id="self-managed-milvus-3-0-6">Self-managed Milvus 3.0.6</h3>
+<ul role="list">
+<li><strong>The installation supplies the index defaults.</strong> For a dense float vector, the shipped non-CUDA build defaults to <code>HNSW_SQ</code> and the CUDA build to <code>GPU_CAGRA</code>. Both default to <code>COSINE</code>. With vector AUTOINDEX you may specify a compatible <code>metric_type</code>. To set algorithm-specific build parameters such as <code>nlist</code>, select a concrete index type. <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/paramtable/autoindex_param_nocuda.go#L17-L29" class="link">Dense vector defaults without CUDA</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/paramtable/autoindex_param_cuda.go#L17-L29" class="link">Dense vector defaults with CUDA</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task_index.go#L317-L352" class="link">Vector AUTOINDEX build parameter validation</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task_index.go#L358-L393" class="link">Vector index selection by field type</a></li>
+<li><strong>Field type still matters.</strong> A scalar Boolean defaults to <code>BITMAP</code>. An application-supplied sparse embedding uses inner product (<code>IP</code>), while a BM25 function output uses <code>BM25</code> for lexical ranking. Specifying BM25 on an ordinary sparse field is rejected. <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/paramtable/autoindex_param.go#L229-L245" class="link">Scalar AUTOINDEX type defaults</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/indexparamcheck/index_params_validation.go#L189-L205" class="link">Sparse index selection by metric and function</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task_index.go#L451-L457" class="link">BM25 metric validation</a></li>
+</ul>
+</aside>
+    </div>
+    <div class="feature-details"><h2 id="connections">Connections</h2>
+<ul role="list">
+<li>
+<p><strong>Changes results of →</strong> <a href="../../operations/search/index.html" class="link">Search</a></p>
+<p>Search uses the index metric to rank neighbors. On Zilliz Cloud, the search level also influences how many of the true nearest neighbors the search finds. If a request specifies a metric, it must match the indexed field.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_search.py#L545-L561" class="link">Released Search metric-mismatch test</a> · <a href="https://docs.zilliz.com/docs/tune-recall-rate" class="link">Zilliz Cloud search levels and recall estimates</a></p>
+</li>
+<li>
+<p><strong>Can index →</strong> <a href="../../data-types/float-vector/index.html" class="link">FLOAT_VECTOR</a></p>
+<p>The same dense embedding can use different physical indexes across installations. Milvus selects the configured dense index when a FLOAT_VECTOR field uses AUTOINDEX.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task_index.go#L358-L393" class="link">Vector index selection by field type</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/paramtable/autoindex_param_nocuda.go#L17-L29" class="link">Dense vector defaults without CUDA</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/paramtable/autoindex_param_cuda.go#L17-L29" class="link">Dense vector defaults with CUDA</a></p>
+</li>
+<li>
+<p><strong>Can index the output of →</strong> <a href="../bm25-function/index.html" class="link">BM25 function</a></p>
+<p>The generated sparse field selects the BM25 index configuration even if the request omits the metric. The schema declares that field as the output of a BM25 function.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/indexparamcheck/index_params_validation.go#L189-L205" class="link">Sparse index selection by metric and function</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/indexparamcheck/index_params_validation.go#L78-L105" class="link">BM25 index defaults and metric check</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task_index.go#L451-L457" class="link">Sparse index metric and function check</a></p>
+</li>
+<li>
+<p><strong>Can supply an index for →</strong> <a href="../../data-lifecycle/load-collection/index.html" class="link">Load collection</a></p>
+<p>An AUTOINDEX on a vector field satisfies the index requirement for loading that field. Each vector field included in the load needs its own index.</p>
+<p><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task_index.go#L358-L393" class="link">Vector index selection by field type</a> · <a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L3248-L3298" class="link">Released load and index requirements</a></p>
+</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<p>Reviewed against Milvus 3.0.6 sources on 2026-12-02.</p>
+<ul role="list">
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task_index.go#L317-L352" class="link">Vector AUTOINDEX build parameter validation</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task_index.go#L358-L393" class="link">Vector index selection by field type</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/paramtable/autoindex_param_nocuda.go#L17-L29" class="link">Dense vector defaults without CUDA</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/paramtable/autoindex_param_cuda.go#L17-L29" class="link">Dense vector defaults with CUDA</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/paramtable/autoindex_param.go#L229-L245" class="link">Scalar AUTOINDEX type defaults</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/indexparamcheck/index_params_validation.go#L189-L205" class="link">Sparse index selection by metric and function</a></li>
+<li><a href="https://docs.zilliz.com/docs/autoindex-explained" class="link">Zilliz Cloud AUTOINDEX</a></li>
+<li><a href="https://docs.zilliz.com/docs/tune-index-build-level" class="link">Zilliz Cloud build levels and eligibility</a></li>
+<li><a href="https://docs.zilliz.com/docs/tune-recall-rate" class="link">Zilliz Cloud search levels and recall estimates</a></li>
+<li><a href="https://docs.zilliz.com/docs/manage-collections-console" class="link">Zilliz Cloud collection index setup</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_search.py#L545-L561" class="link">Released Search metric-mismatch test</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/indexparamcheck/index_params_validation.go#L78-L105" class="link">BM25 index defaults and metric check</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task_index.go#L451-L457" class="link">Sparse index metric and function check</a></li>
+<li><a href="https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L3248-L3298" class="link">Released load and index requirements</a></li>
+</ul>
+</div>
+  </article>
+</main>
+<footer class="wrap footer">
+  <a class="link" href="../../../../catalog.json">Catalog</a>
+  <a class="link" href="https://github.com/milvus-io/milvus/releases/tag/v3.0.6">Milvus 3.0.6 release</a>
+</footer>
+</body>
+</html>

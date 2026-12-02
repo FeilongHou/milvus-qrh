@@ -67,3 +67,12 @@ cache_reuse_scoped_by:
 visibility_checked_after_cache:
   forward: Cached matches can be hidden by
   inverse: Affects row visibility after
+indexes_field_type:
+  forward: Can index
+  inverse: Can be indexed with
+indexes_output_of:
+  forward: Can index the output of
+  inverse: Output can be indexed with
+can_supply_index_for:
+  forward: Can supply an index for
+  inverse: Can load fields indexed with

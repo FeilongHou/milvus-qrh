@@ -1,10 +1,11 @@
 # Milvus QRH — Quick Reference Handbook
 
-A code-free reference for Milvus engineers and AI agents. The handbook covers 34 features reviewed against Milvus 3.0.6, including all 20 public field types and the BM25 function.
+A code-free reference for Milvus engineers and AI agents. The handbook covers 35 features reviewed against Milvus 3.0.6, including all 20 public field types, the BM25 function and AUTOINDEX.
 
 Each article opens with a practical question, a short answer, and a link to a feature affected by that limit. Use **Limits** for the detailed rules, **Connections** for the full set of relationships in both directions, and **Answer sources** for the evidence behind the opening answer.
 
 - [Open the handbook](https://feilonghou.github.io/milvus-qrh/) · [Released A–Z](https://feilonghou.github.io/milvus-qrh/editions/3.0.6/a-z/)
+- [Read AUTOINDEX in Milvus and Zilliz Cloud](https://feilonghou.github.io/milvus-qrh/editions/3.0.6/indexes-retrieval/autoindex/)
 - [Read Expression Cache](https://feilonghou.github.io/milvus-qrh/editions/3.0.6/indexes-retrieval/expression-result-cache/)
 - [Read BM25 and schema functions](https://feilonghou.github.io/milvus-qrh/editions/3.0.6/indexes-retrieval/bm25-function/)
 - [Browse Data types](https://feilonghou.github.io/milvus-qrh/editions/3.0.6/data-types/)

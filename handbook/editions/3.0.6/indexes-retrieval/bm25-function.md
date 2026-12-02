@@ -140,6 +140,12 @@ Function names must be unique within a collection, and each output field has one
   Compaction materializes the new output for existing sealed segments. Adding BM25 to an existing collection with a VARCHAR input requires Storage V3 and both backfill-related compaction policies.
 
   [Storage and compaction requirements for adding a function](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L107-L132) · [Released TEXT function backfill restriction](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task.go#L142-L162)
+
+- **Output can be indexed with →** [AUTOINDEX](autoindex.md)
+
+  The generated sparse field selects the BM25 index configuration even if the request omits the metric. The schema declares that field as the output of a BM25 function.
+
+  [Sparse index selection by metric and function](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/indexparamcheck/index_params_validation.go#L189-L205) · [BM25 index defaults and metric check](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/util/indexparamcheck/index_params_validation.go#L78-L105) · [Sparse index metric and function check](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/internal/proxy/ddl/task_index.go#L451-L457)
 <!-- qrh:connections:end -->
 
 <!-- qrh:sources:start -->

@@ -1008,3 +1008,55 @@ expr-cache-sdk-tests:
   label: Upstream SDK Expression Cache correctness tests (separate revision)
   type: guide
   url: https://github.com/milvus-io/milvus/blob/602701fa8c16eedf76083ac0d7b5b3780606ccec/tests/python_client/milvus_client/test_milvus_client_expr_cache.py
+auto-vector-options:
+  label: Vector AUTOINDEX build parameter validation
+  type: server
+  path: internal/proxy/ddl/task_index.go
+  lines: L317-L352
+  symbol: CreateIndexTask.parseIndexParams
+auto-field-dispatch:
+  label: Vector index selection by field type
+  type: server
+  path: internal/proxy/ddl/task_index.go
+  lines: L358-L393
+  symbol: CreateIndexTask.parseIndexParams
+auto-dense-cpu:
+  label: Dense vector defaults without CUDA
+  type: server
+  path: pkg/util/paramtable/autoindex_param_nocuda.go
+  lines: L17-L29
+  symbol: GetIndexParam
+auto-dense-gpu:
+  label: Dense vector defaults with CUDA
+  type: server
+  path: pkg/util/paramtable/autoindex_param_cuda.go
+  lines: L17-L29
+  symbol: GetIndexParam
+auto-scalar-defaults:
+  label: Scalar AUTOINDEX type defaults
+  type: server
+  path: pkg/util/paramtable/autoindex_param.go
+  lines: L229-L245
+  symbol: ScalarAutoIndexParams
+auto-sparse-selection:
+  label: Sparse index selection by metric and function
+  type: server
+  path: internal/util/indexparamcheck/index_params_validation.go
+  lines: L189-L205
+  symbol: GetSparseAutoIndexParams
+cloud-autoindex:
+  label: Zilliz Cloud AUTOINDEX
+  type: guide
+  url: https://docs.zilliz.com/docs/autoindex-explained
+cloud-build-level:
+  label: Zilliz Cloud build levels and eligibility
+  type: guide
+  url: https://docs.zilliz.com/docs/tune-index-build-level
+cloud-search-level:
+  label: Zilliz Cloud search levels and recall estimates
+  type: guide
+  url: https://docs.zilliz.com/docs/tune-recall-rate
+cloud-collection-indexes:
+  label: Zilliz Cloud collection index setup
+  type: guide
+  url: https://docs.zilliz.com/docs/manage-collections-console

@@ -211,6 +211,12 @@ Add a category filter to rank only matching products. To retrieve products by ca
 
   [Released ARRAY element types](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/pkg/util/typeutil/field_schema.go#L108-L130) · [Released ARRAY filter test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_search_array.py#L93-L113)
 
+- **Results affected by →** [AUTOINDEX](../indexes-retrieval/autoindex.md)
+
+  Search uses the index metric to rank neighbors. On Zilliz Cloud, the search level also influences how many of the true nearest neighbors the search finds. If a request specifies a metric, it must match the indexed field.
+
+  [Released Search metric-mismatch test](https://github.com/milvus-io/milvus/blob/63100f8f5b4b675a12fe78fc9673b005ee318731/tests/python_client/milvus_client/test_milvus_client_search.py#L545-L561) · [Zilliz Cloud search levels and recall estimates](https://docs.zilliz.com/docs/tune-recall-rate)
+
 - **Can rank text with →** [BM25 function](../indexes-retrieval/bm25-function.md)
 
   Search analyzes the query text and ranks matches on the generated sparse field. The request targets the BM25 output field with the BM25 metric.

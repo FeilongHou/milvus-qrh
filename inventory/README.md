@@ -1,19 +1,19 @@
 # Editorial inventory
 
-Updated December 1, 2026. The released handbook includes all 20 public field types. Indexes & retrieval covers BM25 ranking and Expression Cache reuse in Search and Query.
+Updated December 2, 2026. The released handbook includes all 20 public field types. Indexes & retrieval covers AUTOINDEX in Milvus and Zilliz Cloud, BM25 ranking, and Expression Cache reuse in Search and Query.
 
 | Branch | 3.0.6 reviewed | 3.0.6 queued |
 | --- | ---: | ---: |
 | Data types | 20 | 0 |
 | Collections & schema | 1 | 18 |
 | Operations | 6 | 0 |
-| Indexes & retrieval | 2 | 126 |
+| Indexes & retrieval | 3 | 126 |
 | Data lifecycle | 5 | 13 |
 | Deploy & operate | 0 | 79 |
 | Tools & integrations | 0 | 137 |
-| **Total** | **34** | **373** |
+| **Total** | **35** | **373** |
 
-Counts are distinct capability IDs within each owner branch, limited to `reviewed` and `queued` rows. The released inventory covers 407 capabilities. A queued row records an editorial candidate whose availability, scope and limits still need verification at the release pin.
+Counts are distinct capability IDs within each owner branch, limited to `reviewed` and `queued` rows. The released inventory covers 408 capabilities. A queued row records an editorial candidate whose availability, scope and limits still need verification at the release pin.
 
 ## Source coverage
 
